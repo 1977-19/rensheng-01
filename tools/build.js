@@ -14,6 +14,7 @@ const html = `<!doctype html>
 <title>我的一生 · My Life</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/v3.css">
+<link rel="stylesheet" href="css/guofeng.css">
 </head>
 <body>
 <div id="app"></div>

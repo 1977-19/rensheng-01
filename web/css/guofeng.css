@@ -1,0 +1,94 @@
+/* 国风 — 宣纸、卷轴、朱砂印章、水墨山河. Fonts: LXGW WenKai Lite and Ma Shan Zheng (SIL OFL, see ../fonts/). */
+@font-face { font-family: 'GFKai'; src: url('../fonts/gfkai.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'GFBrush'; src: url('../fonts/gfbrush.woff2') format('woff2'); font-display: swap; }
+
+:root[data-theme="guofeng"] {
+  --serif: 'GFKai', "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif CJK SC", serif;
+  --round: 'GFKai', "Kaiti SC", "STKaiti", -apple-system, "PingFang SC", sans-serif;
+  --sans: 'GFKai', "Kaiti SC", "STKaiti", -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --brush: 'GFBrush', 'GFKai', "Kaiti SC", "STKaiti", serif;
+  color-scheme: light;
+}
+:root[data-theme="guofeng"] body { font-size: 15.5px; }
+
+/* ---------- desk: deep silk with a woven cloud pattern ---------- */
+:root[data-theme="guofeng"] .desk, :root[data-theme="guofeng"] .start {
+  background-color: var(--desk);
+  background-image: var(--pat), radial-gradient(130% 70% at 50% 0%, rgba(255, 236, 190, .16), transparent 62%), linear-gradient(180deg, var(--desk), var(--desk2));
+}
+:root[data-theme="guofeng"] html, :root[data-theme="guofeng"] body { background: var(--desk2); }
+:root[data-theme="guofeng"] .leaf { display: none; }
+
+/* ---------- the page becomes a hanging scroll ---------- */
+:root[data-theme="guofeng"] .book { background: none; box-shadow: none; padding: 9px 0; }
+:root[data-theme="guofeng"] .book .page { position: absolute; inset: 9px 8px; border-radius: 4px; border: 1px solid rgba(90, 60, 30, .5);
+  box-shadow: 0 0 0 5px var(--brocade), 0 0 0 6.5px var(--sk-gold, #b8903f), 0 14px 28px rgba(0, 0, 0, .35); background: var(--paper); }
+:root[data-theme="guofeng"] .book::before, :root[data-theme="guofeng"] .book::after { content: ""; position: absolute; left: -4px; right: -4px; height: 12px; border-radius: 6px; z-index: 5;
+  background: linear-gradient(90deg, #c9a14e 0 16px, transparent 16px calc(100% - 16px), #c9a14e calc(100% - 16px)), linear-gradient(180deg, #8a5a34, #5a321c 55%, #3a1f10); box-shadow: 0 3px 5px rgba(0, 0, 0, .35); }
+:root[data-theme="guofeng"] .book::before { top: 0; } :root[data-theme="guofeng"] .book::after { bottom: 0; }
+:root[data-theme="guofeng"] .ring, :root[data-theme="guofeng"] .bmk, :root[data-theme="guofeng"] .pol .tape { display: none; }
+:root[data-theme="guofeng"] .diary { background-image: none; border-top: 1px solid var(--grid2); }
+:root[data-theme="guofeng"] .diary.lined { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(150, 70, 40, .13) 31px, rgba(150, 70, 40, .13) 32px); }
+:root[data-theme="guofeng"] .yr h4 .a { font-family: var(--brush); color: var(--red); font-size: 1.15em; }
+
+/* round window portrait */
+:root[data-theme="guofeng"] .pol { background: none; box-shadow: none; transform: none; padding: 0; }
+:root[data-theme="guofeng"] .hdr .av { width: 78px; height: 78px; border: 3px solid var(--brown); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--sk-gold, #b8903f), 0 5px 10px rgba(0, 0, 0, .25); }
+:root[data-theme="guofeng"] .hdr .nm { font-family: var(--serif); letter-spacing: .14em; }
+
+/* ---------- seal-stone tabs and the big seal button ---------- */
+:root[data-theme="guofeng"] .tab { border-radius: 9px; transform: none; font-family: var(--serif); font-size: 18px; box-shadow: 0 4px 0 rgba(0, 0, 0, .34), inset 0 0 0 1px rgba(255, 228, 170, .55); border: 1px solid rgba(0, 0, 0, .35); }
+:root[data-theme="guofeng"] .tab::before { border: 1.5px solid rgba(255, 228, 170, .75); border-radius: 5px; inset: 4px; }
+:root[data-theme="guofeng"] .tab.t-yellow { background: linear-gradient(180deg, #b98a35, #8d6420); }
+:root[data-theme="guofeng"] .tab.t-red { background: linear-gradient(180deg, #b7402f, #8c2318); }
+:root[data-theme="guofeng"] .tab.t-blue { background: linear-gradient(180deg, #3d6a7c, #234655); }
+:root[data-theme="guofeng"] .tab.t-green { background: linear-gradient(180deg, #5a7f57, #395a3a); }
+:root[data-theme="guofeng"] .pencilrow .pencil { border-radius: 12px; background: linear-gradient(180deg, #c3452f, #9d2a19 60%, #82200f); border: 1.5px solid #e6c475; box-shadow: 0 4px 0 #4c1109; color: #ffeec6; }
+:root[data-theme="guofeng"] .pencil::before { border: 1px solid rgba(230, 196, 117, .7); border-radius: 8px; }
+:root[data-theme="guofeng"] .pencil .body b { font-family: var(--brush); font-weight: 400; font-size: 30px; letter-spacing: .3em; color: #ffeec6; }
+:root[data-theme="guofeng"] .pencil .tip { border-radius: 9px; background: #fbf0d2; }
+
+/* ---------- sheets ---------- */
+:root[data-theme="guofeng"] .sheet .sh, :root[data-theme="guofeng"] .wiz .wh, :root[data-theme="guofeng"] .ghost .gh {
+  background: var(--frieze) left bottom repeat-x, linear-gradient(180deg, var(--desk), var(--desk2)); border-bottom: 2px solid var(--sk-gold, #b8903f); padding-bottom: 13px; }
+:root[data-theme="guofeng"] .sheet .sh h3, :root[data-theme="guofeng"] .wiz .wh h3 { font-family: var(--brush); font-size: 24px; font-weight: 400; color: #fbeac0; }
+:root[data-theme="guofeng"] .sheet .sb { background-image: var(--mount); background-repeat: no-repeat; background-position: center bottom; background-size: 100% auto; background-attachment: local; }
+:root[data-theme="guofeng"] .row { border-radius: 8px; border: 1px solid rgba(140, 100, 50, .38); box-shadow: inset 0 0 0 3px var(--paper2), inset 0 0 0 4px rgba(184, 144, 63, .28), 0 2px 5px rgba(80, 50, 20, .08); background: var(--paper2); }
+:root[data-theme="guofeng"] .row .avs { width: 44px; height: 44px; border: 1.5px solid var(--sk-gold, #b8903f); }
+:root[data-theme="guofeng"] .grp { font-family: var(--serif); color: var(--red); font-size: 14.5px; letter-spacing: .15em; }
+:root[data-theme="guofeng"] .grp::before { content: ""; width: 9px; height: 9px; background: var(--red); transform: rotate(45deg); flex: none; }
+:root[data-theme="guofeng"] .grp::after { background: linear-gradient(90deg, var(--sk-gold, #b8903f), transparent); }
+
+/* ---------- dialogs: silk-mounted cards with fret corners ---------- */
+:root[data-theme="guofeng"] .modal { border-radius: 6px; background: var(--paper2); border: 1px solid rgba(80, 45, 20, .6); box-shadow: 0 0 0 5px var(--brocade), 0 0 0 6.5px var(--sk-gold, #b8903f), 0 18px 40px rgba(0, 0, 0, .45); max-width: 400px; }
+:root[data-theme="guofeng"] .veil .modal::after { content: ""; position: absolute; inset: 5px; pointer-events: none; border-radius: 3px;
+  background: var(--corner) left top no-repeat, var(--corner-r) right top no-repeat, var(--corner-b) left bottom no-repeat, var(--corner-br) right bottom no-repeat; opacity: .75; }
+:root[data-theme="guofeng"] .modal { position: relative; }
+:root[data-theme="guofeng"] .modal .mh { border-bottom: 1px solid var(--sk-gold, #b8903f); background: none; }
+:root[data-theme="guofeng"] .modal .mh h3, :root[data-theme="guofeng"] .modal.v3 .mh h3 { font-family: var(--serif); letter-spacing: .12em; }
+:root[data-theme="guofeng"] .modal.v3 .mh .ic { border-radius: 10px; border: 2px solid var(--red); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(184, 58, 43, .4); transform: none; animation: none; }
+:root[data-theme="guofeng"] .modal.v3.ny .mh { background: linear-gradient(135deg, #b23a2b, #8c1f14); }
+:root[data-theme="guofeng"] .opt { border-radius: 6px; border: 1px solid rgba(140, 100, 50, .6); color: var(--ink); background: linear-gradient(180deg, var(--paper2), var(--paper)); box-shadow: 0 3px 0 rgba(120, 80, 30, .28); }
+:root[data-theme="guofeng"] .opt.solid { background: linear-gradient(180deg, #b7402f, #92261a); color: #ffeec6; border-color: #6d1a10; box-shadow: 0 3px 0 #5a140b, inset 0 0 0 1px rgba(255, 228, 170, .5); }
+:root[data-theme="guofeng"] .modal.v3 .mf .opt:not(.solid)::before { content: counter(v3o, cjk-ideographic); border-radius: 5px; background: var(--red); color: #ffeec6; font-family: var(--serif); }
+:root[data-theme="guofeng"] .toast { background: var(--desk2); color: #fbeac0; border: 1px solid var(--sk-gold, #b8903f); border-radius: 6px; }
+:root[data-theme="guofeng"] .big { border-radius: 8px; border: 1px solid var(--sk-gold, #b8903f); box-shadow: 0 3px 0 rgba(0, 0, 0, .28), inset 0 0 0 3px var(--paper2), inset 0 0 0 4px rgba(184, 144, 63, .45); letter-spacing: .12em; }
+:root[data-theme="guofeng"] .big.solid { background: linear-gradient(180deg, #c3452f, #92261a); color: #ffeec6; border-color: #e6c475; box-shadow: 0 4px 0 #4c1109, inset 0 0 0 3px rgba(130, 32, 15, .9), inset 0 0 0 4px rgba(230, 196, 117, .55); }
+
+/* ---------- title page ---------- */
+:root[data-theme="guofeng"] .start .title { border: 1px solid rgba(80, 45, 20, .6); border-radius: 4px; box-shadow: 0 0 0 5px var(--brocade), 0 0 0 6.5px var(--sk-gold, #b8903f), 0 10px 24px rgba(0, 0, 0, .35); padding: 20px 10px 16px; position: relative; max-width: 330px; }
+:root[data-theme="guofeng"] .start .title::before, :root[data-theme="guofeng"] .start .title::after { display: none; }
+:root[data-theme="guofeng"] .start .title h1 { font-family: var(--brush); font-weight: 400; font-size: 54px; letter-spacing: .18em; margin-left: .18em; color: var(--ink); }
+:root[data-theme="guofeng"] .start .title h1.long { font-family: var(--serif); font-size: clamp(22px, 7.4vw, 30px); letter-spacing: .02em; }
+:root[data-theme="guofeng"] .start .title .tline { width: 150px; height: 2px; border-radius: 0; background: linear-gradient(90deg, transparent, var(--red), transparent); }
+:root[data-theme="guofeng"] .gfseal { position: absolute; right: 12px; bottom: 10px; width: 36px; padding: 3px 0; border-radius: 5px; background: var(--red); color: #fdeed2; font: 15px/1.15 var(--brush); text-align: center; box-shadow: inset 0 0 0 1.5px rgba(255, 238, 200, .7); transform: rotate(-4deg); }
+:root[data-theme="guofeng"] .hero { border: 1px solid rgba(80, 45, 20, .6); border-radius: 4px; box-shadow: 0 0 0 5px var(--brocade), 0 0 0 6.5px var(--sk-gold, #b8903f); margin-top: 8px; margin-bottom: 4vh; }
+:root[data-theme="guofeng"] .gfmoon { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding-bottom: 14px; }
+:root[data-theme="guofeng"] .gfmoon i { width: 86px; height: 86px; border-radius: 50%; overflow: hidden; border: 2.5px solid #fbeac0; box-shadow: 0 0 0 1.5px var(--sk-gold, #b8903f), 0 6px 12px rgba(0, 0, 0, .35); background: #fff; display: block; animation: bob3 3.2s ease-in-out infinite; }
+:root[data-theme="guofeng"] .gfmoon i:nth-child(2) { width: 104px; height: 104px; margin-bottom: 16px; animation-delay: .6s; }
+:root[data-theme="guofeng"] .gfmoon i:nth-child(3) { animation-delay: 1.2s; }
+:root[data-theme="guofeng"] .gfmoon svg { width: 100%; height: 100%; display: block; }
+@keyframes bob3 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.gfpetal { position: fixed; top: -20px; width: 11px; height: 9px; border-radius: 80% 10% 70% 30%; background: #f0a3ae; opacity: .75; pointer-events: none; z-index: 60; animation: gffall linear forwards; }
+@keyframes gffall { to { transform: translate3d(70px, 105vh, 0) rotate(520deg); opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .gfpetal { display: none; } :root[data-theme="guofeng"] .gfmoon i { animation: none; } }
