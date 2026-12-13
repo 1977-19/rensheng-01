@@ -280,14 +280,15 @@
     UI.sheet('VIP|VIP', function (b, rec) {
       var v = G.vip.tier();
       b.appendChild(h('div', { class: 'card', style: { textAlign: 'center' } }, h('div', { style: { fontSize: '40px' } }, ['🎫', '🥈', '🥇', '💎'][v]), h('div', { style: { fontFamily: 'var(--serif)', fontSize: '22px', fontWeight: 700 } }, v ? T(G.vip.NAMES[v]) : T('普通玩家|Standard Player'))));
-      var inp = h('input', { class: 'inp', placeholder: 'ML-XXXX-XXXX-XXXX', autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false' });
+      var inp = h('input', { class: 'inp', placeholder: T('输入兑换码|Enter a code'), autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false' });
       b.appendChild(h('div', { class: 'label' }, T('输入兑换码|Enter a code')));
       b.appendChild(inp);
       b.appendChild(h('button', { class: 'big solid', style: { width: '100%', marginTop: '10px' }, onclick: tap(function () {
         var r = G.vip.redeem(inp.value);
-        if (r.ok) { G.audio && G.audio.sfx('win'); G.native.haptic('success'); UI.toast(G.L('兑换成功！你现在是{v}。|Redeemed! You are now {v}.', { v: G.vip.NAMES[r.t] })); if (G.S) { G.S.p.emax = G.emax(); G.ach.check(); } rec.refresh(); }
+        if (r.ok) { G.audio && G.audio.sfx('win'); G.native.haptic('success'); UI.toast(r.boss ? G.L('金手指已开启！|Golden finger unlocked!') : G.L('兑换成功！你现在是{v}。|Redeemed! You are now {v}.', { v: G.vip.NAMES[r.t] })); if (G.S) { G.S.p.emax = G.emax(); G.ach.check(); } rec.refresh(); }
         else { G.audio && G.audio.sfx('bad'); UI.toast(r.msg); }
       }) }, T('兑换|Redeem')));
+      if (G.vip.boss()) b.appendChild(h('button', { class: 'big solid', style: { width: '100%', marginTop: '10px' }, onclick: tap(function () { if (!G.S || G.S.dead) { UI.toast('先开始一段人生|Start a life first'); return; } UI.bossPage(); }) }, T('💳 金手指：自定义资产|💳 Golden finger: custom assets')));
       [1, 2, 3].forEach(function (t) {
         b.appendChild(h('div', { class: 'grp' }, T(G.vip.NAMES[t]) + (v >= t ? ' ✓' : '')));
         G.vip.PERKS.filter(function (x) { return x.t === t; }).forEach(function (x) { b.appendChild(h('div', { class: 'row' + (v >= t ? '' : ' dis') }, h('div', { class: 'ic' }, v >= t ? '✅' : '🔒'), h('div', { class: 'tx' }, h('div', { class: 's wrap', style: { color: 'var(--ink)', fontSize: '14px' } }, T(x.n))))); });
