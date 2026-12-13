@@ -53,9 +53,8 @@
     }
     return run6.apply(this, arguments);
   };
-  var main6 = UI.main;
-  UI.main = function () {
-    var r = main6.apply(this, arguments), s = S(); if (!s || !s.p) return r;
+  function paintInbox() {
+    var s = S(); if (!s || !s.p) return;
     s.inbox = (s.inbox || []).filter(function (x) { var n = s.npcs[x.nid]; if (!n || !n.alive) return false; if (s.year - x.y > 1) { if (n.rel === 'admirer') { n.rel = 'contact'; n.pin = 0; } return false; } return true; });
     var desk = document.querySelector('.desk'), diary = desk && desk.querySelector('.diary');
     var old = desk && desk.querySelector('.inbox6'); if (old) old.remove();
@@ -72,8 +71,11 @@
       });
       diary.parentNode.insertBefore(box, diary);
     }
-    return r;
-  };
+  }
+  var main6 = UI.main;
+  UI.main = function () { var r = main6.apply(this, arguments); paintInbox(); return r; };
+  // confessions that arrive while the page is open must show up right away, not only after re-entering the game
+  G.on('change', paintInbox);
 
   /* ---------------- activities: health first ---------------- */
   var AREAS = [

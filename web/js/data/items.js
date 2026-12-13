@@ -27,7 +27,7 @@
     { id: 'super', n: '超级跑车|Supercar', p: 480000, i: '🏎️', f: 16 }
   ];
   G.LUX = [
-    { id: 'phone', n: '最新款手机|Latest Smartphone', p: 1200, i: '📱', y0: 2008, h: 3 },
+    { id: 'phone', n: '最新款手机|Latest Smartphone', p: 600, i: '📱', y0: 2008, h: 3 },
     { id: 'console', n: '游戏机|Game Console', p: 500, i: '🎮', y0: 1985, h: 4 },
     { id: 'guitar', n: '吉他|Guitar', p: 600, i: '🎸', h: 3 },
     { id: 'piano', n: '钢琴|Piano', p: 9000, i: '🎹', h: 4 },
@@ -51,7 +51,7 @@
     { id: 'perfume', n: '香水|Perfume', v: 160, i: '🌸', like: ['romantic', 'cold', 'gold'] },
     { id: 'lipstick', n: '口红|Lipstick', v: 45, i: '💄', like: ['cheer', 'tsun'] },
     { id: 'game', n: '游戏机|Game Console', v: 500, i: '🎮', like: ['rebel', 'chill', 'nerd'] },
-    { id: 'phone', n: '新手机|New Phone', v: 1200, i: '📱', like: ['gold', 'cheer'], y0: 2008 },
+    { id: 'phone', n: '新手机|New Phone', v: 600, i: '📱', like: ['gold', 'cheer'], y0: 2008 },
     { id: 'bag', n: '名牌包|Designer Bag', v: 4500, i: '👜', like: ['gold', 'cold'] },
     { id: 'watch', n: '名表|Luxury Watch', v: 16000, i: '⌚', like: ['boss', 'gold', 'prag'] },
     { id: 'jewel', n: '珠宝|Jewelry', v: 30000, i: '💎', like: ['gold', 'romantic'] },

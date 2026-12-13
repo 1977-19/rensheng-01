@@ -58,8 +58,8 @@
 
   /* ---------------- the runner: gates, throttles, quiet news ---------------- */
   // minimum years between two pop-ups of the same kind
-  var GAP = { sys_admirer: 2, pure_date: 3, sys_mission: 3, sys_case: 3, sys_raid: 3, sys_bribe: 3, spy_story: 3, spy_case: 3, sys_assess: 3, v20_contract: 4, sys_biz_crisis: 3, trust_review: 5 };
-  var LIFE_MAX = { sys_admirer: 10, pure_date: 6, v20_contract: 5, trust_review: 4 };
+  var GAP = { pure_date: 3, sys_mission: 3, sys_case: 3, sys_raid: 3, sys_bribe: 3, spy_story: 3, spy_case: 3, sys_assess: 3, v20_contract: 4, sys_biz_crisis: 3, trust_review: 5 };
+  var LIFE_MAX = { pure_date: 6, v20_contract: 5, trust_review: 4 };
   var run0 = G.runEvent;
   G.runEvent = async function (id, prm, npcId) {
     var s = S(), d = G.EV[id];

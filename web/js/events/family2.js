@@ -24,7 +24,7 @@
 
   /* ---------------- careers ---------------- */
   var RANKP = ['', '资深|Senior ', '主管·|Lead ', '经理·|Manager · ', '总监·|Director · '];
-  function jobName(k) { var b = k.jobBase || k.jobT; if (!b) return k.job; var p = RANKP[k.jr || 0]; if (!p) return b; var z = b.split('|'); var q = p.split('|'); return q[0] + z[0] + '|' + q[1] + (z[1] || z[0]); }
+  function jobName(k) { var b = k.jobBase || k.jobT; if (!b) return k.job; var p = RANKP[k.jr || 0]; if (!p || /公主|王子|亲王|郡主|国王|女王|世子|王妃/.test(b)) return b; var z = b.split('|'); var q = p.split('|'); return q[0] + z[0] + '|' + q[1] + (z[1] || z[0]); }
 
   /* ---------------- actions on a child's profile ---------------- */
   var acts0 = G.npcActs;
@@ -116,7 +116,7 @@
       if (G.pay(k.allow)) {
         k.wealth = (k.wealth || 0) + k.allow; N.addAff(k, G.ri(1, 3));
         var lim = (a < 12 ? G.$(800) : a < 18 ? G.$(4000) : G.$(30000));
-        if (k.allow > lim * 2 && a < 22) { k.spoiled = (k.spoiled || 0) + 1; if (k.spoiled === 3 && k.pers !== 'gold' && k.pers !== 'spend') { k.pers = G.ch(.5) ? 'spend' : 'gold'; G.log('零花钱太多，{n}被宠坏了，花钱如流水。|Too much pocket money — {n} is spoiled and spends like water.', pr(k)); } }
+        if (k.allow > lim * 2 && a < 22) { k.spoiled = (k.spoiled || 0) + 1; if (k.spoiled === 3 && k.pers !== 'gold' && k.pers !== 'spend' && G.ch(.3)) { k.pers = G.ch(.5) ? 'spend' : 'gold'; G.log('零花钱太多，{n}被宠坏了，花钱如流水。|Too much pocket money — {n} is spoiled and spends like water.', pr(k)); } }
       } else { G.log('你没钱再给{n}零花钱了。|You can\'t afford {n}\'s allowance anymore.', pr(k)); k.allow = 0; N.addAff(k, -5); }
     }
     var r = grow.apply(this, arguments);

@@ -16,7 +16,7 @@
       return { t: t };
     }) });
     out.push({ id: 'gift', n: '送礼物|Give a Gift', i: '🎁', e: 0, run: async function (n, a) {
-      var gs = G.GIFTS.filter(function (g) { return (!g.y0 || S.year >= g.y0) && (!g.kid || N.age(n) < 14) && !(N.age(n) < 14 && g.v > 600 && !g.kid); });
+      var gs = G.GIFTS.filter(function (g) { return !(g.id === 'phone' && (n.rel === 'child' || n.rel === 'grandchild')) && (!g.y0 || S.year >= g.y0) && (!g.kid || N.age(n) < 14) && !(N.age(n) < 14 && g.v > 600 && !g.kid); });
       var items = gs.map(function (g) { return { t: g.n, sub: G.M(G.$(g.v)), icon: g.i, dis: p.money < G.$(g.v) }; });
       items.push({ t: G.L('红包（现金）|Cash Gift'), sub: G.L('送{m}|Give {m}', { m: G.M(Math.round(Math.max(G.$(100), p.money * .1))) }), icon: '🧧', dis: p.money < G.$(100) });
       var i = await G.UI.pick({ title: G.L(a.n), items: items }); if (i < 0) return 'cancel';
