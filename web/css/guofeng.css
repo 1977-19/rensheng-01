@@ -92,3 +92,4 @@
 .gfpetal { position: fixed; top: -20px; width: 11px; height: 9px; border-radius: 80% 10% 70% 30%; background: #f0a3ae; opacity: .75; pointer-events: none; z-index: 60; animation: gffall linear forwards; }
 @keyframes gffall { to { transform: translate3d(70px, 105vh, 0) rotate(520deg); opacity: .15; } }
 @media (prefers-reduced-motion: reduce) { .gfpetal { display: none; } :root[data-theme="guofeng"] .gfmoon i { animation: none; } }
+:root[data-theme="guofeng"] .desk .scene::after { display: none; }
