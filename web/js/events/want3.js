@@ -75,10 +75,11 @@
   function dedupe() {
     var seen = {}; seen[P().name] = 1;
     N.rel('father', 'mother', 'sibling', 'spouse', 'child', 'grandchild').forEach(function (n) {
-      if (seen[n.name]) {
+      if (seen[n.name] && !n.renamed && n.sur) {
+        var cul = n.cul || (/·/.test(n.name) ? 'us' : 'cn');
         for (var i = 0; i < 6; i++) {
-          var t = N.make({ rel: 'contact', g: n.g, age: N.age(n), c: n.c || P().country, sur: n.sur }); delete G.S.npcs[t.id];
-          if (!seen[t.name]) { n.name = t.name; n.giv = t.giv; break; }
+          var giv = G.genGiven(cul, n.g, n.by), nm = G.mkName(cul, n.sur, giv, n.g);
+          if (!seen[nm]) { n.name = nm; n.giv = giv; break; }
         }
       }
       seen[n.name] = 1;

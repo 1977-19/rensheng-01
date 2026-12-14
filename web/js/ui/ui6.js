@@ -48,34 +48,21 @@
     var s = S();
     if (id === 'sys_admirer' && s && !UI._inbox && document.querySelector('.desk')) {
       s.inbox = (s.inbox || []).filter(function (x) { return x.nid !== nid; }); s.inbox.push({ nid: nid, y: s.year });
-      var n = s.npcs[nid]; if (n) G.log('💌 {n}向你表白了。|💌 {n} confessed their feelings to you.', { n: n.name });
+      
       return;
     }
     return run6.apply(this, arguments);
   };
-  function paintInbox() {
+  // letters wait on the People page, never on top of the diary
+  G.on('yearend', function () {
     var s = S(); if (!s || !s.p) return;
-    s.inbox = (s.inbox || []).filter(function (x) { var n = s.npcs[x.nid]; if (!n || !n.alive) return false; if (s.year - x.y > 1) { if (n.rel === 'admirer') { n.rel = 'contact'; n.pin = 0; } return false; } return true; });
-    var desk = document.querySelector('.desk'), diary = desk && desk.querySelector('.diary');
-    var old = desk && desk.querySelector('.inbox6'); if (old) old.remove();
-    if (desk && diary && s.inbox.length) {
-      var box = h('div', { class: 'inbox6', style: { display: 'flex', flexDirection: 'column', gap: '6px', margin: '6px 12px' } });
-      s.inbox.forEach(function (x) {
-        var n = s.npcs[x.nid];
-        box.appendChild(h('button', { class: 'row', style: { background: 'var(--paper2)', borderRadius: '12px' }, onclick: tap(async function () {
-          if (UI.busy || G.busy) return;
-          s.inbox = s.inbox.filter(function (y) { return y !== x; });
-          UI._inbox = 1; try { await G.runEvent('sys_admirer', null, x.nid); } finally { UI._inbox = 0; }
-          G.save('auto'); G.emit('change'); UI.main();
-        }) }, h('div', { class: 'avs', html: G.avatarOf(n) }), h('div', { class: 'tx' }, h('div', { class: 't' }, '💌 ' + T('{n}向你表白了|{n} confessed to you', { n: n.name })), h('div', { class: 's' }, T('点开看看|Tap to see')))));
-      });
-      diary.parentNode.insertBefore(box, diary);
-    }
-  }
-  var main6 = UI.main;
-  UI.main = function () { var r = main6.apply(this, arguments); paintInbox(); return r; };
-  // confessions that arrive while the page is open must show up right away, not only after re-entering the game
-  G.on('change', paintInbox);
+    s.inbox = (s.inbox || []).filter(function (x) { var n = s.npcs[x.nid]; if (!n || !n.alive) return false; if (s.year - x.y > 1) { if (n.rel === 'admirer') { n.rel = 'contact'; n.pin = 0; } return false; } return true; }).slice(-3);
+  });
+  G.openLetter = async function (x) {
+    var s = S(); s.inbox = s.inbox.filter(function (y) { return y !== x; });
+    UI._inbox = 1; try { await G.runEvent('sys_admirer', null, x.nid); } finally { UI._inbox = 0; }
+    G.save('auto'); G.emit('change');
+  };
 
   /* ---------------- activities: health first ---------------- */
   var AREAS = [

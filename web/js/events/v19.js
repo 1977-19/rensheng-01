@@ -211,7 +211,7 @@
   if (hc) {
     hc.items.splice(1, 0, { id: 'honor_work', n: '履行名誉职务|Carry Out Your Honorary Duties', i: '📋', e: 12, if: function () { return !!P().honor; }, run: function (a) {
       var hn = P().honor, g = G.ri(8, 15) + Math.round(P().st.eq / 20); hn.perf = Math.min(100, (hn.perf || 40) + g); hn.workY = S().year;
-      return G.quick(a, G.pick(['你主持了年度理事会，把三年没谈拢的事谈成了。|You chaired the annual board and closed a deal stuck for three years.', '你亲自去了一趟受助的山区学校。|You went in person to one of the mountain schools the fund supports.', '你说服两位老朋友各捐了一大笔。|You talked two old friends into large gifts.']), { fame: 2, karma: 2, eq: 1 });
+      G.addStat('fame', 2); G.addStat('karma', 2); P().st.eq = Math.min(100, P().st.eq + 1); return G.UI.result({ title: G.L(a.n), icon: '📋', d: [], text: G.L(G.pick(['你主持了年度理事会，把三年没谈拢的事谈成了。|You chaired the annual board and closed a deal stuck for three years.', '你亲自去了一趟受助的山区学校。|You went in person to one of the mountain schools the fund supports.', '你说服两位老朋友各捐了一大笔。|You talked two old friends into large gifts.'])) });
     } });
   }
   function honorYear() {

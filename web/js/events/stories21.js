@@ -312,11 +312,11 @@
   var hu = G.ACT_CATS.filter(function (c) { return c.id === 'hustle'; })[0];
   if (hu) hu.items.push({ id: 'nanny_apply', n: '去富人家应聘保姆|Apply as a Nanny for a Wealthy Family', i: '🧹', e: 15, a: [18, 58], if: function () { var p = P(); return !p.flags.nanny && !p.flags.monarch && !p.job && (!G.status || G.status() < 2); }, run: function (a) {
     var p = P(), c = { p: p, prm: {} };
-    var boss = mkNpc(c, { rel: 'contact', d0: 2, d1: 15, job: G.pick(['上市公司董事长|Listed Company Chairman', '投资人|Investor', '名医|Celebrated Surgeon', '地产商|Property Developer']), aff: 25 });
-    boss.wealth = G.$(G.ri(20, 300) * 1e6); boss.tags = ['rich']; boss.married = G.ch(.6) ? 1 : 0;
-    p.flags.nanny = { nid: boss.id, y: S().year, pay: G.$(G.ri(18, 36) * 1000) };
+    var boss = mkNpc(c, { rel: 'contact', d0: 2, d1: 15, job: G.pick(['财团掌门人|Conglomerate Patriarch', '赌场大亨|Casino Tycoon', '地产巨富|Property Magnate', '航运大王|Shipping King']), aff: 25 });
+    boss.wealth = G.$(G.ri(5, 60) * 1e8); boss.tags = ['rich']; boss.married = 1; boss.others = G.ri(1, 3);
+    p.flags.nanny = { nid: boss.id, y: S().year, pay: G.$(G.ri(80, 200) * 1000) };
     G.major('到{n}家当保姆|Became a nanny in {n}\'s household', { n: boss.name });
-    return G.quick(a, '面试只用了五分钟。{n}看了你一眼，说：“明天来上班。”{m}|The interview took five minutes. {n} looked at you once and said: "Start tomorrow." {m}', { happy: 4 }, { n: boss.name, m: boss.married ? G.L('（ta已婚，有一个八岁的孩子。）|(They\'re married, with an eight-year-old.)') : G.L('（ta独自带着一个八岁的孩子。）|(They\'re raising an eight-year-old alone.)') });
+    return G.quick(a, '面试只用了五分钟。{n}看了你一眼，说：“明天来上班。”{m}|The interview took five minutes. {n} looked at you once and said: "Start tomorrow." {m}', { happy: 4 }, { n: boss.name, m: boss.married ? G.L('（这是顶级豪门，家里已经有几房太太。）|(A top dynasty with several households.)') || G.L('（ta已婚，有一个八岁的孩子。）|(They\'re married, with an eight-year-old.)') : G.L('（ta独自带着一个八岁的孩子。）|(They\'re raising an eight-year-old alone.)') });
   } });
   function boss(c) { var p = c.p, b = p.flags.nanny && S().npcs[p.flags.nanny.nid]; if (!b || !b.alive) return false; c.prm.b = b.name; c.prm.bid = b.id; }
   function bAff(c, v, l) { var b = S().npcs[c.prm.bid]; if (!b) return null; G.dPush('aff', N.addAff(b, v)); if (l) b.love = Math.min(100, (b.love || 0) + l); return b; }

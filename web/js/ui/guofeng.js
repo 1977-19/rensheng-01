@@ -119,9 +119,10 @@
   UI.applyTheme = function () {
     if ((G.settings.themeV || 0) < 4) {
       // run the older migration first so it can't overwrite this one later
-      G.settings.themeV = 4; G.settings.theme = 'guofeng'; G.settings.avStyle = 'hx';
+      G.settings.themeV = 4; G.settings.theme = 'guofeng';
       try { G.saveSettings(); } catch (e) { }
     }
+    if (!G.settings.loV && window.LORELEI) { G.settings.loV = 1; G.settings.avStyle = 'lo'; try { G.saveSettings(); } catch (e) { } }
     var r = theme0.apply(this, arguments);
     if (G.S && G.S.p) {
       var sk = G.skin(), sc = document.querySelector('.desk .scene');

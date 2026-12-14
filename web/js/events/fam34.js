@@ -156,7 +156,7 @@
 
   function sys(id, title, icon, t, o, ex) { return Object.assign({ id: id, sys: 1, noGate: 1, title: title, icon: icon, t: t, o: o }, ex || {}); }
   function K(c, k) { return S().npcs[c.prm[k]]; }
-  function prep2(c) { var a = K(c, 'a'), b = K(c, 'b'); if (!a || !b || !a.alive || !b.alive) return false; c.prm.an = a.name; c.prm.bn = b.name; c.prm.ac = cn(a.svc.c); c.prm.bc = cn(b.svc.c); }
+  function prep2(c) { var a = K(c, 'a'), b = K(c, 'b'); if (!a || !b || !a.alive || !b.alive) return false; c.prm.an = a.name; c.prm.bn = b.name; c.prm.ac = cn(a.svc ? a.svc.c : a.c); c.prm.bc = cn(b.svc ? b.svc.c : b.c); }
   function prep1(c) { var k = K(c, 'kid'); if (!k || !k.alive) return false; c.prm.kn = k.name; c.prm.kc = cn(k.svc ? k.svc.c : k.c); c.prm.kt = k.svc && k.svc.t === 'intel' ? G.L('国家安全部门|security service') : G.L('军队|armed forces'); }
   G.evs([
     sys('k34_enlist', '{kn}穿上了制服|{kn} in Uniform', '🎖️', '{kn}告诉你：ta加入了{kc}的{kt}。“以后有些事，我不能跟家里说了。”|{kn} tells you they have joined the {kc} {kt}. "From now on there are things I can\'t tell the family."', [

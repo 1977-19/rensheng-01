@@ -205,7 +205,7 @@
       b.appendChild(h('div', { class: 'label' }, T('头像风格|Portrait style')));
       // portrait style: a picker with live previews of a few faces in each style
       var curSt = G.avatarStyle ? G.avatarStyle() : 'hx';
-      b.appendChild(h('div', { class: 'avpick' }, [['hx', '国风混血（推荐）|Ink-style mixed heritage (default)'], ['anime', '动漫（花环少女）|Anime (flower wreaths)'], ['real', '写实|Realistic'], ['classic', '经典|Classic']].map(function (o) {
+      b.appendChild(h('div', { class: 'avpick' }, [['lo', '插画（推荐）|Illustrated (default)'], ['hx', '国风扁平|Ink flat'], ['anime', '动漫（花环少女）|Anime (flower wreaths)'], ['real', '写实|Realistic'], ['classic', '经典|Classic']].map(function (o) {
         var faces = [[11, 8, 'm', 1], [23, 22, 'f', 0, 1], [37, 66, 'm', 3], [52, 30, 'f', 2]].map(function (f) {
           return h('i', { html: G.avatar({ seed: f[0], age: f[1], g: f[2], skin: f[3], cul: f[3] ? 'us' : 'cn', happy: 80, style: o[0], wreath: f[4] }) });
         });

@@ -91,8 +91,8 @@
   var sheet0 = UI.sheet;
   UI.sheet = function (title, build, opts) {
     var extra = title === '关系|Relationships' ? function () {
-      var out = [row('🌏', '人间百态：100位AI居民|The town: 100 AI people', '他们每年都会自己做决定|They make their own choices every year', function () { UI.folkPage(); })];
-      if (P().age >= 18) out.push(row('🕵️', '秘密关系网|Secrets', '父母、对象和自己的小三小四|Side lovers: parents, partner and you', function () { UI.secretsPage(); }));
+      var out = [];
+      if (0) out.push(row('🕵️', '秘密关系网|Secrets', '父母、对象和自己的小三小四|Side lovers: parents, partner and you', function () { UI.secretsPage(); }));
       return out;
     } : title === '资产|Assets' ? function () {
       return G.boss.on() ? [row('💳', '金手指：自定义资产|Golden finger: custom assets', null, function () { UI.bossPage(); })] : [];
