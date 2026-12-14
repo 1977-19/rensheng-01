@@ -79,7 +79,7 @@
     } }
   ] });
   var title = G.title;
-  var LEAD = { cn: ['国家主席|State President'], th: ['国王|King', '女王|Queen'], gb: ['国王|King', '女王|Queen'], es: ['国王|King', '女王|Queen'], jp: ['天皇|Emperor', '女天皇|Empress'], ru: ['总统|President'], us: ['总统|President'], fr: ['总统|President'], de: ['总理|Chancellor'], kr: ['总统|President'], in: ['总理|Prime Minister'], sa: ['国王|King', '女王|Queen'], ae: ['酋长|Sheikh'], sg: ['总理|Prime Minister'] };
+  var LEAD = { kp: ['最高领导人|Supreme Leader'], cn: ['国家主席|State President'], th: ['国王|King', '女王|Queen'], gb: ['国王|King', '女王|Queen'], es: ['国王|King', '女王|Queen'], jp: ['天皇|Emperor', '女天皇|Empress'], ru: ['总统|President'], us: ['总统|President'], fr: ['总统|President'], de: ['总理|Chancellor'], kr: ['总统|President'], in: ['总理|Prime Minister'], sa: ['国王|King', '女王|Queen'], ae: ['酋长|Sheikh'], sg: ['总理|Prime Minister'] };
   function leader(c, g) { var t = LEAD[c] || (G.C[c] && G.C[c].mon ? ['国王|King', '女王|Queen'] : ['总统|President']); return t[g === 'f' && t[1] ? 1 : 0]; }
   G.leaderTitle = leader;
   G.title = function () { var p = G.S && G.S.p; if (p && p.usurper) return leader(p.usurper, p.g); return title.apply(this, arguments); };

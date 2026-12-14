@@ -166,7 +166,7 @@
       cities: { 1: ['布宜诺斯艾利斯|Buenos Aires'], 2: ['科尔多瓦|Córdoba', '罗萨里奥|Rosario'], 3: ['门多萨|Mendoza', '拉普拉塔|La Plata', '马德普拉塔|Mar del Plata'],
         4: ['巴里洛切|Bariloche', '萨尔塔|Salta'], 5: ['潘帕斯牧场|a Pampas estancia', '巴塔哥尼亚农场|a Patagonian ranch'] } })
   };
-  G.CLIST = ['cn', 'us', 'jp', 'kr', 'gb', 'fr', 'de', 'ru', 'in', 'br', 'au', 'ca', 'sg', 'it', 'es', 'mx', 'th', 'za', 'nz', 'ie', 'ch', 'at', 'pt', 'ar'];
+  G.CLIST = ['cn', 'us', 'jp', 'kr', 'kp', 'gb', 'fr', 'de', 'ru', 'in', 'br', 'au', 'ca', 'sg', 'it', 'es', 'mx', 'th', 'za', 'nz', 'ie', 'ch', 'at', 'pt', 'ar'];
   G.LANGS = { zh: '中文|Chinese', en: '英语|English', ja: '日语|Japanese', ko: '韩语|Korean', fr: '法语|French', de: '德语|German', ru: '俄语|Russian', hi: '印地语|Hindi', pt: '葡萄牙语|Portuguese', es: '西班牙语|Spanish', it: '意大利语|Italian', th: '泰语|Thai' };
   G.tierName = function (cid, t) { return (cid === 'cn' ? G.TIERS_CN : G.TIERS)[t]; };
   G.canGayMarry = function (cid, y) { var c = G.C[cid]; return !!c.gay && y >= c.gay; };
