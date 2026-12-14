@@ -85,18 +85,29 @@
   ]);
 
   /* ---------- state visit: bring the family; some stay behind and fall in love there ---------- */
+  var GOOD = ['ch', 'us', 'gb', 'ca', 'au', 'nz', 'de', 'fr', 'nl', 'se', 'no', 'dk', 'fi', 'at', 'sg', 'jp'];
   function visit(a) {
     var p = P(), s = S(), pool = G.CLIST.filter(function (x) { return x !== p.country && x !== 'kp' && G.C[x]; });
     var to = G.pick(pool), cn2 = G.C[to];
-    var kin = [], sp = N.spouse();
-    if (sp && sp.alive) kin.push(sp);
-    N.rel('child').filter(function (k) { return k.alive; }).slice(0, 6).forEach(function (k) { kin.push(k); });
+    var sp = N.spouse();
     return (async function () {
-      var brought = [];
-      for (var i = 0; i < kin.length; i++) {
-        var k = kin[i], isChild = k.rel === 'child';
-        var yes = await G.UI.confirm(G.L('国事访问·{c}|State Visit · {c}', { c: cn2.n }), G.L('带上{n}（{r}）一起去吗？|Bring {n} ({r}) with you?', { n: k.name, r: N.relName(k) }));
-        if (yes) brought.push(k);
+      // one menu for the whole family instead of a yes/no box per person
+      var spouses = G.houses ? G.houses() : (sp && sp.alive ? [sp] : []), kids = N.rel('child').filter(function (k) { return k.alive; });
+      var brought = [], opts = [];
+      if (spouses.length && kids.length) opts.push({ t: '全家一起去|The whole family', icon: '👨‍👩‍👧‍👦', who: spouses.concat(kids) });
+      if (spouses.length) opts.push({ t: '只带配偶|Spouse only', icon: '💑', who: spouses });
+      if (kids.length) opts.push({ t: '只带子女|Children only', icon: '🧒', who: kids });
+      var everyone = spouses.concat(kids);
+      if (everyone.length > 1) opts.push({ t: '只带一位家人|Just one of them', icon: '🙋', one: 1 });
+      if (everyone.length) {
+        opts.push({ t: '不带家人|Go alone', icon: '💼', who: [] });
+        var oi = await G.UI.pick({ title: G.L('国事访问·{c}|State Visit · {c}', { c: cn2.n }), items: opts.map(function (o) { return { t: o.t, icon: o.icon }; }) });
+        if (oi < 0) return 'cancel';
+        if (opts[oi].one) {
+          var ki = await G.UI.pick({ title: G.L('带谁去？|Who comes?'), items: everyone.map(function (k) { return { t: k.name, sub: N.relName(k) }; }) });
+          if (ki < 0) return 'cancel';
+          brought = [everyone[ki]];
+        } else brought = opts[oi].who;
       }
       G.dStart();
       var lines = [], stay = [];
@@ -104,7 +115,8 @@
         var adult = N.age(k) >= 18, isChild = k.rel === 'child';
         if (G.ch(.45)) {
           N.addAff(k, 6); lines.push(k.name);
-          if (isChild && adult && G.ch(.4)) {
+          // nobody settles abroad unless the place is somewhere people actually want to live
+          if (isChild && adult && GOOD.indexOf(to) >= 0 && G.ch(.4)) {
             k.c = to; k.abroadLife = to; stay.push(k);
             if (!k.spouseId && G.ch(.65)) {
               var g = k.g === 'm' ? 'f' : 'm';
