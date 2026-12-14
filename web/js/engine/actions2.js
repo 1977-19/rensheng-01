@@ -135,7 +135,7 @@
       } },
       { id: 'lux', n: '奢侈品|Luxury Goods', i: '💎', e: 5, a: [10, 120], run: async function (a) {
         var L = G.LUX.filter(function (x) { return !x.y0 || G.S.year >= x.y0; });
-        var i = await G.UI.pick({ title: G.L(a.n), items: L.map(function (x) { return { t: x.n, sub: G.M(G.$(x.p)), icon: x.i, dis: G.S.p.money < G.$(x.p) }; }) });
+        var i = await G.UI.pick({ title: G.L(a.n), items: L.map(function (x) { return { t: x.n, sub: G.M(G.$(x.p)) + G.L(' · 心情+{h} 名气+{f}，每年持续加成| · mood +{h}, fame +{f}, yearly bonus', { h: x.h * 3, f: Math.floor(x.h / 2) }), icon: x.i, dis: G.S.p.money < G.$(x.p) }; }) });
         if (i < 0) return 'cancel'; var x = L[i]; G.dStart(); var ok = G.money.buyItem(x); var dl = G.dEnd();
         return G.result(a.n, ok ? '你买下了{n}。|You bought a {n}.' : '钱不够。|Not enough money.', { n: x.n }, dl, x.i);
       } },
