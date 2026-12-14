@@ -114,24 +114,6 @@
   };
   var relName = N.relName;
   N.relName = function (n) { return n.wed2 && n.rel === 'affair' ? (n.g === 'f' ? '二房太太|Second Wife' : '二房先生|Second Husband') : relName.apply(this, arguments); };
-  var sheet = G.UI && G.UI.sheet;
-  if (sheet) G.UI.sheet = function (title, build) {
-    var args = Array.prototype.slice.call(arguments);
-    if (title === '关系|Relationships') args[1] = function (b) {
-      var r = build.apply(this, arguments);
-      var tops = N.all(function (n) { return n.top; });
-      var box = document.createDocumentFragment();
-      if (tops.length) box.appendChild(G.h('div', { class: 'grp' }, G.T('📌 置顶|📌 Pinned')));
-      tops.forEach(function (n) {
-        box.appendChild(G.h('button', { class: 'row', onclick: G.UI.tap(function () { G.UI.profile(n); }) },
-          G.h('div', { class: 'avs', html: G.avatarOf(n) }), G.h('div', { class: 'tx' }, G.h('div', { class: 't' }, G.T(n.name)), G.h('div', { class: 's' }, G.T(N.relName(n)) + ' · ' + G.T('{a}岁|age {a}').replace('{a}', N.age(n))))));
-      });
-      b.insertBefore(box, b.firstChild);
-      return r;
-    };
-    return sheet.apply(this, args);
-  };
-
   /* ---------- allowances reach grandchildren too, and New Year money arrives every year ---------- */
   function yasuiSets() { return P().yasuiSets || [G.$(140), G.$(280), G.$(420), G.$(700)].map(round); }
   var famTick = G.family.tick;

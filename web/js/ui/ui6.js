@@ -80,7 +80,7 @@
   /* ---------------- activities: health first ---------------- */
   var AREAS = [
     ['健康|Health', ['health']],
-    ['工作与事业|Work & Career', ['cadet', 'hustle', 'kidstar', 'service', 'spy', 'mega', 'honor']],
+    ['工作与事业|Work & Career', ['pro', 'crown', 'cadet', 'hustle', 'kidstar', 'service', 'spy', 'mega', 'honor']],
     ['家庭与感情|Family & Love', ['family', 'social', 'elite']],
     ['生活|Everyday Life', ['life', 'fun', 'petcare', 'learn', 'travel', 'space', 'collect']],
     ['灰色地带|The Gray Zone', ['gray', 'crime', 'gamble']],
