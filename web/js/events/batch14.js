@@ -220,7 +220,7 @@
       else if (!own && p.home !== 'parents' && !p.rent) { G.addStat('health', -3, true); G.addStat('happy', -2, true); }
     }
     // a passport marriage brings money in every month
-    N.all(function (n) { return n.citSeeker && n.alive && n.rel === 'spouse'; }).forEach(function (n) { var m = G.$(n.citGift || 60000); G.giftIn(m, G.L('{n}给的家用|Housekeeping from {n}', { n: n.name })); });
+    N.all(function (n) { return n.citSeeker && n.alive && n.rel === 'spouse' && (n.wealth || 0) > G.netWorth(); }).forEach(function (n) { var m = G.$(n.citGift || 60000); G.giftIn(m, G.L('{n}给的家用|Housekeeping from {n}', { n: n.name })); });
     // a car from your parents on your 18th
     if (p.age === 18 && !p.flags.carGift && (G.famClass && G.famClass() >= 2 || N.rel('father', 'mother').some(function (n) { return n.wealth > G.$(400000); }))) { p.flags.carGift = 1; q('car_gift'); }
     // turning 40 without children

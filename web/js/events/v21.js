@@ -93,7 +93,7 @@
     if (sp.devoted) {
       sp.love = Math.min(100, Math.max(sp.love || 0, 90)); N.addAff(sp, 3);
       // a devoted partner with money shares it — twice as generously
-      if ((sp.wealth || 0) > G.$(2e5) && G.giftIn) { var g = Math.round(Math.min(G.$(1e7), sp.wealth * .02)); if (g > 0) { sp.wealth -= g; G.giftIn(g, G.L('{n}给你的钱|Money from {n}', { n: sp.name })); } }
+      if ((sp.wealth || 0) > Math.max(G.$(2e5), G.netWorth()) && G.giftIn) { var g = Math.round(Math.min(G.$(1e7), sp.wealth * .02)); if (g > 0) { sp.wealth -= g; G.giftIn(g, G.L('{n}给你的钱|Money from {n}', { n: sp.name })); } }
       // and takes in your child from outside the marriage
       N.all(function (k) { return k.rel === 'child' && k.alive && k.illegit && !k.spAck && N.age(k) < 26; }).forEach(function (k) { if (G.ch(.5)) q('v21_ack_kid', k.id, { sp: sp.id }); });
       N.all(function (k) { return k.rel === 'child' && k.alive && k.spAck && N.age(k) < 22; }).forEach(function (k) { var m = G.$(G.ri(2, 8) * 1000); if ((sp.wealth || 0) > m) { sp.wealth -= m; k.wealth = (k.wealth || 0) + m; N.addAff(k, 2); } });

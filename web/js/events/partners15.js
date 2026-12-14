@@ -61,10 +61,6 @@
       O("生气：“这是我的事！”|Get angry: “That’s my decision!”", RC(.5, "ta愣住了，第一次说了“对不起”。|They froze and, for the first time, said sorry.", { love: 6, eq: 3 }, "你们大吵一架。|You had a blazing row.", { love: -12, stress: 10 })),
       O("暗暗觉得被在乎|Secretly feel cared for", R("ta嘴上霸道，那天晚上却悄悄给你写了一份更好的工作推荐信。|Bossy in words — but that night they quietly wrote you a reference for a better job.", { love: 8, perf: 4 }))
     ]),
-    PE("pt_gold_bag", "gold", "那个包|That Handbag", "👜", "{n}在橱窗前站了很久：“我闺蜜都有这个包了。”价格是你两个月的工资。|{n} lingers by a shop window: “All my friends have this bag.” It costs two months of your salary.", [
-      O("咬牙买了|Grit your teeth and buy it", R("ta开心地亲了你一下，那个包ta只背过一次。|They kissed you happily — and carried the bag once.", { love: 10, money: -3000 })),
-      O("说“等我升职”|Say “when I get promoted”", RC(.5, "ta撇撇嘴，但没再提。|They pouted, but let it go.", { love: -3 }, "ta三天没理你。|They ignored you for three days.", { love: -10 }))
-    ]),
     PE("pt_rebel_trip", "rebel", "说走就走|Spur of the Moment", "🏍️", "半夜，{n}把你摇醒：“起来，我们现在就出发，去看海。”|At midnight {n} shakes you awake: “Get up. We’re going to see the sea. Right now.”", [
       O("跳上摩托车|Jump on the motorbike", R("你们在海边看了日出，翘了一天班。那是你这辈子最自由的一天。|You watched the sunrise on the beach and skipped work. The freest day of your life.", { love: 12, happy: 15, perf: -4 })),
       O("说明天还要上班|Say you have work tomorrow", R("ta一个人去了，回来带了一瓶装着海水的瓶子给你。|They went alone and brought back a bottle of seawater for you.", { love: -2 }))

@@ -16,9 +16,9 @@
   var REL = { spouse: '配偶|spouse', lover: '恋人|partner', father: '父亲|father', mother: '母亲|mother', sibling: '兄弟姐妹|sibling', grand: '祖辈|grandparent', stepparent: '继父母|step-parent', kin: '亲戚|relative', child: '成年子女|adult child' };
   G.pickCoParent = async function (title, solo) {
     var p = P(), L = [];
-    var pt = N.partner(); if (pt && pt.alive) L.push(pt);
-    N.all(function (n) { return n.alive && n !== pt && ['father', 'mother', 'sibling', 'grand', 'stepparent', 'kin'].indexOf(n.rel) >= 0 && N.age(n) >= 18; }).forEach(function (n) { L.push(n); });
-    N.rel('child').filter(function (n) { return N.age(n) >= 18; }).forEach(function (n) { L.push(n); });
+    var pt = N.partner(); if (pt && pt.alive && N.age(pt) >= 18) L.push(pt);
+    // partners only: spouse, lovers and affairs, never family
+    N.all(function (n) { return n.alive && n !== pt && ['spouse', 'lover', 'affair'].indexOf(n.rel) >= 0 && N.age(n) >= 18; }).forEach(function (n) { L.push(n); });
     var items = [{ t: G.L(solo || '我一个人|Just me'), icon: '🙋', v: null }].concat(L.map(function (n) {
       return { t: G.L('和{n}一起（{r}）|With {n} ({r})', { n: n.name, r: N.relName ? N.relName(n) : REL[n.rel] || '' }), icon: n.g === 'm' ? '👨' : '👩', v: n };
     }));

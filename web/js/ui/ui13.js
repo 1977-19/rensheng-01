@@ -88,6 +88,14 @@
   }
 
   /* ---------- entry points ---------- */
+  function redeemRow() {
+    return row('🎁', '输入兑换码|Redeem a Code', '兑换成功后可自定义资产|Unlocks custom assets', async function () {
+      var t = await UI.input({ title: G.L('输入兑换码|Enter a Code') }); if (!t) return;
+      var r = G.vip.redeem(String(t).split('|')[0]);
+      if (!r.ok) { UI.toast(r.msg); return; }
+      UI.toast(G.L('兑换成功！在“财产”页使用|Redeemed! Use it on the Assets page')); if (r.boss && G.S && !G.S.dead) UI.bossPage();
+    });
+  }
   var sheet0 = UI.sheet;
   UI.sheet = function (title, build, opts) {
     var extra = title === '关系|Relationships' ? function () {
@@ -96,12 +104,9 @@
       return out;
     } : title === '资产|Assets' ? function () {
       return G.boss.on() ? [row('💳', '金手指：自定义资产|Golden finger: custom assets', null, function () { UI.bossPage(); })]
-        : [row('🎁', '输入兑换码|Redeem a Code', '兑换成功后可自定义资产|Unlocks custom assets', async function () {
-          var t = await UI.input({ title: G.L('输入兑换码|Enter a Code') }); if (!t) return;
-          var r = G.vip.redeem(String(t).split('|')[0]);
-          if (!r.ok) { UI.toast(r.msg); return; }
-          UI.toast(G.L('兑换成功！|Redeemed!')); if (r.boss) UI.bossPage();
-        })];
+        : [redeemRow()];
+    } : title === '设置|Settings' ? function () {
+      return G.boss.on() ? [] : [redeemRow()];
     } : null;
     if (extra) { var b0 = build; build = function (b, rec) { b0(b, rec); var first = b.firstChild; extra().forEach(function (el) { b.insertBefore(el, first); }); }; }
     return sheet0.call(this, title, build, opts);
