@@ -95,7 +95,13 @@
       if (0) out.push(row('🕵️', '秘密关系网|Secrets', '父母、对象和自己的小三小四|Side lovers: parents, partner and you', function () { UI.secretsPage(); }));
       return out;
     } : title === '资产|Assets' ? function () {
-      return G.boss.on() ? [row('💳', '金手指：自定义资产|Golden finger: custom assets', null, function () { UI.bossPage(); })] : [];
+      return G.boss.on() ? [row('💳', '金手指：自定义资产|Golden finger: custom assets', null, function () { UI.bossPage(); })]
+        : [row('🎁', '输入兑换码|Redeem a Code', '兑换成功后可自定义资产|Unlocks custom assets', async function () {
+          var t = await UI.input({ title: G.L('输入兑换码|Enter a Code') }); if (!t) return;
+          var r = G.vip.redeem(String(t).split('|')[0]);
+          if (!r.ok) { UI.toast(r.msg); return; }
+          UI.toast(G.L('兑换成功！|Redeemed!')); if (r.boss) UI.bossPage();
+        })];
     } : null;
     if (extra) { var b0 = build; build = function (b, rec) { b0(b, rec); var first = b.firstChild; extra().forEach(function (el) { b.insertBefore(el, first); }); }; }
     return sheet0.call(this, title, build, opts);
