@@ -8,16 +8,17 @@
 
   /* ---------- North Korea: no one leaves ---------- */
   var em0 = G.money.emigrate;
+  G.kpEscape = function (to) { return em0.call(G.money, to); };
   G.money.emigrate = function (to) {
     var s = S();
-    if (s && s.p && s.p.country === 'kp') { G.log('朝鲜公民不能出国。|Citizens of North Korea cannot leave the country.'); return; }
+    if (s && s.p && s.p.country === 'kp' && !(G.kpMonarch && G.kpMonarch())) { G.log('朝鲜公民不能出国。|Citizens of North Korea cannot leave the country.'); return; }
     return em0.apply(this, arguments);
   };
   G.ACT_CATS.forEach(function (cat) {
     (cat.items || []).forEach(function (it) {
       if (it.id !== 'emigrate' && it.id !== 'hs_abroad') return;
       var f = it.if;
-      it.if = function () { return !(S() && P().country === 'kp') && (!f || f.apply(this, arguments)); };
+      it.if = function () { return !(S() && P().country === 'kp' && !(G.kpMonarch && G.kpMonarch())) && (!f || f.apply(this, arguments)); };
     });
   });
 

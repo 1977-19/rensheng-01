@@ -35,6 +35,7 @@
     (sibs || []).forEach(function (n) { var z = String(n.giv || n.name || '').split('|')[0]; if (z.length >= 2) { var ch = z.length === 3 ? z[1] : z[0]; GEN.forEach(function (x) { if (zh(x) === ch && gens.indexOf(x) < 0) gens.push(x); }); } });
     G.shuffle(GEN.slice()).forEach(function (x) { if (gens.length < 3 && gens.indexOf(x) < 0) gens.push(x); });
     var surZ = String(sur).split('|')[0], out = [];
+    if (G.fancyGiven) out.push({ label: G.L('霸总 · 千金风|Elegant names'), names: G.fancyGiven(g, 12).map(function (x) { return G.mkName(cul, sur, x, g); }) });
     gens.slice(0, 3).forEach(function (a) {
       var picks = G.shuffle(second.slice()).slice(0, 3);
       out.push({ label: G.L('“{s}{a}”字辈|The "{a}" series', { s: surZ, a: zh(a) }), names: picks.map(function (b) { return G.mkName(cul, sur, zh(a) + zh(b) + '|' + en(a) + en(b), g); }) });

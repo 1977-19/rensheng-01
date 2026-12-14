@@ -61,9 +61,13 @@
       b.appendChild(h('div', { class: 'grp' }, T('肤色|Skin tone')));
       b.appendChild(h('div', { class: 'skinrow' }, [0, 1, 2, 3, 4, 5].map(function (i) { return h('button', { class: 'skt s' + i + (p.skin === i ? ' on' : ''), 'aria-label': 'skin ' + i, onclick: tap(function () { p.skin = i; rec.refresh(); G.emit('change'); }) }); })));
       b.appendChild(h('div', { class: 'grp' }, T('长相（点一下就换）|Face (tap to choose)')));
-      var seeds = [p.avSeed]; for (var i = 1; i < 12; i++) seeds.push(G.hash(String(p.avSeed) + '#' + i + '#' + (p.lookRoll || 0)));
+      // the grid stays put when you tap: it is built from a fixed base, not from the face you just chose
+      if (p.lookBase == null) p.lookBase = p.avSeed;
+      var seeds = p.lookRoll ? [] : [p.lookBase]; for (var i = seeds.length; i < 12; i++) seeds.push(G.hash(String(p.lookBase) + '#' + i + '#' + (p.lookRoll || 0)));
       b.appendChild(h('div', { class: 'lookgrid' }, seeds.map(function (sd, i) {
-        return h('button', { class: 'lk' + (i === 0 ? ' on' : ''), onclick: tap(function () { p.avSeed = sd; G.save('auto'); rec.refresh(); G.emit('change'); if (done) done(); }), html: G.avatar({ seed: sd, age: p.age, g: p.g, looks: p.st.looks, skin: p.skin, happy: 70, cul: p.cul || p.country }) });
+        // draw each choice exactly as it will look once chosen
+        var cur = p.avSeed; p.avSeed = sd; var pic = G.avatarOf(p); p.avSeed = cur;
+        return h('button', { class: 'lk' + (sd === cur ? ' on' : ''), onclick: tap(function () { p.avSeed = sd; G.save('auto'); rec.refresh(); G.emit('change'); if (done) done(); }), html: pic });
       })));
       b.appendChild(h('button', { class: 'big', style: { width: '100%', marginTop: '10px' }, onclick: tap(function () { p.lookRoll = (p.lookRoll || 0) + 1; rec.refresh(); }) }, T('🔄 再换一批|🔄 Show more')));
     });

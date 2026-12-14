@@ -122,7 +122,7 @@
       G.settings.themeV = 4; G.settings.theme = 'guofeng';
       try { G.saveSettings(); } catch (e) { }
     }
-    if (G.settings.avStyle === 'lo') { G.settings.avStyle = 'hx'; try { G.saveSettings(); } catch (e) { } }
+    if (G.settings.avStyle === 'lo' || G.settings.avStyle === 'hx') { G.settings.avStyle = 'anime'; try { G.saveSettings(); } catch (e) { } }
     var r = theme0.apply(this, arguments);
     if (G.S && G.S.p) {
       var sk = G.skin(), sc = document.querySelector('.desk .scene');

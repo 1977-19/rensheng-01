@@ -250,7 +250,7 @@
       ['报告狱警|Report it to a guard', function (c) { var g = N.all(function (n) { return n.guard && n.alive; })[0]; if (g) { N.addAff(g, 6); return G.L('{g}把狱霸调去了别的监区。从那以后，{g}看你的眼神不太一样了。|{g} had the boss moved to another wing — and looked at you differently after that.', { g: g.name }); } H.fx(c, { stress: 6 }); return '狱警处理了。你成了“告密的”。|The guards dealt with it. You became "the snitch".'; }],
       ['当着所有人的面拒绝|Refuse in front of everyone', RC(.5, '他盯着你看了很久，转身走了。从那以后没人敢惹你。|He stared a long time, then walked away. Nobody bothered you again.', { rep: 8 }, '你在医务室躺了两个星期。|You spent two weeks in the infirmary.', { health: -15 })]
     ]),
-    jx('pr_sick', [16, 99], '狱中生病|Sick Inside', '🤒', '你发了三天高烧。监狱医务室只有退烧药。|A fever for three days. The prison infirmary has only paracetamol.', [
+    jx('pr_sick2', [16, 99], '狱中生病|Sick Inside', '🤒', '你发了三天高烧。监狱医务室只有退烧药。|A fever for three days. The prison infirmary has only paracetamol.', [
       ['申请去地区医院|Ask to go to the regional hospital', RC(.55, '狱警押着你去了地区医院。打完针，你戴着手铐在走廊里坐了一夜。|Guards escorted you to the regional hospital. After the injection you sat cuffed in the corridor all night.', { health: 6 }, '申请被驳回了。你硬扛了过去。|Refused. You toughed it out.', { health: -6 })],
       ['硬扛|Tough it out', { health: -4, eq: 2 }, '狱友们轮流给你打水。|Your cellmates took turns fetching water.']
     ]),

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var B = G.boss = {};
-  var MAX = 1e15;
+  var MAX = 1e300;
   function num(x) { x = Math.round(Number(x)); return isFinite(x) ? x : 0; }
   B.on = function () { return !!(G.vip && G.vip.boss()); };
   /* cheated money is not "earned", so it goes straight into the wallet */

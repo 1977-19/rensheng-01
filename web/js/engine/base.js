@@ -61,7 +61,7 @@
   };
   G.stat = function (k) { var p = G.S.p; return HID[k] ? (p.h[k] || 0) : (p.st[k] || 0); };
   /* money can never become NaN / Infinity / absurdly large (it used to show as garbled text or vanish) */
-  var MONEY_CAP = 9e18;
+  var MONEY_CAP = 1e300;
   G.fixMoney = function () {
     var S = G.S; if (!S || !S.p) return;
     var p = S.p;
