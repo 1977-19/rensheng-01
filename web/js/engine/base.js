@@ -60,9 +60,23 @@
     return dd;
   };
   G.stat = function (k) { var p = G.S.p; return HID[k] ? (p.h[k] || 0) : (p.st[k] || 0); };
+  /* money can never become NaN / Infinity / absurdly large (it used to show as garbled text or vanish) */
+  var MONEY_CAP = 9e18;
+  G.fixMoney = function () {
+    var S = G.S; if (!S || !S.p) return;
+    var p = S.p;
+    if (typeof p.money !== 'number' || isNaN(p.money)) p.money = 0;
+    if (p.money > MONEY_CAP) p.money = MONEY_CAP;
+    if (p.money < -MONEY_CAP) p.money = -MONEY_CAP;
+    var A = S.assets;
+    if (A && A.debt) A.debt.forEach(function (d) { if (typeof d.amt !== 'number' || isNaN(d.amt)) d.amt = 0; });
+    if (S.npcs) Object.keys(S.npcs).forEach(function (k) { var n = S.npcs[k]; if (n && typeof n.wealth === 'number' && (isNaN(n.wealth) || n.wealth > MONEY_CAP)) n.wealth = isNaN(n.wealth) ? 0 : MONEY_CAP; });
+  };
+  G.on('yearend', G.fixMoney); G.on('change', G.fixMoney);
   G.addMoney = function (n) {
     var p = G.S.p; n = Math.round(n);
-    p.money += n; pushD('money', n);
+    if (!isFinite(n)) n = 0;
+    p.money += n; G.fixMoney(); pushD('money', n);
     if (n > 0) G.S.cnt.earned = (G.S.cnt.earned || 0) + n;
     return n;
   };

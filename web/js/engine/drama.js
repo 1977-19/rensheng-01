@@ -48,7 +48,7 @@
       return w[0] + r[0] + '|' + w[1] + r[1].toLowerCase();
     }
     var s = rn.apply(this, arguments);
-    if (n && n.rel === 'affair' && n.alive) {
+    if (n && n.rel === 'affair' && n.alive && !n.ofNanny) {
       var k = D.affairs().indexOf(n);
       if (k >= 0) { var x = rank(k).split('|'); s = String(s).replace('情人|Secret Lover', '情人·' + x[0] + '|Secret Lover (' + x[1] + ')'); }
     }

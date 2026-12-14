@@ -81,7 +81,66 @@
         return G.result(w.n, '{n}进了门。几房人见了面，坐下来喝了杯茶。|{n} joined the family. The households met and shared tea.', { n: k.name }, [], '🏮');
       };
     }
+    // when the legal spouse has died (or, for an employer, their wife has), the one who stayed in the shadows can be married properly
+    if (n.alive && n.rel === 'affair' && N.age(n) >= 20 && p.age >= 20 && canLegal(n)) {
+      out.push({ id: 'legal', n: '正式结婚（扶正）|Marry for Real (Make Official)', i: '💍', e: 10, run: async function (k) {
+        var cost = G.$(30000);
+        if (!(await G.UI.confirm(G.L('正式结婚|Marry for Real'), G.L('不再让{n}一直没有名分。办婚礼约{m}。|No more living without a name. The wedding costs about {m}.', { n: k.name, m: G.M(cost) })))) return 'cancel';
+        if (!G.pay(cost)) return G.result('正式结婚|Marry for Real', '钱不够。|Not enough money.', null, [], '💍');
+        k.rel = 'spouse'; k.wed2 = 0; k.fang = 0; k.ofNanny = 0; k.married = 0; k.engaged = 0; k.wedY = S().year; k.pin = 1;
+        k.love = Math.min(100, (k.love || 50) + 15); P().partner = k.id; G.inc('marriages');
+        G.major('和{n}正式结婚了|Married {n} at last', { n: k.name });
+        return G.result('正式结婚|Marry for Real', '{n}终于有了名分。|{n} finally has a name and a place by your side.', { n: k.name }, [], '💍');
+      } });
+    }
     return out;
+  };
+  function canLegal(n) {
+    var sp = N.spouse();
+    if (n.ofNanny) { var w = n.wifeId != null ? S().npcs[n.wifeId] : null; return !n.married || (w && !w.alive); }
+    return !(sp && sp.alive);
+  }
+
+  /* ---------- you are the other woman/man: the employer's legal spouse is a real person you can see ---------- */
+  G.nannyWife = function (boss) {
+    if (!boss || !boss.married || boss.wifeId != null && S().npcs[boss.wifeId]) return;
+    var g = boss.orient === 'gay' ? boss.g : (boss.g === 'm' ? 'f' : 'm');
+    var w = N.make({ rel: 'contact', g: g, age: G.clamp(N.age(boss) + G.ri(-6, 4), 24, 85), c: boss.c || P().country, aff: G.ri(-15, 15) });
+    w.pin = 1; w.bossWife = boss.id; w.tags = ['rich']; w.wealth = Math.round((boss.wealth || 0) * G.rf(.1, .4)); w.job = G.L('{n}的正房|Legal spouse of {n}', { n: boss.name });
+    boss.wifeId = w.id;
+  };
+  G.on('change', function () {
+    var s = S(); if (!s || !s.p || s.dead) return;
+    N.all(function (n) { return n.alive && n.ofNanny && n.rel === 'affair' && n.married && n.wifeId == null; }).forEach(G.nannyWife);
+  });
+
+  /* ---------- the rich households support you every month (women only) ---------- */
+  function supporters() {
+    return N.all(function (n) { return n.alive && (n.rel === 'spouse' || (n.rel === 'affair' && (n.wed2 || n.ofNanny))) && N.age(n) >= 20 && typeof n.wealth === 'number' && isFinite(n.wealth); });
+  }
+  var wt2 = G.world.tick;
+  G.world.tick = function (Q) {
+    var r = wt2.apply(this, arguments), s = S(), p = s.p;
+    if (p.g !== 'f' || p.age < 18) return r;
+    var mine = Math.max(0, nw()), total = 0;
+    supporters().forEach(function (n) {
+      if (!(n.wealth > mine) || (n.love || 0) < 40) return;
+      var monthly = Math.round(Math.min(n.wealth * .003, G.$(100000)));
+      if (!isFinite(monthly) || monthly < G.$(1000)) return;
+      var year = monthly * 12; if (year > n.wealth) return;
+      n.wealth -= year; G.addMoney(year); total += year;
+      G.log('{n}比你更有钱，每月给你{m}。|{n} is richer than you and gives you {m} every month.', { n: n.name, m: G.M(monthly) });
+    });
+    if (total) G.log('💰 今年各房一共给了你{m}。|💰 This year the households gave you {m} in total.', { m: G.M(total) });
+    return r;
+  };
+
+  /* ---------- names: you are the side lover, not them ---------- */
+  var rn2 = N.relName;
+  N.relName = function (n) {
+    if (n && n.alive && n.ofNanny && n.rel === 'affair') return G.pr && n.g === 'm' ? '雇主·情人（你是ta的小三）|Employer & lover (you are the other woman/man)' : '雇主·情人（你是ta的小三）|Employer & lover (you are the other woman/man)';
+    if (n && n.bossWife) { var b = S().npcs[n.bossWife], bz = b ? String(b.name).split('|') : ['', '']; return bz[0] + '的' + (n.g === 'f' ? '正房太太' : '正房先生') + '|' + (bz[1] || bz[0]) + '\'s legal ' + (n.g === 'f' ? 'wife' : 'husband'); }
+    return rn2.apply(this, arguments);
   };
 
   /* ---------- the rich are hard to win ---------- */

@@ -58,10 +58,13 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
     // English article agreement for substituted nouns: "a Agent" -> "an Agent"
     return li === 1 && out !== str ? out.replace(/(^|\s)a (?=(?:[AEIaei]|[Oo](?!ne)|[Uu](?!ni|s[aeu]|ro|k))\w)/g, '$1an ') : out;
   }
-  G.numZh = function (n) { return Math.abs(n) >= 1e4 && Math.round(n) === n ? G.bigZh(n) : String(Math.round(n * 100) / 100); };
-  G.numEn = function (n) { return Math.round(n) === n ? (Math.abs(n) >= 10000 ? n.toLocaleString('en-US') : String(n)) : String(Math.round(n * 100) / 100); };
+  G.numZh = function (n) { if (typeof n !== 'number' || !isFinite(n)) return G.bigZh(n); return Math.abs(n) >= 1e4 && Math.round(n) === n ? G.bigZh(n) : String(Math.round(n * 100) / 100); };
+  G.numEn = function (n) { if (typeof n !== 'number' || !isFinite(n)) return String(G.bigZh(n)); return Math.round(n) === n ? (Math.abs(n) >= 10000 ? n.toLocaleString('en-US') : String(n)) : String(Math.round(n * 100) / 100); };
   G.bigZh = function (n) {
+    if (typeof n !== 'number' || isNaN(n)) return '0';
+    if (!isFinite(n)) n = n < 0 ? -9.99e19 : 9.99e19;
     var a = Math.abs(n), s = n < 0 ? '-' : '';
+    if (a >= 1e16) return s + trim(Math.min(a, 9.99e19) / 1e16, 2) + '京';
     if (a >= 1e12) return s + trim(a / 1e12, 2) + '万亿';
     if (a >= 1e8) return s + trim(a / 1e8, 2) + '亿';
     if (a >= 1e4) return s + trim(a / 1e4, a >= 1e6 ? 0 : 1) + '万';
@@ -169,10 +172,13 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
   G.M = function (n, cid) { return { m: n, c: cid || (G.S ? G.S.p.country : 'cn') }; };
   G.fmL = function (n, cid, li) {
     var c = G.C[cid || (G.S ? G.S.p.country : 'cn')] || G.C.cn;
+    if (typeof n !== 'number' || isNaN(n)) n = 0;
+    if (!isFinite(n) || Math.abs(n) > 9.99e19) n = n < 0 ? -9.99e19 : 9.99e19;
     n = Math.round(n);
     if (li) {
       var a = Math.abs(n), s = n < 0 ? '-' : '', v;
-      if (a >= 1e12) v = trim(a / 1e12, 2) + 'T';
+      if (a >= 1e15) v = trim(a / 1e15, 2) + 'Qa';
+      else if (a >= 1e12) v = trim(a / 1e12, 2) + 'T';
       else if (a >= 1e9) v = trim(a / 1e9, 2) + 'B';
       else if (a >= 1e6) v = trim(a / 1e6, 2) + 'M';
       else if (a >= 1e4) v = trim(a / 1e3, 1) + 'K';

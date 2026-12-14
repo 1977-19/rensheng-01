@@ -253,7 +253,7 @@
   /* ---------- emigration ---------- */
   MO.emigrate = function (to, quiet) {
     var S = G.S, p = S.p, from = p.country, y = S.year;
-    var f = G.$f(to, y) / G.$f(from, y);
+    var f = G.$f(to, y) / G.$f(from, y); if (!isFinite(f) || f <= 0) f = 1;
     p.money = Math.round(p.money * f);
     var A = S.assets;
     A.houses.forEach(function (h) { h.val = Math.round(h.val * f); h.mort = Math.round((h.mort || 0) * f); h.pay = Math.round((h.pay || 0) * f); h.live = false; });

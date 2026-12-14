@@ -334,7 +334,7 @@
       ['煮好就回房|Make it and go to your room', { eq: 1 }, '第二天早上，碗洗得干干净净地放在了灶台上。|In the morning the bowl was washed and left on the counter.']
     ], { prep: boss }),
     X('nn_line', 'nanny', [18, 60], '越界|Crossing the Line', '🚪', '{b}拉住了你的手：“我知道我不该这样。”|{b} catches your hand: "I know I shouldn\'t."', [
-      ['不要躲|Don\'t pull away', function (c) { var b = bAff(c, 10, 25); if (b && N.canRomance(b)) { b.rel = b.married ? 'affair' : 'lover'; c.p.partner = b.married ? c.p.partner : b.id; } return b && b.married ? '从那天起，你成了这个家里的第二个秘密。|From that day you became the second secret in that house.' : '从那天起，你不再只是这个家的保姆。|From that day you were no longer just the nanny.'; }],
+      ['不要躲|Don\'t pull away', function (c) { var b = bAff(c, 10, 25); if (b && N.canRomance(b)) { b.rel = b.married ? 'affair' : 'lover'; c.p.partner = b.married ? c.p.partner : b.id; if (b.married) { b.ofNanny = 1; if (G.nannyWife) G.nannyWife(b); } } return b && b.married ? '从那天起，你成了这个家里的第二个秘密。|From that day you became the second secret in that house.' : '从那天起，你不再只是这个家的保姆。|From that day you were no longer just the nanny.'; }],
       ['抽回手：“我只是来工作的。”|Pull back: "I\'m only here to work."', { karma: 4, eq: 3 }, '{b}愣了一下，然后说：“对不起。”从那以后，ta更尊重你了。|{b} froze, then said "I\'m sorry." They respected you more after that.']
     ], { prep: function (c) { if (boss(c) === false) return false; var b = S().npcs[c.prm.bid]; if ((b.love || 0) < 25 || !N.canRomance(b) || b.rel === 'affair' || b.rel === 'lover') return false; }, w: 5 }),
     X('nn_found', 'nanny', [18, 60], '东窗事发|Found Out', '💥', '女主人在你的房间里发现了{b}的领带。|The lady of the house finds {b}\'s tie in your room.', [

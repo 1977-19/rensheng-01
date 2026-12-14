@@ -24,7 +24,7 @@
     G.busy = true;
     try {
       if (G.vip && G.vip.tier() > 0) G.snapshot();
-      var p = S.p;
+      var p = S.p; G.fixMoney();
       S.year++; p.age++;
       G.yearEntry();
       p.emax = G.emax();

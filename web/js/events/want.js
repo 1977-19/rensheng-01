@@ -68,7 +68,12 @@
   var acts = G.npcActs;
   G.npcActs = function (n) {
     var out = acts.apply(this, arguments) || [], p = P();
-    if (!n || !n.alive) return out;
+    if (!n) return out;
+    // someone who has passed away can still be taken off the pinned list
+    if (!n.alive) {
+      if (n.top && !out.some(function (x) { return x.id === 'top'; })) out.push({ id: 'top', n: '取消置顶|Unpin', i: '📌', e: 0, run: function (k) { k.top = 0; G.save('auto'); G.emit('change'); G.UI.toast(G.L('已取消置顶{n}|Unpinned {n}', { n: k.name })); return 'cancel'; } });
+      return out;
+    }
     var a = N.age(n), kid = n.rel === 'child' || n.rel === 'grandchild';
     out.push({ id: 'top', n: n.top ? '取消置顶|Unpin' : '置顶|Pin to Top', i: '📌', e: 0, run: function (k) { k.top = k.top ? 0 : 1; if (k.top) k.pin = 1; G.save('auto'); G.emit('change'); G.UI.toast(G.L(k.top ? '已置顶{n}|Pinned {n}' : '已取消置顶{n}|Unpinned {n}', { n: k.name })); return 'cancel'; } });
     if (kid) {

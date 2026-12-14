@@ -92,16 +92,42 @@
     if (p.st.smarts >= 85 && p.st.eq >= 75) s++;
     return s;
   }
+  function notRuler() { var p = P(); return !p.usurper && !(G.isRuler && G.isRuler()) && !p.flags.monarch; }
+  function coup() { var p = P(); return p.coup = p.coup || { ally: 0, fund: 0, public: 0 }; }
   var crownCat = { id: 'crown', n: '王权与江山|Crown & Realm', i: '👑', items: [
-    { id: 'w_revolt', n: '起兵造反|Raise a Rebellion', i: '⚔️', e: 30, a: [25, 75], if: function () { return !P().usurper && !P().jail && power() >= 3; }, run: async function (a) {
-      var p = P();
-      if (!(await G.UI.confirm(G.L(a.n), G.L('成功的机会极小。失败就是家破人亡或终身监禁。真的要干吗？|The chance of success is tiny. Failure means ruin, prison or death. Really do it?')))) return 'cancel';
-      if (G.ch(.01 + (power() - 3) * .04)) { p.usurper = p.country; p.flags.monarch = 1; G.dStart(); G.addStat('fame', 30); var dl = G.dEnd(); G.major('起兵成功，登上大位：{t}|The rebellion succeeded: {t}', { t: leader(p.country, p.g) }); return card(a, '你赢了。从今天起，你是{t}。|You won. From today you are the {t}.', { t: leader(p.country, p.g) }, dl); }
-      var lost = Math.round(Math.max(0, p.money) * .9); p.money -= lost; p.h.heat = 100;
-      if (G.ch(.25)) { G.die('起兵失败|Killed in a failed rebellion'); return card(a, '兵败如山倒，你没能活着回来。|The rising collapsed and you did not survive.'); }
-      G.dStart(); G.addStat('happy', -40); G.addStat('health', -20); var dl2 = G.dEnd();
-      if (G.crime && G.crime.jail) G.crime.jail(G.ri(12, 25), '叛乱罪|Rebellion');
-      return card(a, '事情败露，家产抄没，你被押进大牢。|The plot failed; your fortune was seized and you were thrown in prison.', null, dl2);
+    /* rebellion is only for people who do NOT already rule: a king / president / supreme leader never sees it.
+       It is now a campaign of concrete steps (allies, funds, public support) instead of one all-or-nothing roll. */
+    { id: 'w_coup_ally', n: '拉拢军政要员|Win Over Officers & Officials', i: '🤝', e: 15, a: [25, 75], if: function () { return notRuler() && !P().jail && power() >= 2; }, run: async function (a) {
+      var p = P(), c = coup(); if (c.ally >= 3) return card(a, '能争取的人你都已经争取了。|You have already won over everyone you can.');
+      G.dStart();
+      if (G.ch(.45 + Math.min(.25, p.st.eq / 400)) ) { c.ally++; G.addStat('fame', 2); var dl = G.dEnd(); return card(a, '有人愿意站到你这边。（盟友 {n}/3）|Someone agreed to stand with you. (Allies {n}/3)', { n: c.ally }, dl); }
+      if (G.ch(.12)) { p.h.heat = Math.min(100, (p.h.heat || 0) + 15); G.addStat('happy', -3); var dl2 = G.dEnd(); return card(a, '风声走漏了一点，有人开始留意你。你收敛了一阵。|Word leaked a little and people began to watch you. You lay low for a while.', null, dl2); }
+      G.addStat('happy', -2); var dl3 = G.dEnd(); return card(a, '对方客气地回绝了你，没有声张。|They politely turned you down and kept quiet.', null, dl3);
+    } },
+    { id: 'w_coup_fund', n: '筹措起事经费|Raise Funds', i: '💰', e: 10, a: [25, 75], if: function () { return notRuler() && !P().jail && power() >= 2; }, run: async function (a) {
+      var p = P(), c = coup(), need = G.$(2e6); if (c.fund >= 3) return card(a, '经费已经足够了。|You have enough funds.');
+      if (p.money < need) return card(a, '你手头至少要有{m}才能筹钱。|You need at least {m} on hand to raise funds.', { m: G.M(need) });
+      G.dStart(); G.addMoney(-need); c.fund++; var dl = G.dEnd();
+      return card(a, '经费到位。（经费 {n}/3）|Funds secured. (Funds {n}/3)', { n: c.fund }, dl);
+    } },
+    { id: 'w_coup_public', n: '争取民心|Win Public Support', i: '📣', e: 15, a: [25, 75], if: function () { return notRuler() && !P().jail && power() >= 2; }, run: async function (a) {
+      var p = P(), c = coup(); if (c.public >= 3) return card(a, '民心已经站在你这边。|The people are already behind you.');
+      G.dStart();
+      if (G.ch(.4 + Math.min(.3, p.st.fame / 300))) { c.public++; G.addStat('fame', 3); var dl = G.dEnd(); return card(a, '越来越多的人支持你。（民心 {n}/3）|More and more people back you. (Support {n}/3)', { n: c.public }, dl); }
+      G.addStat('fame', -2); var dl2 = G.dEnd(); return card(a, '这次演讲反响平平。|Your speech fell flat this time.', null, dl2);
+    } },
+    { id: 'w_revolt', n: '起兵造反|Raise a Rebellion', i: '⚔️', e: 30, a: [25, 75], if: function () { var c = coup(); return notRuler() && !P().jail && power() >= 3 && c.ally + c.fund + c.public >= 5; }, run: async function (a) {
+      var p = P(), c = coup();
+      if (!(await G.UI.confirm(G.L(a.n), G.L('你已经做好了准备。成败在此一举，失败会损失惨重。真的要干吗？|You are prepared. This is the decisive step and failure is costly. Go ahead?')))) return 'cancel';
+      var chance = .08 + (c.ally + c.fund + c.public - 5) * .06 + (power() - 3) * .04;
+      if (G.ch(chance)) { p.usurper = p.country; p.flags.monarch = 1; p.coup = null; G.dStart(); G.addStat('fame', 30); var dl = G.dEnd(); G.major('起兵成功，登上大位：{t}|The rebellion succeeded: {t}', { t: leader(p.country, p.g) }); return card(a, '你赢了。从今天起，你是{t}。|You won. From today you are the {t}.', { t: leader(p.country, p.g) }, dl); }
+      // failure no longer means automatic prison: you lose part of your support and fortune and must lie low
+      c.ally = Math.max(0, c.ally - 2); c.public = Math.max(0, c.public - 1); c.fund = 0;
+      var lost = Math.round(Math.max(0, p.money) * .4); p.money -= lost; p.h.heat = Math.min(100, (p.h.heat || 0) + 40);
+      if (G.ch(.12)) { G.die('起兵失败|Killed in a failed rebellion'); return card(a, '兵败如山倒，你没能活着回来。|The rising collapsed and you did not survive.'); }
+      G.dStart(); G.addStat('happy', -25); G.addStat('health', -8); var dl2 = G.dEnd();
+      if (G.ch(.3) && G.crime && G.crime.jail) { G.crime.jail(G.ri(3, 8), '叛乱罪|Rebellion'); return card(a, '你被抓住了，家产被抄没一部分，被关进大牢。|You were caught, part of your fortune was seized, and you were jailed.', null, dl2); }
+      return card(a, '这次起事失败了，你逃了出来，损失了不少人手和钱财，以后还能再来。|The attempt failed. You escaped, but lost people and money. You can try again later.', null, dl2);
     } },
     { id: 'w_crowns', n: '安排王位继承|Name Heirs to the Crowns', i: '👑', e: 0, if: function () { var p = P(); return !!(p.usurper || p.flags.monarch || p.origin === 'royal') && N.rel('child').some(function (k) { return k.alive; }); }, run: async function (a) {
       var p = P(), sp = N.spouse(), crowns = [{ c: p.usurper || p.country, t: leader(p.usurper || p.country, 'm') }];
