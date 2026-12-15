@@ -33,7 +33,7 @@
     // housing
     var boom = p.country === 'cn' && S.year >= 1998 && S.year <= 2020 ? .06 : 0;
     wd.hpR = G.nrm(.01 + boom, .04) + shock.hp;
-    wd.hpi[p.country] = Math.max(.3, (wd.hpi[p.country] || 1) * (1 + wd.hpR));
+    wd.hpi[p.country] = G.clamp((wd.hpi[p.country] || 1) * (1 + wd.hpR), .3, 3);
     hist.forEach(function (h) { Q.push({ id: 'sys_history', prm: { t: h.t, h: h.h || 0, hap: h.hap || 0, cash: h.cash || 0, job: h.job || 0 } }); });
     if (fut) Q.push({ id: 'sys_history', prm: { t: fut.t, h: fut.h || 0, hap: fut.hap || 0, cash: 0, job: fut.job || 0, life: fut.life } });
     // special historical situations
