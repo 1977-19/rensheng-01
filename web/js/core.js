@@ -139,7 +139,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
   G.cty = function (cid) { return G.C[cid || (G.S && G.S.p.country) || 'cn']; };
   G.eraIdx = function (cid, y) {
     var c = G.C[cid], a = c.idx, g = c.g || 0.025;
-    if (y >= a[a.length - 1][0]) { var last = a[a.length - 1]; return last[1] * Math.pow(1 + g, y - last[0]); }
+    if (y >= a[a.length - 1][0]) { var last = a[a.length - 1]; return last[1] * Math.pow(1 + g, Math.min(y - last[0], 26)); } // prices stop climbing after ~2050 so every generation sees the same cost of living
     if (y <= a[0][0]) return a[0][1] * Math.pow(1.04, y - a[0][0]);
     for (var i = 0; i < a.length - 1; i++) {
       if (y >= a[i][0] && y <= a[i + 1][0]) {
