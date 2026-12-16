@@ -29,7 +29,7 @@
       var sugBox = h('div', { class: 'sugs' }), prev = h('div', { class: 'ncprev' });
       function fill() {
         sugBox.innerHTML = '';
-        for (var i = 0; i < 8; i++) { var gv = G.genGiven(o.cul, o.g, o.year); (function (gv) { sugBox.appendChild(h('button', { class: 'sug', onclick: tap(function () { givIn.value = T(gv); preview(); }) }, T(gv))); })(gv); }
+        for (var i = 0; i < 16; i++) { var gv = (G.coolNames && G.ch(.7) && G.coolNames(o.cul, o.g, 1)[0]) || G.genGiven(o.cul, o.g, o.year); (function (gv) { sugBox.appendChild(h('button', { class: 'sug', onclick: tap(function () { givIn.value = T(gv); preview(); }) }, T(gv))); })(gv); }
       }
       function preview() { var sv = surIn.value.trim(), gv = givIn.value.trim(); prev.textContent = sv || gv ? T('名字：|Name: ') + (G.lang === 'en' && !/[\u4e00-\u9fff]/.test(sv + gv) ? (gv + ' ' + sv).trim() : sv + gv) : ''; }
       surIn.addEventListener('input', preview); givIn.addEventListener('input', preview);

@@ -12,6 +12,8 @@
     if (UI.applySkin) UI.applySkin('cover');
     var auto = G.slotInfo('auto');
     var btns = [];
+    if (auto && auto.dead) btns.push(h('button', { class: 'big solid', onclick: tap(function () { if (G.load('auto')) G.ending.run(); }) },
+      T('查看结局并传承|View ending & pass on'), h('div', { style: { fontSize: '12.5px', fontWeight: 500, opacity: .85 } }, T('{n}，享年{a}岁|{n}, died at {a}', { n: auto.name, a: auto.age }))));
     if (auto && !auto.dead) btns.push(h('button', { class: 'big solid', onclick: tap(function () { if (G.load('auto')) UI.main(); }) },
       T('继续人生|Continue'), h('div', { style: { fontSize: '12.5px', fontWeight: 500, opacity: .85 } }, T('{n}，{a}岁|{n}, age {a}', { n: auto.name, a: auto.age }))));
     btns.push(h('button', { class: 'big' + (auto && !auto.dead ? '' : ' solid'), onclick: tap(function () { if (auto && !auto.dead) { UI.confirm('开始新的人生|New Life', '当前的自动存档会被覆盖，确定吗？（可以先手动存档）|Your autosave will be overwritten. Continue? (You can save manually first.)').then(function (ok) { if (ok) UI.wizard(); }); } else UI.wizard(); }) }, T('开始新的人生|Start a New Life')));

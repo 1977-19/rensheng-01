@@ -69,7 +69,8 @@
   G.love.marry = async function (n) {
     var p = P(), cid = p.country;
     if (n && n.rank) {
-      if (n.rank === 'rich') {
+      var nwNow = G.netWorth ? G.netWorth() : p.money;
+      if (n.rank === 'rich' && nwNow < (n.fw || n.wealth)) {
         var virt = (p.st.eq || 0) >= 60 && !(p.crime && p.crime.rec), lk = p.st.looks || 0;
         if (lk < 60 || !virt) { await G.result('婚姻|Marriage', G.L('{n}的家族要求配偶相貌端正（颜值≥60）、品行贤良，并且愿意生儿育女。你目前还不符合。|{n}\'s family wants a spouse with good looks (60+), good character, and willingness to have children. You don\'t qualify yet.', { n: n.name }), null, [], '💍'); n.engaged = 0; N.addLove(n, -10); return false; }
         n.demandKids = 1; G.log('{n}的家族提出：结婚后必须生孩子。|{n}\'s family insists on children after the wedding.', { n: n.name });
