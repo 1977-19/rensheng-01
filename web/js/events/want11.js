@@ -31,6 +31,7 @@
     r.rich.forEach(function (id) { if (!s.npcs[id].famDone) family(s.npcs[id]); });
     r.rich.sort(function (a, b) { return s.npcs[b].wealth - s.npcs[a].wealth; });
     r.beauty.sort(function (a, b) { return s.npcs[b].looks - s.npcs[a].looks || s.npcs[a].by - s.npcs[b].by; });
+    r.beauty.forEach(function (id, i) { s.npcs[id].beautyNo = i + 1; });
     r.y = stale ? s.year : (r.y || s.year); return r;
   }
   G.rankEnsure = ensure;
@@ -63,23 +64,6 @@
   var as0 = G.addStat;
   G.addStat = function (k, n, silent) { if (k === 'looks' && n > 0) { n = n >= 2 ? Math.max(1, Math.round(n * .35)) : n * .35; } return as0.call(this, k, n, silent); };
 
-  /* ---- 榜单入口：社交恋爱里 ---- */
-  var soc = G.ACT_CATS.filter(function (c) { return c.id === 'social'; })[0];
-  if (soc) soc.items.push({ id: 'ranklist', n: '榜单：全国首富·最美|National Rankings: Richest & Most Beautiful', i: '🏆', e: 5, a: [14, 130], run: async function () {
-    var r = ensure(), s = S(), which = await G.UI.pick({ title: G.L('全国榜单|National Rankings'), text: G.L('可以主动联系榜上的人，但他们不一定理你。|You can reach out to anyone on the lists, but they may not bother with you.'), items: [{ t: G.L('💰 全国首富榜|National Richest List'), v: 'rich' }, { t: G.L('✨ 全国最美榜|Most Beautiful List'), v: 'beauty' }] });
-    if (which == null || which < 0) return 'cancel'; var key = which === 0 ? 'rich' : 'beauty', ids = r[key];
-    var items = ids.map(function (id, i) { var n = s.npcs[id], age = s.year - n.by, ok = qualifies(n); return { t: (i + 1) + '. ' + G.L(n.name) + (n.mixed ? G.L('（混血）|(mixed)') : ''), sub: G.join([G.L(n.job), age + G.L('岁|y'), key === 'rich' ? G.fmL(n.wealth, n.c) : G.L('颜值{l}|Looks {l}', { l: n.looks }), G.L(ok ? '有机会|A chance' : '高攀|Out of reach')], ' · '), icon: n.g === 'f' ? '👩' : '👨', v: n }; });
-    var k = await G.UI.pick({ title: G.L(key === 'rich' ? '全国首富榜|Richest' : '全国最美榜|Most Beautiful'), items: items });
-    if (k == null || k < 0) return 'cancel'; var n = items[k].v;
-    if (key === 'rich' && n.kinIds && n.kinIds.length) {
-      var mem = [n].concat(n.kinIds.map(function (id) { return s.npcs[id]; }).filter(function (m) { return m && m.alive; }));
-      var fi = await G.UI.pick({ title: G.L('{s}家一家人|The {s} Family', { s: n.sur }), text: G.L('他们是同一个家庭。选一位查看。|They are one family. Pick someone.'), items: mem.map(function (m) { return { t: G.L(m.name) + '（' + G.L(m.famRole) + '）', sub: G.join([G.L(m.job), (s.year - m.by) + G.L('岁|y'), G.L(qualifies(m) ? '有机会|A chance' : '高攀|Out of reach')], ' · '), icon: m.g === 'f' ? '👩' : '👨', v: m }; }) });
-      if (fi == null || fi < 0) return 'cancel'; n = mem[fi];
-    }
-    n.met = n.met || s.year;
-    if (G.UI.profile) await G.UI.profile(n); return null;
-  } });
-
   /* ---- 结婚：门当户对、彩礼、首富的条件 ---- */
   var marry0 = G.love.marry;
   G.love.marry = async function (n) {
@@ -101,7 +85,9 @@
         n.bpPaid = 1;
       }
     }
-    return marry0.apply(this, arguments);
+    var ok = await marry0.apply(this, arguments);
+    if (ok && n && n.rank === 'beauty' && n.rel === 'spouse' && n.beautyNo) { p.flags.beautySp = n.beautyNo; p.flags.beautyY = S().year; G.major('你娶（嫁）了世界第{k}美人|You married the world\'s #{k} most beautiful person', { k: n.beautyNo }); }
+    return ok;
   };
 
   /* ---- 配偶比你有钱：催生孩子，并给更多零花钱 ---- */

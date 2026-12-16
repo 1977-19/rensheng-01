@@ -243,7 +243,8 @@
         var sub = inf ? T('{n}，{a}岁，{y}年{d}|{n}, age {a}, {y}{d}', { n: inf.name, a: inf.age, y: inf.year, d: inf.dead ? T('（已故）| (deceased)') : '' }) : T('空|Empty');
         var acts = h('div', { style: { display: 'flex', gap: '6px' } });
         if (inf) acts.appendChild(h('button', { class: 'chip e', style: { padding: '6px 10px', fontSize: '13px' }, onclick: tap(function () { if (G.load(k)) { UI.closeAllSheets(); if (G.S.dead) G.ending.run(); else UI.main(); } }) }, T('读取|Load')));
-        if (G.S && !G.S.dead && k !== 'auto') acts.appendChild(h('button', { class: 'chip m', style: { padding: '6px 10px', fontSize: '13px' }, onclick: tap(function () { G.save(k); UI.toast('已保存|Saved'); rec.refresh(); }) }, T('保存|Save')));
+        if (G.S && !G.S.dead && k !== 'auto') acts.appendChild(h('button', { class: 'chip m', style: { padding: '6px 10px', fontSize: '13px' }, onclick: tap(function () { UI.saveTo(k, rec); }) }, T('保存|Save')))
+        if (G.store.get('prev_' + k)) acts.appendChild(h('button', { class: 'chip', style: { padding: '6px 10px', fontSize: '13px' }, onclick: tap(function () { UI.restorePrev(k, rec); }) }, T('找回上一个|Restore previous')));
         b.appendChild(h('div', { class: 'row' }, h('div', { class: 'ic' }, k === 'auto' ? '⏱️' : '💾'), h('div', { class: 'tx' }, h('div', { class: 't' }, name), h('div', { class: 's' }, sub)), acts));
       });
       if (G.vip.tier() < 3) b.appendChild(h('p', { class: 'empty' }, T('钻石VIP可解锁6个存档位。|Diamond VIP unlocks 6 save slots.')));
