@@ -46,7 +46,7 @@
   };
   function dedupe(arr) { var seen = {}; return arr.filter(function (x) { var k = x.label; if (seen[k]) return false; seen[k] = 1; return x.names && x.names.length; }); }
   var ng0 = G.nameGroups;
-  G.nameGroups = function (cul, sur, g, by, sibs) {
+  var ngNew = function (cul, sur, g, by, sibs) {
     var out;
     if (cul === 'cn') {
       out = ng0.apply(this, arguments).filter(function (x) { return !/Elegant|霸总/.test(x.label); });
@@ -67,4 +67,5 @@
     out.push({ label: G.L('常见名字|Common names', {}), names: (ns0 ? ns0.call(G, cul, sur, g, by, sibs) : []).slice(0, 9) });
     return dedupe(out);
   };
+  Object.defineProperty(G, 'nameGroups', { value: ngNew, writable: true, configurable: true, enumerable: true });
 })();
