@@ -107,7 +107,7 @@
     else if (p.origin === 'noble' && cls >= 2) tag = 'noble';
     else if (cls >= 2 || (k.wealth || 0) > G.$(1e6)) tag = 'rich';
     else if (p.st.fame >= 75) tag = G.ch(.5) ? 'celeb' : null;
-    var sp = N.make({ rel: 'contact', g: k.g === 'm' ? 'f' : 'm', age: a + G.ri(-3, 3), c: k.c || p.country });
+    var sp = N.make({ rel: 'contact', g: G.kidSpG(k), orient: G.kidSpO(k), age: a + G.ri(-3, 3), c: k.c || p.country });
     if (tag) { sp.tags = [tag === 'noble' ? 'rich' : tag]; sp.wealth = G.$(G.ri(tag === 'royal' ? 50 : 10, tag === 'royal' ? 500 : 200) * 1e5); sp.job = G.pick(ELITE_JOBS[tag] || ELITE_JOBS.rich); sp.looks = Math.max(sp.looks || 50, G.ri(55, 85)); story(sp, '{n}出身{x}。|{n} comes from {y}.', { n: sp.name, x: { royal: '王室|', noble: '名门望族|', red: '权贵之家|', rich: '豪门|', celeb: '演艺世家|' }[tag], y: { royal: 'royalty', noble: 'an old aristocratic family', red: 'a powerful political family', rich: 'a wealthy family', celeb: 'a family of entertainers' }[tag] }); }
     return sp;
   };

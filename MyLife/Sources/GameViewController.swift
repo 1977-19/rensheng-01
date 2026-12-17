@@ -50,11 +50,28 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = paper
-        guard let index = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "web") else {
-            webView.loadHTMLString("<h2 style='font-family:-apple-system;padding:40px'>web/index.html missing</h2>", baseURL: nil)
+        guard let index = GameViewController.findIndex() else {
+            let root = Bundle.main.bundlePath
+            let items = (try? FileManager.default.contentsOfDirectory(atPath: root))?.prefix(30).joined(separator: ", ") ?? "?"
+            webView.loadHTMLString("<h2 style='font-family:-apple-system;padding:40px'>web/index.html missing</h2><p style='font-family:-apple-system;padding:0 40px;color:#666'>请删除后重新安装最新安装包。<br>Bundle: \(items)</p>", baseURL: nil)
             return
         }
         webView.loadFileURL(index, allowingReadAccessTo: index.deletingLastPathComponent())
+    }
+
+    /// Looks for index.html in every place the bundle could have put it (re-signing tools sometimes flatten folders).
+    static func findIndex() -> URL? {
+        let b = Bundle.main
+        if let u = b.url(forResource: "index", withExtension: "html", subdirectory: "web") { return u }
+        let fm = FileManager.default
+        if let r = b.resourceURL {
+            let direct = r.appendingPathComponent("web/index.html")
+            if fm.fileExists(atPath: direct.path) { return direct }
+            if let en = fm.enumerator(at: r, includingPropertiesForKeys: nil) {
+                for case let u as URL in en where u.lastPathComponent == "index.html" { return u }
+            }
+        }
+        return b.url(forResource: "index", withExtension: "html")
     }
 
     override var prefersHomeIndicatorAutoHidden: Bool { true }

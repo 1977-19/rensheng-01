@@ -101,7 +101,7 @@
     if (!(await G.UI.confirm(G.L('越界|Crossing a line'), G.L('{n}是{k}的另一半。走到这一步，这个家很难再回到从前。确定吗？|{n} is married to {k}. There is no going back from this. Are you sure?', { n: n.name, k: k.name })))) return;
     var nw = 0; try { nw = G.netWorth(); } catch (e) { }
     G.addStat('karma', -12);
-    if (G.ch(G.clamp(.1 + n.aff / 250 + (p.st.looks - 50) / 300 + (nw >= G.$(1e7) ? .3 : 0), .03, .75))) {
+    if (G.ch(G.clamp(.1 + n.aff / 250 + (p.st.looks - 50) / 300 + (nw >= G.$(1e7) ? .3 : 0), .03, .75) * (N.mutual && !N.mutual(n) ? .35 : 1))) {
       k.spouseId = null; n.inlaw = null; n.exOf = k.id; n.rel = 'affair'; n.aff = G.clamp(n.aff + 20, 0, 100);
       N.addAff(k, -80); G.addStat('fame', p.st.fame >= 40 ? -8 : 0); G.addStat('happy', 5);
       return say('{n}离开了{k}，和你走到了一起。{k}再也不肯叫你一声了。|{n} left {k} for you. {k} will not speak to you.', { n: n.name, k: k.name });
