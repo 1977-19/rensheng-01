@@ -71,9 +71,10 @@
   G.SLOTS = function () { return G.vip && G.vip.tier() >= 3 ? 6 : 3; };
   G.save = function (slot) {
     if (!G.S) return;
+    if (G.S.log && G.S.log.length > 300) G.S.log = G.S.log.slice(-300);
     G.S.savedAt = Date.now();
     G.store.set('save_' + (slot || 'auto'), G.S);
-    if (G.snap && (slot || 'auto') === 'auto') G.store.set('snap', G.snap);
+    if (G.snap && (slot || 'auto') === 'auto') G.store.set('snap', G.snap, true);
   };
   G.load = function (slot) {
     var s = G.store.get('save_' + (slot || 'auto'));

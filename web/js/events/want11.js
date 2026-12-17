@@ -18,14 +18,14 @@
     var r = s.rank[cid] = s.rank[cid] || { rich: [], beauty: [], y: 0 };
     var stale = s.year - r.y >= 8;
     function live(ids) { return ids.filter(function (id) { var n = s.npcs[id]; return n && n.alive && n.rel !== 'spouse' && n.rel !== 'ex' || (n && n.rel === 'spouse' && n.id === p.partner); }); }
-    r.rich = live(r.rich); r.beauty = live(r.beauty);
-    if (stale) { r.rich = r.rich.filter(function () { return G.ch(.6); }); r.beauty = r.beauty.filter(function (id) { return s.year - s.npcs[id].by <= 38; }); }
+    r.rich = live(r.rich); r.beauty = live(r.beauty).filter(function (id) { return s.year - s.npcs[id].by <= 25; });
+    if (stale) { r.rich = r.rich.filter(function () { return G.ch(.6); });  }
     while (r.rich.length < 10) {
       var m = G.ch(.72), n = N.make({ rel: 'contact', c: cid, g: m ? 'm' : 'f', age: G.ri(34, 74), looks: G.ri(30, 88), smarts: G.ri(65, 98), aff: 0, tags: ['rich'], job: G.pick(JOBS_RICH), inc: G.$w(G.ri(2e6, 6e7), cid), wealth: Math.round(G.rf(3e8, 6e10) * G.C[cid].fx) });
       n.rank = 'rich'; n.pin = 0; r.rich.push(n.id); family(n);
     }
     while (r.beauty.length < 10) {
-      var f = G.ch(.65), mix = G.ch(.3), nn = N.make({ rel: 'contact', c: cid, g: f ? 'f' : 'm', age: G.ri(18, 33), looks: G.ri(94, 100), aff: 0, tags: ['star'], job: G.pick(JOBS_BEAUTY), inc: G.$w(G.ri(2e5, 3e6), cid), wealth: Math.round(G.rf(2e5, 4e7) * G.C[cid].fx), skin: G.pick([0, 1, 2]) });
+      var f = G.ch(.65), mix = G.ch(.3), nn = N.make({ rel: 'contact', c: cid, g: f ? 'f' : 'm', age: G.ri(18, 25), looks: G.ri(96, 100), aff: 0, tags: ['star'], job: G.pick(JOBS_BEAUTY), inc: G.$w(G.ri(2e5, 3e6), cid), wealth: Math.round(G.rf(2e5, 4e7) * G.C[cid].fx), skin: G.pick([0, 1, 2]) });
       nn.rank = 'beauty'; nn.mixed = mix ? 1 : 0; if (mix) nn.tags.push('mixed'); r.beauty.push(nn.id);
     }
     r.rich.forEach(function (id) { if (!s.npcs[id].famDone) family(s.npcs[id]); });
@@ -40,7 +40,7 @@
   function qualifies(n) {
     var p = P(), nw = G.netWorth ? G.netWorth() : p.money, lk = p.st.looks || 0, fame = p.st.fame || 0;
     if (n.rank === 'rich') return nw >= (n.fw || n.wealth) * .15 || lk >= 78 || fame >= 75 || (p.st.smarts >= 90 && p.age >= 22);
-    if (n.rank === 'beauty') return lk >= 75 || nw >= G.$(3e6) || fame >= 70;
+    if (n.rank === 'beauty') { var fx = G.C[n.c || p.country].fx; return nw >= 2e7 * fx || (lk >= 90 && nw >= 3e6 * fx) || (fame >= 85 && nw >= 5e6 * fx); }
     return true;
   }
   G.rankQualifies = qualifies;
@@ -76,7 +76,7 @@
         n.demandKids = 1; G.log('{n}的家族提出：结婚后必须生孩子。|{n}\'s family insists on children after the wedding.', { n: n.name });
       }
       var bp = 0;
-      if (n.rank === 'beauty') bp = G.$(G.ri(300, 1500) * 1000);
+      if (n.rank === 'beauty') bp = G.$(G.ri(1500, 6000) * 1000);
       else if (n.rank === 'rich' && (G.netWorth ? G.netWorth() : p.money) < n.wealth * .05 && p.g === 'f') bp = 0;
       if (bp > 0 && !n.bpPaid) {
         var i = await G.UI.event({ title: G.L('天价彩礼|Sky-high Bride Price'), text: G.L('{n}家里开出{m}的彩礼。|{n}\'s family asks for a {m} bride price.', { n: n.name, m: G.M(bp) }), opts: [{ t: G.L('答应|Agree') }, { t: G.L('讨价还价|Negotiate') }, { t: G.L('算了|Walk away') }], icon: '🧧' });

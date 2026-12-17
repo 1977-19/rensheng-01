@@ -233,15 +233,25 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
   var NS = 'mylife.';
   G.store = {
     get: function (k) {
-      var v = null;
+      var v = null, nv = null;
       try { v = localStorage.getItem(NS + k); } catch (e) { }
-      if (v == null && typeof window !== 'undefined' && window.__NATIVE_STORE && window.__NATIVE_STORE[k] != null) v = window.__NATIVE_STORE[k];
+      if (typeof window !== 'undefined' && window.__NATIVE_STORE && window.__NATIVE_STORE[k] != null) nv = window.__NATIVE_STORE[k];
+      // 本地存储写满时会悄悄失败，旧数据留在里面；两边都有时取更新的那份
+      if (v != null && nv != null && v !== nv) { var a = /"savedAt":(\d+)/.exec(v), b = /"savedAt":(\d+)/.exec(nv); v = (!a || (b && +b[1] >= +a[1])) ? nv : v; }
+      else if (v == null) v = nv;
       if (v == null) return null;
       try { return JSON.parse(v); } catch (e) { return null; }
     },
-    set: function (k, val) {
+    set: function (k, val, nativeOnly) {
       var s = JSON.stringify(val);
-      try { localStorage.setItem(NS + k, s); } catch (e) { }
+      if (!nativeOnly) {
+        var ok = true;
+        try { localStorage.setItem(NS + k, s); } catch (e) { ok = false; }
+        if (!ok) { // 空间不够：先清掉备份和回溯快照再试
+          try { ['snap'].concat(Object.keys(localStorage).map(function (x) { return x.slice(NS.length); }).filter(function (x) { return /^prev_/.test(x) && x !== k; })).forEach(function (x) { if (x !== k) localStorage.removeItem(NS + x); }); localStorage.setItem(NS + k, s); ok = true; } catch (e) { ok = false; }
+          if (!ok) { try { localStorage.removeItem(NS + k); } catch (e) { } G.store.failed = (G.store.failed || 0) + 1; }
+        }
+      } else { try { localStorage.removeItem(NS + k); } catch (e) { } }
       if (typeof window !== 'undefined') { window.__NATIVE_STORE = window.__NATIVE_STORE || {}; window.__NATIVE_STORE[k] = s; }
       G.native.post('store', { k: k, v: s });
     },

@@ -10,11 +10,12 @@
   N.make = function (o) {
     var n = make0.apply(this, arguments), s = S(), p = P();
     try {
+      if (n && s && !n.cy) n.cy = s.year;
       if (n && n.rel === 'child' && s && p && s.year - n.by <= 1) {
         var sp = p.partner && s.npcs[p.partner] ? s.npcs[p.partner] : N.rel('spouse')[0];
         if (sp && (sp.rank === 'beauty' || sp.looks >= 88)) {
           var mine = p.st.looks || 50, top = sp.rank === 'beauty';
-          n.looks = G.clamp(Math.round(sp.looks * .55 + mine * .35 + G.ri(0, 10)), top ? 78 : 65, 100);
+          n.looks = G.clamp(Math.round(sp.looks * .6 + mine * .3 + G.ri(2, 12)), top ? 92 : 80, 100);
         }
       }
     } catch (e) { }
@@ -48,4 +49,24 @@
   ['continueAs', 'continueAsGrand', 'rebirthAs'].forEach(function (k) { wrap(G.life, k, sv); });
   var er0 = G.ending && G.ending.run;
   if (er0) G.ending.run = function () { if (S() && S().dead) { try { G.save('auto'); } catch (e) { } } return er0.apply(this, arguments); };
+
+  /* ---- 关系太多：很久没联系的泛泛之交每年清理一批 ---- */
+  var PERIPH = { lover: 1, contact: 1, kidteacher: 1, classmate: 1, colleague: 1, friend: 1, crush: 1, admirer: 1, affair: 1, third: 1 };
+  function prune() {
+    var s = S(), p = P(); if (!s || !p) return;
+    var keep = {}; ['partner'].forEach(function (k) { if (p[k]) keep[p[k]] = 1; });
+    var ROM = { lover: 1, affair: 1, crush: 1, admirer: 1 };
+    var list = N.all(function (n) {
+      if (!PERIPH[n.rel] || n.rank || n.fam || n.engaged || n.married || keep[n.id] || (n.kids && n.kids.length) || (n.tags && n.tags.length) || n.wed2 || n.wedY || n.inlaw) return false;
+      if (ROM[n.rel]) return n.alive ? true : false;
+      return !(n.pin || n.met);
+    });
+    list.forEach(function (n) { if (!n.cy) n.cy = s.year; });
+    var old = list.filter(function (n) { return s.year - (n.lt || n.cy) >= (ROM[n.rel] ? 4 : 5) && (ROM[n.rel] || n.aff < 85); });
+    old.forEach(function (n) { delete s.npcs[n.id]; });
+    var rest = list.filter(function (n) { return s.npcs[n.id]; }).sort(function (a, b) { return (b.lt || b.cy) - (a.lt || a.cy); });
+    rest.slice(30).forEach(function (n) { delete s.npcs[n.id]; });
+  }
+  var mt = G.money.tick;
+  G.money.tick = function () { var r = mt.apply(this, arguments); try { prune(); } catch (e) { console.error(e); } return r; };
 })();

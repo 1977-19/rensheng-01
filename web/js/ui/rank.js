@@ -6,7 +6,7 @@
 
   /* ---------- 榜单页 ---------- */
   function row(n, rec, sub, no) {
-    return h('button', { class: 'row', onclick: tap(async function () { await UI.profile(n); rec.refresh(); }) },
+    return h('button', { class: 'row', onclick: tap(async function () { n.met = n.met || S().year; await UI.profile(n); rec.refresh(); }) },
       h('div', { class: 'avwrap' }, h('div', { class: 'avs', html: G.avatarOf(n) })),
       h('div', { class: 'tx' }, h('div', { class: 't' }, (no ? no + '. ' : '') + T(n.name), n.famRole ? h('span', { class: 'chip' }, T(n.famRole)) : null, n.mixed ? h('span', { class: 'chip' }, T('混血|Mixed')) : null), h('div', { class: 's' }, T(sub))),
       h('div', { class: 'rt' }, h('span', null, G.rankQualifies && G.rankQualifies(n) ? '🙂' : '🔒')));
@@ -16,7 +16,7 @@
     if (!S() || !G.rankEnsure) return;
     UI.sheet('榜单|Rankings', function (b, rec) {
       var r = G.rankEnsure(), s = S();
-      b.appendChild(h('p', { style: { fontSize: '12.5px', color: 'var(--ink2)', margin: '0 2px 8px' } }, T('🔒 表示你目前高攀不起：他们可能不理你，好感也涨得很慢。好看、有钱或有名会容易些。|🔒 means out of your league for now: they may ignore you and affection grows slowly. Good looks, money or fame help.')));
+      b.appendChild(h('p', { style: { fontSize: '12.5px', color: 'var(--ink2)', margin: '0 2px 8px' } }, T('🔒 表示你目前高攀不起：他们可能不理你，好感也涨得很慢。最美榜的人都很年轻、很拜金，要的是真正的身家。|🔒 means out of your league for now: they may ignore you and affection grows slowly. The most beautiful are young and very mercenary: they want real wealth.')));
       block(b, '✨ 全国最美榜|✨ Most Beautiful', r.beauty.map(function (id, i) { var n = s.npcs[id]; return row(n, rec, G.join([T(n.job), (s.year - n.by) + T('岁|y'), T('颜值|Looks') + n.looks], ' · '), i + 1); }));
       r.rich.forEach(function (id, i) {
         var n = s.npcs[id], mem = [n].concat((n.kinIds || []).map(function (k) { return s.npcs[k]; }).filter(function (m) { return m && m.alive; }));
