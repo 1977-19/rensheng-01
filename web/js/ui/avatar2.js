@@ -58,7 +58,7 @@
   var EYES = [1, 2, 3, 12, 19, 24, 25, 26], SMILE = [1, 8, 23, 25, 27, 28, 30], SAD = [2, 4, 9, 29], BROWS = [6, 8, 9, 10, 11, 12, 13, 14, 15], FLOWER = [3, 8, 18];
   function anime(o, r, age, g, si, mood) {
     var f = g === 'f', n = function (k) { return (k < 10 ? '0' : '') + k; };
-    var wreath = f && age >= 3 && age <= 45 && (o.wreath || r() < .38);
+    var wreath = f && age >= 3 && age <= 45 && (o.wreath || r() < (age >= 14 && age <= 26 && (o.looks || 0) >= 70 ? .85 : .5));
     var hair = f ? 'long' + n(wreath ? pick(r, FLOWER) : 1 + Math.floor(r() * 26)) : 'short' + n(1 + Math.floor(r() * 19));
     if (o.mix) hair = f ? 'long' + n(pick(r, MIXF)) : 'short' + n(pick(r, MIXM));
     var happy = mood >= 45;

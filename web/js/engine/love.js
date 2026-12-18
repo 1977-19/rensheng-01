@@ -322,7 +322,7 @@
       ] },
     { id: 'sys_birth', sys: 1, title: '新生命|New Life', icon: '👶', good: 1,
       t: function (c) { return G.S.p.g === 'f' ? '你怀孕了，十月怀胎后……|You got pregnant, and nine months later...' : '{n}怀孕了，十月怀胎后……|{n} got pregnant, and nine months later...'; },
-      run: async function (c) { var k = await LO.baby(c.npc); if (G.S.p.g === 'f') c.add('health', -4); return G.L('{k}出生了！|{k} was born!', { k: k.name }); } },
+      run: async function (c) { var k = await LO.baby(c.npc); if (!k) return '这次没有成功。|It didn\'t happen this time.'; if (G.S.p.g === 'f') c.add('health', -4); return G.L('{k}出生了！|{k} was born!', { k: k.name }); } },
     { id: 'sys_parent_ill', sys: 1, title: '家人病重|Family Illness', icon: '🏥', bad: 1,
       t: '{n}病倒了，住进了医院，治疗需要一大笔钱。|{n} fell seriously ill and was hospitalized. Treatment is expensive.',
       prep: function (c) { c.prm.m = G.M(G.$(25000)); },
@@ -336,10 +336,10 @@
       t: '你的{r}{n}离开了人世。|Your {r}, {n}, has passed away.',
       run: function (c) {
         var n = c.npc, p = c.p;
-        c.add('happy', N.isFamily(n) ? -18 : -8);
+        if (!N.isFamily(n)) c.add('happy', -8);
         if (n.id === p.partner) { p.partner = null; n.widow = 1; G.major('{n}去世|{n} passed away', { n: n.name }); }
         if (n.rel === 'father' || n.rel === 'mother' || n.rel === 'grand') { var s = FA.inherit(n); G.major('{r}去世|{r} passed away', { r: c.prm.r }); if (s > 0) return G.L('你继承了{m}遗产。|You inherited {m}.', { m: G.M(s) }); }
-        if (n.rel === 'child') { c.add('happy', -20); G.major('痛失{n}|Lost {n}', { n: n.name }); }
+        if (n.rel === 'child') { G.major('痛失{n}|Lost {n}', { n: n.name }); }
       } }
   ]);
 

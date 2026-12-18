@@ -148,7 +148,7 @@
   // parents first, then children, then pets — everyone else after (1.9.2)
   var GROUPS = [
     ['父母|Parents', ['father', 'mother', 'stepparent', 'birthpar']],
-    ['子女|Children', ['child', 'grandchild', 'kidsp']],
+    ['子女|Children', ['child', 'grandchild', 'greatgrand', 'kidsp']],
     ['__pets__', []],
     ['伴侣|Partner', ['spouse', 'lover', 'affair']],
     ['家人|Family', ['grand', 'sibling', 'kin']],

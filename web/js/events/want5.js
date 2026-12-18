@@ -92,7 +92,7 @@
     var sp = N.spouse();
     return (async function () {
       // one menu for the whole family instead of a yes/no box per person
-      var spouses = G.houses ? G.houses() : (sp && sp.alive ? [sp] : []), kids = N.rel('child').filter(function (k) { return k.alive; });
+      var spouses = G.houses ? G.houses() : (sp && sp.alive ? [sp] : []), kids = N.rel('child').filter(function (k) { return k.alive && !k.abroadLife; });
       var brought = [], opts = [];
       if (spouses.length && kids.length) opts.push({ t: '全家一起去|The whole family', icon: '👨‍👩‍👧‍👦', who: spouses.concat(kids) });
       if (spouses.length) opts.push({ t: '只带配偶|Spouse only', icon: '💑', who: spouses });

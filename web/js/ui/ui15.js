@@ -8,7 +8,7 @@
   var KEEP = { father: 1, mother: 1, stepparent: 1, birthpar: 1, child: 1, grandchild: 1, grand: 1, sibling: 1, spouse: 1 };
   var GROUPS = [
     ['💞 伴侣|💞 Partners', ['spouse', 'lover', 'affair']], ['🏮 父母|🏮 Parents', ['father', 'mother', 'stepparent', 'birthpar']], ['🧒 子女|🧒 Children', ['child']],
-    ['💍 子女的另一半|💍 Children\'s partners', ['kidsp']], ['🍼 孙辈|🍼 Grandchildren', ['grandchild']], ['👫 兄弟姐妹|👫 Siblings', ['sibling']], ['👵 长辈亲戚|👵 Relatives', ['grand', 'kin', 'inlaw']],
+    ['💍 子女的另一半|💍 Children\'s partners', ['kidsp']], ['🍼 孙辈|🍼 Grandchildren', ['grandchild', 'greatgrand']], ['👫 兄弟姐妹|👫 Siblings', ['sibling']], ['👵 长辈亲戚|👵 Relatives', ['grand', 'kin', 'inlaw']],
     ['🤝 朋友|🤝 Friends', ['bestie', 'friend', 'admirer', 'crush']], ['🎒 同学同事|🎒 School & work', ['classmate', 'colleague', 'boss', 'mentor']], ['🗂 其他|🗂 Others', null]
   ];
   function group(n) {

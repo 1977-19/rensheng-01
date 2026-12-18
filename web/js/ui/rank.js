@@ -1,6 +1,7 @@
 /* 榜单页（放在关系界面）、世界第几美人称号、存档确认与找回 */
 (function () {
   'use strict';
+  function bn(x) { return x === 1 ? '一' : x; }
   var UI = G.UI, N = G.N, h = G.h, tap = UI.tap, T = G.T;
   function S() { return G.S; }
 
@@ -42,14 +43,14 @@
   var rn0 = N.relName;
   N.relName = function (n) {
     var r = rn0.apply(this, arguments), p = S() && S().p; if (!p || !n) return r;
-    if (n.rel === 'spouse' && n.beautyNo) return r + (n.g === 'f' ? '｜世界第' + n.beautyNo + '美人' : '｜世界第' + n.beautyNo + '美男') + '|' + String(r).split('|').pop() + ' | World #' + n.beautyNo + ' most beautiful';
-    if (n.rel === 'child' && p.flags.beautySp && n.by >= p.flags.beautyY - 1) return r + '｜世界第' + p.flags.beautySp + '美人之' + (n.g === 'm' ? '子' : '女') + '|' + String(r).split('|').pop() + ' | Child of the world #' + p.flags.beautySp + ' beauty';
+    if (n.rel === 'spouse' && n.beautyNo) return r + (n.g === 'f' ? '｜全国第' + bn(n.beautyNo) + '美人' : '｜全国第' + bn(n.beautyNo) + '美男') + '|' + String(r).split('|').pop() + ' | World #' + n.beautyNo + ' most beautiful';
+    if (n.rel === 'child' && p.flags.beautySp && n.by >= p.flags.beautyY - 1) return r + '｜全国第' + bn(p.flags.beautySp) + '美人之' + (n.g === 'm' ? '子' : '女') + '|' + String(r).split('|').pop() + ' | Child of the world #' + p.flags.beautySp + ' beauty';
     return r;
   };
   var ti0 = G.title;
   G.title = function () {
     var t = ti0.apply(this, arguments), p = S() && S().p;
-    if (p && p.flags.beautySp) { var sp = N.rel('spouse')[0]; if (sp && sp.beautyNo) return t + ' · 世界第' + sp.beautyNo + '美人的' + (sp.g === 'f' ? '伴侣' : '伴侣') + '|' + String(t).split('|').pop() + ' · partner of the world #' + sp.beautyNo + ' beauty'; }
+    if (p && p.flags.beautySp) { var sp = N.rel('spouse')[0]; if (sp && sp.beautyNo) return t + ' · 全国第' + bn(sp.beautyNo) + '美人的' + (sp.g === 'f' ? '伴侣' : '伴侣') + '|' + String(t).split('|').pop() + ' · partner of the world #' + sp.beautyNo + ' beauty'; }
     return t;
   };
 

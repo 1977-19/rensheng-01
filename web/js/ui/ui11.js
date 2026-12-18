@@ -29,7 +29,8 @@
       var sugBox = h('div', { class: 'sugs' }), prev = h('div', { class: 'ncprev' });
       function fill() {
         sugBox.innerHTML = '';
-        for (var i = 0; i < 16; i++) { var gv = (G.coolNames && G.ch(.7) && G.coolNames(o.cul, o.g, 1)[0]) || G.genGiven(o.cul, o.g, o.year); (function (gv) { sugBox.appendChild(h('button', { class: 'sug', onclick: tap(function () { givIn.value = T(gv); preview(); }) }, T(gv))); })(gv); }
+        var used = {}, seen = {}, made = 0; try { G.N.all(function (k) { return k.rel === 'child'; }).forEach(function (k) { var g0 = String(k.giv || (G.N.givOf ? G.N.givOf(k.name, k.sur) : '') || '').split('|')[0]; if (g0) used[g0] = 1; }); } catch (e) { }
+        for (var i = 0; i < 200 && made < 48; i++) { var gv = (G.coolNames && G.ch(.7) && G.coolNames(o.cul, o.g, 1)[0]) || G.genGiven(o.cul, o.g, o.year); var z0 = String(gv).split('|')[0]; if (used[z0] || seen[z0]) continue; seen[z0] = 1; made++; (function (gv) { sugBox.appendChild(h('button', { class: 'sug', onclick: tap(function () { givIn.value = T(gv); preview(); }) }, T(gv))); })(gv); }
       }
       function preview() { var sv = surIn.value.trim(), gv = givIn.value.trim(); prev.textContent = sv || gv ? T('名字：|Name: ') + (G.lang === 'en' && !/[\u4e00-\u9fff]/.test(sv + gv) ? (gv + ' ' + sv).trim() : sv + gv) : ''; }
       surIn.addEventListener('input', preview); givIn.addEventListener('input', preview);
