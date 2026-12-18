@@ -28,7 +28,7 @@
 
   UI.tabRelations = function () {
     UI.sheet('关系|Relationships', function (b, rec) {
-      var all = N.all(function (n) { return (n.alive || KEEP[n.rel]) && !n.cut && !(n.rank && n.rel === 'contact' && !n.met); }), lists = GROUPS.map(function () { return []; });
+      var all = N.all(function (n) { return (n.alive || KEEP[n.rel]) && !n.cut && !(n.rank && !n.met && !n.top && !n.fam) && !(n.rel === 'contact' && !n.top && !n.pin && !n.met && !(n.chat && n.chat.length) && !(n.tags && n.tags.length === 0 && false)); }), lists = GROUPS.map(function () { return []; });
       all.forEach(function (n) { lists[group(n)].push(n); });
       lists.forEach(function (list, i) {
         if (!list.length) return;

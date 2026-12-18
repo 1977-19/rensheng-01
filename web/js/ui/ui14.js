@@ -13,8 +13,9 @@
         var box = document.createDocumentFragment();
         box.appendChild(h('div', { class: 'grp' }, G.T('📌 置顶|📌 Pinned')));
         tops.forEach(function (n) {
-          box.appendChild(h('button', { class: 'row', onclick: UI.tap(function () { UI.profile(n); }) },
-            h('div', { class: 'avs', html: G.avatarOf(n) }), h('div', { class: 'tx' }, h('div', { class: 't' }, G.T(n.name)), h('div', { class: 's' }, G.T(N.relName(n)) + ' · ' + G.T('{a}岁|age {a}').replace('{a}', N.age(n))))));
+          var rowB = h('button', { class: 'row', style: 'flex:1', onclick: UI.tap(function () { UI.profile(n); }) },
+            h('div', { class: 'avs', html: G.avatarOf(n) }), h('div', { class: 'tx' }, h('div', { class: 't' }, G.T(n.name)), h('div', { class: 's' }, G.T(N.relName(n)) + ' · ' + G.T('{a}岁|age {a}').replace('{a}', N.age(n)))));
+          box.appendChild(h('div', { style: 'display:flex;align-items:center;gap:6px' }, rowB, h('button', { class: 'btn', style: 'white-space:nowrap;padding:6px 10px', onclick: UI.tap(function () { n.top = 0; G.save('auto'); G.emit('change'); UI.toast(G.L('已取消置顶|Unpinned')); }) }, G.T('📌✖'))));
         });
         b.insertBefore(box, b.firstChild);
       }

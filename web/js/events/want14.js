@@ -27,7 +27,7 @@
   };
 
   /* ---------- 不能入狱的人 ---------- */
-  function immune(p) {
+  function immune0(p) {
     if (!p) return false; var f = p.flags || {};
     if (f.monarch) return true;
     if (p.origin === 'royal' && !f.exRoyal) return true;
@@ -36,7 +36,7 @@
     if (p.mil && p.mil.off && G.MIL && p.mil.rank >= G.MIL.off.length - 1) return true;
     return false;
   }
-  G.jailImmune = immune;
+  function immune(p) { return G.jailImmune ? G.jailImmune(p) : immune0(p); }
   wrap(G.crime, 'jail', function (o, args) {
     var p = P();
     if (immune(p)) { G.log('以你的身份，没有人敢把你关进去，案子被压了下来。|With your standing, nobody dares lock you up. The case was buried.'); G.addStat('karma', -3, true); return 0; }
@@ -149,6 +149,7 @@
     e.perf = Math.min(100, (e.perf || 50) + 6); k.smarts = G.clamp(k.smarts + 1, 1, 100); k.abroadStudy = { c: cid, lvl: lvl, y: S().year };
     N.addAff(k, G.ri(-2, 3)); return true;
   }
+  G.sendAbroad = sendAbroad;
   G.ACT_CATS.push({ id: 'kidplan', n: '子女与家业|Children & Estate', i: '👨‍👩‍👧', items: [
     { id: 'w_abroad_all', n: '安排所有孩子留学|Send All Kids Abroad', i: '🎓', e: 0, a: [18, 110], if: function () { return kidsAll().some(function (k) { return k.rel === 'child'; }) || !!P().autoAbroad; }, run: async function (a) {
       var p = P(), top = [{ t: G.L('初中留学（12–14岁）|Middle school abroad'), v: 'mid' }, { t: G.L('高中留学（15–17岁）|High school abroad'), v: 'high' }, { t: G.L('大学留学（18岁起）|University abroad'), v: 'uni' }];

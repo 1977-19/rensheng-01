@@ -59,13 +59,13 @@
     var list = N.all(function (n) {
       if (!PERIPH[n.rel] || n.rank || n.fam || n.engaged || n.married || keep[n.id] || (n.kids && n.kids.length) || n.wed2 || n.wedY || n.inlaw) return false;
       if (ROM[n.rel]) return n.alive ? true : false;
-      return !n.pin;
+      return !n.top;
     });
     list.forEach(function (n) { if (!n.cy) n.cy = s.year; });
-    var old = list.filter(function (n) { return s.year - (n.lt || n.cy) >= 3 && (ROM[n.rel] || n.aff < 85); });
+    var old = list.filter(function (n) { return s.year - (n.lt || n.cy) >= 3 && ((ROM[n.rel] || n.rel === 'friend') ? (ROM[n.rel] || n.aff < 85) : true); });
     old.forEach(function (n) { delete s.npcs[n.id]; });
     var rest = list.filter(function (n) { return s.npcs[n.id]; }).sort(function (a, b) { return (b.lt || b.cy) - (a.lt || a.cy); });
-    rest.slice(18).forEach(function (n) { delete s.npcs[n.id]; });
+    rest.slice(14).forEach(function (n) { delete s.npcs[n.id]; });
   }
   G.prunePeople = prune;
   var mt = G.money.tick;

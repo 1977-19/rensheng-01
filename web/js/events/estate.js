@@ -314,7 +314,7 @@
       if (a >= 24 && !n.spouseId && !n.married) add.push({ id: 'match', n: '安排相亲|Arrange a Match', i: '💐', e: 10, $: 300, run: async function (k, act) {
         if (!G.pay(G.$(300))) return 'cancel';
         var ok = G.ch(.35 + (k.looks - 50) / 200);
-        if (ok) { var sp = N.make({ rel: 'contact', g: G.kidSpG(k), orient: G.kidSpO(k), age: a + G.ri(-3, 3), c: k.c }); sp.pin = 1; sp.inlaw = k.id; k.spouseId = sp.id; G.dStart(); G.dPush('aff', N.addAff(k, 6)); var dl = G.dEnd(); return res(act, '{n}和相亲对象{s}一见钟情，半年后就结婚了！|{n} hit it off with {s} and married within six months!', { n: k.name, s: sp.name }, dl); }
+        if (ok) { var sp = N.make({ rel: 'contact', g: G.kidSpG(k), orient: G.kidSpO(k), age: a + G.ri(-3, 3), c: k.c }); if (G.eliteMatch) G.eliteMatch(sp, k); sp.pin = 1; sp.inlaw = k.id; k.spouseId = sp.id; G.dStart(); G.dPush('aff', N.addAff(k, 6)); var dl = G.dEnd(); return res(act, '{n}和相亲对象{s}一见钟情，半年后就结婚了！|{n} hit it off with {s} and married within six months!', { n: k.name, s: sp.name }, dl); }
         G.dStart(); G.dPush('aff', N.addAff(k, -6)); var dl2 = G.dEnd();
         return res(act, '{n}说：“我的事不用你管！”|{n} said, "Stay out of my love life!"', pr(k), dl2);
       } });
