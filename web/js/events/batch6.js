@@ -183,6 +183,8 @@
     var o = old.origin, fl = old.flags, $ = G.$;
     if (fl.monarch || (o === 'royal' && !fl.exRoyal && !fl.trafficked)) return G.C[old.country].mon ? 'royal' : 'noble';
     if (['noble', 'red', 'mafia'].indexOf(o) >= 0 && !fl.trafficked) return o;
+    // 祖上是红二代：后代出生仍然显示红二代，而不是“富商世家”
+    if ((fl.redLine || (S().lineage || []).some(function (l) { return l.origin === 'red'; })) && !fl.trafficked && !(old.gang && old.gang.rank >= 3)) return 'red';
     if (old.gang && old.gang.rank >= 3) return 'mafia';
     if (nw > $(1e9)) return 'richest'; if (nw > $(2e7)) return 'tycoon';
     if (old.st.fame >= 75) return 'celebrity';
@@ -195,6 +197,7 @@
   }
   G.life.rebirthAs = function (kid) {
     var s0 = S(), old = s0.p, deathY = s0.year, nw = Math.max(0, G.netWorth());
+    var old0Lineage = (s0.lineage || []).concat([{ name: old.name, by: old.birthYear, dy: deathY, title: '', score: 0, origin: old.origin }]);
     var sp = (kid.par2 && s0.npcs[kid.par2]) || (kid.other && s0.npcs[kid.other]) || null;
     var sibs = N.rel('child').filter(function (k) { return k !== kid && !k.adopted; }).map(function (k) { return { name: k.name, sur: k.sur, g: k.g, by: k.by, av: k.av, looks: k.looks, smarts: k.smarts, illegit: k.illegit, par2: k.par2 }; });
     var oldC = { name: old.name, g: old.g, by: old.birthYear, looks: old.st.looks, seed: old.avSeed || G.hash(old.name + old.birthYear), skin: old.skin, job: old.job ? G.JOB[old.job.id].r[Math.min(old.job.rank, G.JOB[old.job.id].r.length - 1)] : null, monarch: !!old.flags.monarch, anc: old.anc };
@@ -203,7 +206,7 @@
     var o = { g: kid.g, orient: kid.orient || 'het', country: kid.c || old.country, tier: old.tier, city: old.city, by: kid.by, origin: origin, talents: (kid.talents || []).slice(0, 3), anc: oldC.anc };
     o.name = kid.name; if (kid.sur) o.sur = kid.sur;
     G.life.create(o);
-    var s = S(), p = s.p; s.gen = gen; p.flags.reborn = 1; if (kid.sur) p.sur = kid.sur; if (kid.av) p.avSeed = kid.av;
+    var s = S(), p = s.p; s.gen = gen; p.flags.reborn = 1; if (origin === 'red') p.flags.redLine = 1; s.lineage = (s.lineage || []).concat(old0Lineage); if (kid.sur) p.sur = kid.sur; if (kid.av) p.avSeed = kid.av;
     // the parent you used to be, alive again — until the year they died
     var mine = N.rel(oldC.g === 'm' ? 'father' : 'mother')[0], theirs = N.rel(oldC.g === 'm' ? 'mother' : 'father')[0];
     if (mine) { mine.name = oldC.name; mine.g = oldC.g; mine.by = oldC.by; mine.av = oldC.seed; mine.looks = oldC.looks; if (oldC.skin != null) mine.skin = oldC.skin; mine.aff = G.ri(70, 90); mine.dieY = deathY; mine.wasYou = 1; mine.pin = 1; if (oldC.job) mine.job = oldC.job; if (origin !== 'royal') mine.wealth = Math.round(nw * .45); }

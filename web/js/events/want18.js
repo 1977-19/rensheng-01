@@ -329,6 +329,9 @@
   FUN.forEach(function (x) { G.evs([x[1]]); });
 
 
+  // the uploaded v40 pack has its own single "revenge" menu; the separate egg / bodyguard / assassination actions (want17) replace it
+  wrap(G, 'npcActs', function (o, a) { return (o.apply(this, a) || []).filter(function (x) { return x.id !== 'revenge'; }); });
+
   /* ================= 红二代：国家领导人的子女、不得轻易出国、社会主义国家不被抓 ================= */
   var SOC5 = { cn: 1, kp: 1, cu: 1, vn: 1, la: 1 };
   function redKid(p) { var f = p.flags; return p.origin === 'red' || f.redfam || f.govfam; }

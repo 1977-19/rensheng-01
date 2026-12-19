@@ -68,7 +68,7 @@
       var op = otherParent(t);
       if (op && op.alive) o.push({ t: '告诉{m}|Tell {m}', i: '📣', p: { m: op.name }, run: function () {
         third.found = 1; G.addStat('happy', -12); N.addAff(t, -20); N.addAff(op, 8);
-        if (G.ch(.5)) { P().flags.parDivorced = 1; G.major('父母离婚了|Your parents divorced'); D.thirds(t).forEach(end); return ['家里吵翻了天，{n}和{m}最后离了婚。|The house exploded, and {n} and {m} divorced.', { n: t.name, m: op.name }]; }
+        if (G.ch(.5)) { if (G.life.divorceParents) G.life.divorceParents(t, op); else P().flags.parDivorced = 1; G.major('父母离婚了|Your parents divorced'); D.thirds(t).forEach(end); return ['家里吵翻了天，{n}和{m}最后离了婚。|The house exploded, and {n} and {m} divorced.', { n: t.name, m: op.name }]; }
         D.thirds(t).forEach(end); return ['{n}跪着认了错，{m}选择了原谅。|{n} begged on both knees, and {m} chose to forgive.', { n: t.name, m: op.name }]; } });
       o.push({ t: '帮{n}保密（收封口费）|Keep the secret (for hush money)', i: '🤫', run: function () { third.found = 1; var m = Math.round(G.clamp((t.wealth || 0) * .02, 0, G.$(20000))) || Math.round(G.$(500)); t.wealth = Math.max(0, (t.wealth || 0) - m); G.addMoney(m); N.addAff(t, 8); G.addStat('karma', -5); return ['{n}塞给你{m}：“这事别说出去。”|{n} slipped you {m}: "Not a word."', { n: t.name, m: G.M(m) }]; } });
     } else {

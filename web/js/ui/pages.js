@@ -173,7 +173,7 @@
     UI.sheet('关系|Relationships', function (b, rec) {
       // close family stay in their place after they die (greyed), so you can always visit the grave
       var KEEPDEAD = { father: 1, mother: 1, stepparent: 1, birthpar: 1, child: 1, grandchild: 1, grand: 1, sibling: 1, spouse: 1 };
-      var all = N.all(function (n) { return (n.alive || KEEPDEAD[n.rel]) && !n.cut; }), any = false;
+      var all = N.all(function (n) { return (n.alive || KEEPDEAD[n.rel]) && !n.cut && !(G.isStranger && G.isStranger(n)); }), any = false;
       GROUPS.forEach(function (g) {
         if (g[0] === '__pets__') { if (UI.petSection && UI.petSection(b, rec)) any = true; return; }
         var list = all.filter(function (n) { var r = n.rel === 'contact' && n.inlaw && G.S.npcs[n.inlaw] && (G.S.npcs[n.inlaw].rel === 'child' || G.S.npcs[n.inlaw].rel === 'grandchild') ? 'kidsp' : n.rel; return g[1].indexOf(r) >= 0; });
@@ -216,7 +216,7 @@
           h('div', { class: 'prof' }, h('div', { class: 'avs', html: G.avatarOf(n) }), h('div', null, h('div', { class: 'nm' }, T(n.name)), h('div', { class: 'rl' }, T(N.relName(n))), h('div', { style: { fontSize: '13px', color: 'var(--ink2)' } }, (n.g === 'm' ? '♂ ' : '♀ ') + T('{a}岁|age {a}', { a: N.age(n) }) + '  ' + (G.C[n.c] ? G.C[n.c].flag : '')))),
           kv([['职业|Occupation', n.job || '—'], n.inc ? ['年收入|Income', G.fm(n.inc, n.c)] : null, ['身家|Wealth', T(N.wealthLabel(n)) + (G.vip.tier() >= 1 || n.rel === 'spouse' || N.family[n.rel] ? '（' + G.fm(n.wealth, n.c) + '）' : '')], ['长相|Appearance', N.looksLabel(n.looks)], ['性格|Personality', G.persName ? G.persName(n) : G.PERS[n.pers].n], n.married ? ['婚姻|Marital status', '已婚|Married'] : null, n.tags.length ? ['身份|Status', N.age(n) < 23 && n.tags[0] === 'rich' ? '富家子弟|From a wealthy family' : { rich: '富豪|Wealthy elite', celeb: '明星|Celebrity', red: '权贵子弟|Political scion', royal: '王室贵族|Royalty' }[n.tags[0]]] : null].concat(G.npcInfo ? G.npcInfo(n) : [])),
           personaCard(n),
-          bars, hid, n.alive ? acts : h('div', { class: 'empty' }, T('{n}已经离开了人世。|{n} has passed away.', { n: n.name })));
+          bars, hid, n.alive ? acts : h('div', null, h('div', { class: 'empty' }, T('{n}已经离开了人世。|{n} has passed away.', { n: n.name })), n.top ? acts : null));
       }
       function refresh() { var mb = md.m.querySelector('.mb'); mb.innerHTML = ''; mb.appendChild(body()); }
       md = UI.modal({ title: N.relName(n), body: body(), close: true, onClose: function () { res(); } });

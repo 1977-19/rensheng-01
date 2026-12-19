@@ -190,7 +190,8 @@
     var oldNpc = G.N.make({ rel: old.g === 'm' ? 'father' : 'mother', g: old.g, by: old.birthYear, name: old.name, sur: old.sur, giv: old.giv,
       looks: old.st.looks, smarts: old.st.smarts, eq: old.st.eq, job: G.title(), inc: 0, wealth: 0, aff: kid.aff, c: old.country });
     oldNpc.alive = false; oldNpc.died = S.year; oldNpc.pin = 1;
-    S.lineage.push({ name: old.name, by: old.birthYear, dy: S.year, title: S.ending ? S.ending.title : '', score: S.ending ? S.ending.score : 0 });
+    S.lineage.push({ name: old.name, by: old.birthYear, dy: S.year, title: S.ending ? S.ending.title : '', score: S.ending ? S.ending.score : 0, origin: old.origin });
+    if (old.origin === 'red' || (old.flags && old.flags.redLine)) old.flags.redLine = 1;
     var spouse = G.N.partner();
     // relabel relations
     G.N.all().forEach(function (n) {

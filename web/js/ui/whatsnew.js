@@ -3,8 +3,12 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.68';
+  G.VERSION = '3.0.69';
   G.CHANGELOG = [
+    { v: '3.0.69', d: '2026-12-19', items: [
+      ['🛠️', '修复：之前几版的安装包没带上新内容|Fix: recent installers were missing new content', '仓库里有一个旧的 source.zip，打包时每次都会把它解压覆盖，结果3.0.65到3.0.68的安装包用的是旧的主页文件，新功能（招揽、杀手、更新说明等）没有真正加载。现在已经把里面有用的改动合并进来，并删除了这个压缩包。|An old source.zip in the repo was unpacked over the build every time, so builds 3.0.65–3.0.68 loaded an outdated index page and skipped the newer features. Its useful changes are now merged and the archive is removed.'],
+      ['🧩', '并入的改动|Merged changes', '继承人可以先按性别筛选；父母离婚、家人去世会同步到关系页；红二代后代出生仍显示红二代；已故置顶的人也能打开。|Heir picker by gender; parents\' divorce and deaths sync to the relationship page; dynasty descendants keep the label; pinned deceased people can be opened.']
+    ] },
     { v: '3.0.68', d: '2026-12-19', items: [
       ['📣', '每次更新都有说明|Update notes every release', '从这一版开始，每次更新后进入主页，会自动弹出“这次更新了什么”，按版本从新到旧列出；主页上的按钮也随时可以打开。|From this version on, an update page pops up after every release (newest first), and the home-page button always reopens it.'],
       ['🛬', '祖国来招揽人才|Homeland recruiters', '祖籍是不发达国家、你住在发达国家，又很有钱或是高科技人才时，祖国会派人来：每年发津贴、给高级职位、重新入籍，还会安排一位高地位、顾家的配偶（进关系列表），可以只当特聘专家，也可以还价。津贴每年真的会打到账上。|If your ancestral country is less developed and you live in a rich one, wealthy or high-tech talent gets recruited: yearly stipend, a senior post, citizenship and an arranged devoted spouse (shown in the list). Or take expert status only, or haggle. The stipend is paid every year.'],
