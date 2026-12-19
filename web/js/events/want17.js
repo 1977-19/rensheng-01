@@ -22,6 +22,7 @@
   }
   function caught(p, base, ratio) {
     if (G.jailImmune && G.jailImmune(p)) return false;
+    if (ratio >= 200) return false; // hundreds of times richer: nobody dares to investigate
     return G.ch(clamp(base - Math.min(.6, ratio / 70), .04, .95));
   }
   function revengeActs(n) {
@@ -33,7 +34,7 @@
       if (G.ch(big ? .4 : .15)) { var f = G.$(G.ri(200, 800)); G.pay(f); return G.result(a.n, '你把鸡蛋甩了出去，{n}满头蛋液。保安当场把你按住，你赔了{m}。|The eggs flew and {n} was dripping yolk. Security pinned you down; you paid {m}.', { n: k.name, m: G.M(f) }, [], a.i); }
       return G.result(a.n, '一盘鸡蛋整整齐齐地飞了出去，{n}站在原地愣了三秒。|A neat volley of eggs, and {n} stood frozen for three seconds.', { n: k.name }, [], a.i);
     } });
-    out.push({ id: 'revGuard', n: '找保镖“伺候”ta|Send Bodyguards to Teach Them', i: '🕶️', e: 10, $: 30000, if: function () { return (n.aff || 0) < 50 && p.money >= G.$(30000); }, run: async function (k, a) {
+    out.push({ id: 'revGuard', n: '找保镖“伺候”ta|Send Bodyguards to Teach Them', i: '🕶️', e: 10, $: 30000, if: function () { return ((n.aff || 0) < 50 || nwNow() / tWealth(n, p) >= 100) && p.money >= G.$(30000); }, run: async function (k, a) {
       if (!(await G.UI.confirm(G.L(a.n), G.L('花{m}找一批保镖去给ta一个教训。下手没轻重，ta可能受重伤甚至死亡，你也可能被追究刑事责任。确定吗？|Pay {m} to have bodyguards teach them a lesson. Things can go too far: they may be badly hurt or die, and you may face criminal charges. Sure?', { m: G.M(G.$(30000)) })))) return 'cancel';
       if (!G.pay(G.$(30000))) return 'cancel'; N.touch(k);
       var tw = tWealth(k, p), ratio = nwNow() / tw, r = Math.random(), txt;

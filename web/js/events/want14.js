@@ -48,15 +48,11 @@
     return o.apply(this, args);
   });
   /* 赎金：按身价出狱 */
-  function bailCost(p) {
-    var j = p.jail, left = Math.max(1, j.left), nw = nwNow();
-    var c = Math.max(G.$(30000) * left, nw * .04 * Math.min(left, 10) / 2);
-    return Math.round(Math.min(c, Math.max(G.$(30000) * left, nw * .5)));
-  }
+  function bailCost(p) { var left = Math.max(1, p.jail.left); return G.$(200000) * left; } // fixed price per remaining year
   G.ACT_JAIL.push({ id: 'jbail', n: '缴纳赎金出狱|Pay Bail / Ransom', i: '💰', e: 0, run: async function (a) {
     var p = P(), j = p.jail; if (!j) return 'cancel';
     var cost = bailCost(p);
-    if (!(await G.UI.confirm(G.L(a.n), G.L('身价越高，赎金越高。缴纳{m}，立刻出狱（还剩{y}年刑期），但档案上会留下记录。|The richer you are, the higher the price. Pay {m} to walk out now ({y} years left); it stays on your record.', { m: G.M(cost), y: j.left })))) return 'cancel';
+    if (!(await G.UI.confirm(G.L(a.n), G.L('每剩一年刑期收取固定赎金。缴纳{m}，立刻出狱（还剩{y}年刑期），但档案上会留下记录。|A fixed ransom per remaining year. Pay {m} to walk out now ({y} years left); it stays on your record.', { m: G.M(cost), y: j.left })))) return 'cancel';
     if (!G.pay(cost)) return G.result(a.n, '你拿不出这么多现金。|You can\'t raise that much cash.', null, [], '💰');
     p.jail = null; p.crime.rec = (p.crime.rec || 0) + 1; p.flags.bailY = S().year; G.addStat('karma', -5); G.addStat('happy', 12);
     G.major('缴纳赎金出狱|Bailed out');

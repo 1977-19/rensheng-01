@@ -328,6 +328,80 @@
   ];
   FUN.forEach(function (x) { G.evs([x[1]]); });
 
+
+  /* ================= 红二代：国家领导人的子女、不得轻易出国、社会主义国家不被抓 ================= */
+  var SOC5 = { cn: 1, kp: 1, cu: 1, vn: 1, la: 1 };
+  function redKid(p) { var f = p.flags; return p.origin === 'red' || f.redfam || f.govfam; }
+  wrap(N, 'relName', function (o, a) { if (a[0].rel === 'cop') return '不识相的警察|Overzealous Cop'; return o.apply(this, a); });
+  wrap(G.money, 'emigrate', function (o, a) {
+    var p = P();
+    if (p && redKid(p) && SOC5[p.country] && !p.flags.monarch && !G.__force && G.ch(.85)) { p.flags.emiBlockY = S().year; G.log('家族和组织都不允许你轻易出国定居，手续被压下来了。|Your family and the organisation will not let you settle abroad so easily; the paperwork was shelved.'); return; }
+    return o.apply(this, a);
+  });
+  G.ACT_CATS.forEach(function (cat) { (cat.items || []).forEach(function (it) { if (it.id !== 'emigrate' || it.w18) return; it.w18 = 1; var f0 = it.if; it.if = function () { var p = P(); return (!f0 || f0.apply(this, arguments)) && !(redKid(p) && SOC5[p.country] && !p.flags.monarch); }; }); });
+  if (G.crime && G.crime.arrest) {
+    var ar1 = G.crime.arrest;
+    G.crime.arrest = async function (c, why, base) {
+      var p = c && c.p;
+      if (p && SOC5[p.country] && redKid(p) && G.jailImmune && G.jailImmune(p)) {
+        if (G.ch(.07) && N.all(function (x) { return x.rel === 'cop' && x.alive; }).length < 3) {
+          var cop = N.make({ rel: 'cop', g: G.ch(.85) ? 'm' : 'f', age: G.ri(26, 50), job: '派出所民警|Police Officer', aff: 5, extra: { stubborn: 1 } });
+          return G.L('一位不识相的民警{n}坚持要按规定办你，被领导找去“谈话”后，调到了偏远的派出所。你可以在关系列表里找到ta。|An overzealous officer, {n}, insisted on going by the book; after a "talk" with superiors he was posted to a remote station. You can find him in your relationship list.', { n: cop.name });
+        }
+        return G.L('相关部门打了个招呼，这件事就不了了之了。|A word from the right office and the matter simply disappeared.');
+      }
+      return ar1.apply(this, arguments);
+    };
+  }
+  wrap(G, 'npcActs', function (o, a) {
+    var n = a[0], out = o.apply(this, a) || [], p = P();
+    if (n && n.rel === 'cop' && n.alive) {
+      out.push({ id: 'cop_move', n: '托人把ta调到更偏远的地方|Have Him Posted Further Away', i: '📮', e: 5, $: 20000, if: function () { return !n.moved && p.money >= G.$(20000); }, run: async function (k, ac) {
+        if (!G.pay(G.$(20000))) return 'cancel'; k.moved = 1; k.job = '边远派出所民警|Officer at a Remote Station'; k.aff = clamp((k.aff || 0) - 10, 0, 100); G.addStat('karma', -3);
+        return G.result(ac.n, '一个电话的事，ta被调去了更远的山区派出所。|One phone call and he was sent to a station deep in the mountains.', null, [], ac.i); } });
+      out.push({ id: 'cop_praise', n: '让他得到提拔，笼络人心|Get Him Promoted to Win Him Over', i: '🏅', e: 5, $: 50000, if: function () { return p.money >= G.$(50000) && !n.praised; }, run: async function (k, ac) {
+        if (!G.pay(G.$(50000))) return 'cancel'; k.praised = 1; k.aff = clamp((k.aff || 0) + 35, 0, 100); k.job = '派出所副所长|Deputy Station Chief';
+        return G.result(ac.n, '你反手送了个顺水人情，这位警官的态度软了下来。|You returned the favour with a promotion; the officer\'s attitude softened.', null, [], ac.i); } });
+    }
+    return out;
+  });
+  var mtR = G.money.tick;
+  G.money.tick = function (Q) {
+    var r = mtR.apply(this, arguments), p = P(); if (!p || S().dead) return r;
+    if (leader() && !p.flags.monarch) {
+      p.flags.redfam = 1; p.flags.govfam = 1;
+      N.all(function (n) { return ['child', 'grandchild', 'greatgrand'].indexOf(n.rel) >= 0; }).forEach(function (n) { n.tags = n.tags || []; if (n.tags.indexOf('red') < 0) n.tags.push('red'); });
+    }
+    return r;
+  };
+
+  /* ================= 更多有趣的故事 ================= */
+  [[function (p) { return p.age >= 24 && p.age <= 42 && !(N.partner && N.partner()); }, evK('fun_blind', '相亲角', 'The Matchmaking Corner', '💌', '周末公园的相亲角，你的名字、年龄和收入被父母写在了一张纸上，挂了出去。|At the weekend matchmaking corner in the park, your parents hang a sheet listing your age, job and income.', [
+      { t: '硬着头皮去见一面|Go and meet someone', run: function (c) { c.add('happy', G.ch(.5) ? 4 : -2); c.add('eq', 1); return '对方聊了二十分钟房子和彩礼，你默默喝完了一杯奶茶。|They talked about housing and bride price for twenty minutes; you quietly finished your milk tea.'; } },
+      { t: '请他们把纸撕了|Ask them to take it down', run: function (c) { c.add('stress', 3); return '妈妈叹了口气，爸爸装作没听见。|Mom sighed and Dad pretended not to hear.'; } }])],
+   [function (p) { return p.age >= 20 && p.age <= 40; }, evK('fun_mlm', '老同学的“好项目”', 'The Classmate\'s “Great Opportunity”', '🧴', '多年没联系的同学请你喝咖啡，聊着聊着就拿出了一套“健康产品”，说拉人头就能月入十万。|An old classmate treats you to coffee and pulls out a line of “wellness products”: recruit people and make a fortune.', [
+      { t: '听完就走|Listen and leave', run: function (c) { return '你礼貌地说了再见，之后他把你拉黑了。|You said a polite goodbye; later he blocked you.'; } },
+      { t: '买一套给面子|Buy a set to be nice', run: function (c) { G.pay(Math.min(c.p.money, G.$(2000))); c.add('stress', 2); return '那一箱东西现在还在床底下。|The box is still under your bed.'; } },
+      { t: '劝他回头，并向有关部门反映|Warn him and tip off the authorities', run: function (c) { c.add('karma', 5); return '他的“团队”后来被查了，他请你吃了顿饭道歉。|His “team” was later raided; he took you to dinner to apologise.'; } }])],
+   [function (p) { return p.age >= 14; }, evK('fun_wallet', '捡到的钱包', 'A Wallet Full of Cash', '👛', '你在路边捡到一个鼓鼓的钱包，里面有一叠现金和身份证。|You find a bulging wallet by the road with a wad of cash and an ID card.', [
+      { t: '联系失主归还|Return it to the owner', run: function (c) { c.add('karma', 8); if (G.ch(.5)) { G.addMoney(G.$(2000)); return '失主千恩万谢，硬塞给你一个红包。|The owner thanked you endlessly and pressed a red envelope on you.'; } return '失主很感激，还给你送了一面锦旗。|The owner was grateful and sent a silk banner.'; } },
+      { t: '交给警察|Hand it to the police', run: function (c) { c.add('karma', 5); return '民警给你登记了好人好事。|The officer logged it as a good deed.'; } },
+      { t: '据为己有|Keep it', run: function (c) { c.add('karma', -8); G.addMoney(G.$(1500)); return '你心里不太踏实了好几天。|You felt uneasy for days.'; } }])],
+   [function (p) { return p.age >= 20 && !p.jail; }, evK('fun_face', '被认成通缉犯', 'Mistaken for a Fugitive', '📷', '高铁站的人脸识别系统把你认成了通缉犯，两名民警走了过来。|The face-recognition gate at the station flags you as a wanted suspect and two officers walk over.', [
+      { t: '配合核查|Cooperate with the check', run: function (c) { c.add('stress', 4); return '半小时后误会解除，民警向你道了歉，你误了一班车。|The mix-up was cleared in half an hour; the officers apologised and you missed your train.'; } },
+      { t: '请律师发函，要求系统改进|Have a lawyer demand a fix', run: function (c) { G.pay(Math.min(c.p.money, G.$(3000))); c.add('fame', 2); return '你的案子被媒体报道，有关部门承诺完善系统。|Media covered your case and the authority promised to improve the system.'; } }])],
+   [function (p) { return nwNow() >= 1e6 * fx(p); }, evK('fun_audit', '税务稽查上门', 'The Tax Audit', '🧾', '税务部门通知你，要核查你过去几年的收入，明星偷税的案例刚被通报过。|The tax bureau informs you it will review your past years\' income, right after a celebrity tax-evasion case was announced.', [
+      { t: '主动补税|Pay what\'s owed voluntarily', run: function (c) { G.pay(Math.min(Math.round(c.p.money * .03), G.$(5e6))); c.add('karma', 3); return '你补缴了税款和滞纳金，事情平稳过去。|You paid the back taxes and late fees and it ended calmly.'; } },
+      { t: '聘请顶级会计师应对|Hire top accountants', run: function (c) { G.pay(Math.min(Math.round(c.p.money * .01), G.$(1e6))); return G.ch(.8) ? '会计师逐条解释，税务部门没有发现问题。|The accountants answered line by line and nothing was found.' : '会计师没能全部摆平，你还是补了一笔款。|They could not clear everything, so you paid a sum anyway.'; } },
+      { t: '想办法拖|Stall', run: function (c) { c.add('stress', 8); if (G.ch(.4)) { G.pay(Math.min(Math.round(c.p.money * .08), G.$(2e7))); return '稽查发现了问题，你被罚了一大笔。|The audit found problems and you were fined heavily.'; } return '风头过去了。|It blew over.'; } }])],
+   [function (p) { return p.age >= 16; }, evK('fun_ghost', '深夜凶宅直播', 'Haunted-House Livestream', '👻', '朋友激你去一座传闻闹鬼的老宅直播过夜，赌注是一顿大餐。|A friend dares you to livestream a night in a house rumoured to be haunted. The bet: a big dinner.', [
+      { t: '去！|Do it', run: function (c) { c.add('fame', G.ch(.5) ? 6 : 2); c.add('stress', 4); return G.ch(.5) ? '半夜一扇门自己开了，弹幕刷爆，你的直播间涨了十万人。|A door swung open at midnight; the chat exploded and viewers jumped by a hundred thousand.' : '什么也没发生，是老鼠。你输了半夜的觉。|Nothing happened except rats. You lost a night\'s sleep.'; } },
+      { t: '认怂请客|Concede and treat them', run: function (c) { G.pay(Math.min(c.p.money, G.$(300))); return '你认怂买单，被笑了一个月。|You paid up and were teased for a month.'; } }])],
+   [function (p) { return p.age >= 18; }, evK('fun_flight', '登机口的邻座', 'Next to You at the Gate', '🛄', '航班延误，你在候机厅和邻座聊了三个小时，才发现对方是行业里的大人物。|Your flight is delayed and you chat for three hours with your seatmate, then realise they are a big name in your field.', [
+      { t: '交换名片，保持联系|Swap contacts', run: function (c) { var n = N.make({ rel: 'contact', age: G.ri(40, 62), tags: ['rich'], aff: 40 }); c.add('fame', 1); return G.L('{n}后来成了你的人脉，你们偶尔通通电话。|{n} later became part of your network and you call now and then.', { n: n.name }); } },
+      { t: '聊完就算了|Just enjoy the chat', run: function (c) { c.add('happy', 3); return '这是一次愉快的偶遇。|A pleasant chance meeting.'; } }])]
+  ].forEach(function (x) { FUN.push(x); G.evs([x[1]]); });
+
   /* ================= 年度钩子 ================= */
   var mtZ = G.money.tick;
   G.money.tick = function (Q) {

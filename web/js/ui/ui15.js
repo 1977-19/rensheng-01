@@ -9,7 +9,7 @@
   var GROUPS = [
     ['💞 伴侣|💞 Partners', ['spouse', 'lover', 'affair']], ['🏮 父母|🏮 Parents', ['father', 'mother', 'stepparent', 'birthpar']], ['🧒 子女|🧒 Children', ['child']],
     ['💍 子女的另一半|💍 Children\'s partners', ['kidsp']], ['🍼 孙辈|🍼 Grandchildren', ['grandchild', 'greatgrand']], ['👫 兄弟姐妹|👫 Siblings', ['sibling']], ['👵 长辈亲戚|👵 Relatives', ['grand', 'kin', 'inlaw']],
-    ['🤝 朋友|🤝 Friends', ['bestie', 'friend', 'admirer', 'crush']], ['🎒 同学同事|🎒 School & work', ['classmate', 'colleague', 'boss', 'mentor']], ['🕴️ 雇主|🕴️ Employers', ['employer']], ['🎯 暗杀目标|🎯 Targets', ['target']], ['🗂 其他|🗂 Others', null]
+    ['🤝 朋友|🤝 Friends', ['bestie', 'friend', 'admirer', 'crush']], ['🎒 同学同事|🎒 School & work', ['classmate', 'colleague', 'boss', 'mentor']], ['👮 警察|👮 Police', ['cop']], ['🕴️ 雇主|🕴️ Employers', ['employer']], ['🎯 暗杀目标|🎯 Targets', ['target']], ['🗂 其他|🗂 Others', null]
   ];
   function group(n) {
     if (n.rel === 'contact' && n.inlaw && S().npcs[n.inlaw] && S().npcs[n.inlaw].rel === 'child') return 3;
