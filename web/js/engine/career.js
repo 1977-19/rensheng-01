@@ -225,7 +225,7 @@
     co.yrs++;
     var skill = (p.st.smarts + p.st.eq) / 200 * .1 + (G.has('biz') ? .06 : 0) + Math.min(co.eff, 3) * .025 + (G.stat('luck') / 600) - (p.jail ? .2 : 0);
     var big = Math.max(0, Math.log10(Math.max(1, co.val / G.$(1e6)))) * .035;
-    var r = G.nrm(I.m * .5 + skill - .06 - big * .8, I.v * .45) + (S.world.mkRet || 0) * .3; // 1.9.2: a well-run company usually grows
+    var r = G.nrm(I.m * .5 + skill - .02 - big * .3 + (co.eff > 0 ? .03 : 0), I.v * .4) + (S.world.mkRet || 0) * .3; if (r < 0) r *= .35; // growth is the norm; losses are mild // 1.9.2: a well-run company usually grows
     if (co.ind === 'ai' && S.year > 2023) r += .05;
     co.last = r;
     co.val = Math.max(0, Math.round(co.val * (1 + r)));

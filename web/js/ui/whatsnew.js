@@ -3,8 +3,18 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.69';
+  G.VERSION = '3.0.70';
   G.CHANGELOG = [
+    { v: '3.0.70', d: '2026-12-19', items: [
+      ['🕵️', '每房太太的小三都看得到|Every wife\'s side lovers', '之前只能在秘密关系网里看到大房太太的小三小四，现在二房、三房……每一位太太的小三小四都能查到。|Side lovers of every wife (not just the first) can now be found.'],
+      ['🚫', '不能杀伴侣和孩子|No harming partners or children', '无论太太、情人还是小三，都不能被刺杀或雇人暗杀；孩子、孙辈也不行。杀手的刺杀同样如此。|Wives, lovers, side lovers and descendants can never be targeted, including by hitmen.'],
+      ['🔁', '重复执行只留给真正能重复的|Repeat only what can repeat', '“每年自动做”只出现在学习、锻炼、玩乐、经营国家这类能做很多次的活动上；王室舞会、长青计划、旅行、考证这类一年一次或有限制的不再出现，已设置的也会自动清掉。|The yearly auto-repeat option now only appears for things that can really be repeated; one-off or limited ones (royal ball, Evergreen, travel, certificates) are excluded and old settings are cleaned.'],
+      ['🥚', '复仇只剩两种|Only two kinds of revenge', '一是扔鸡蛋（不犯法，小小报复）；二是雇保镖团队暗杀，最低3000万美元，可选街头打手、安保公司、退役特种兵、最高500亿美元的皇家保镖。现役杀手可以亲自动手，其他人只能雇人。|Eggs (not a crime), or hire a bodyguard team to assassinate: from $30M up to $50B for a royal-guard detail. Only active hitmen can do it themselves.'],
+      ['📛', '世界各地都是中式姓名|Chinese-style names everywhere', '除朝鲜和韩国保留传统姓名外，所有国家的人物都是“姓在前、两个字名”。|Everyone outside Korea now has a surname-first, two-character name.'],
+      ['🏭', '公司更容易增长|Companies grow more', '公司年年负增长的情况大大减少，亏损也更温和，用心经营会有额外加成。|Companies rarely shrink now; losses are milder and attentive management adds a bonus.'],
+      ['🏡', '领养修复|Adoption fixes', '选男孩就是男孩、选女孩就是女孩；和二房、三房太太领养时，孩子不再显示成大房太太领养的。|The gender you pick is the gender you get, and the co-adopter shown is whoever you chose.'],
+      ['🎖️', '红二代从军直接授衔|Dynasty kids start as officers', '选择从军后直接授少校或中校，家世特别显赫的直接是少将。几房争宠的剧情也减少了。|Choosing the army now gives an officer rank straight away (major general for the most prominent families); household-rivalry stories are rarer.']
+    ] },
     { v: '3.0.69', d: '2026-12-19', items: [
       ['🛠️', '修复：之前几版的安装包没带上新内容|Fix: recent installers were missing new content', '仓库里有一个旧的 source.zip，打包时每次都会把它解压覆盖，结果3.0.65到3.0.68的安装包用的是旧的主页文件，新功能（招揽、杀手、更新说明等）没有真正加载。现在已经把里面有用的改动合并进来，并删除了这个压缩包。|An old source.zip in the repo was unpacked over the build every time, so builds 3.0.65–3.0.68 loaded an outdated index page and skipped the newer features. Its useful changes are now merged and the archive is removed.'],
       ['🧩', '并入的改动|Merged changes', '继承人可以先按性别筛选；父母离婚、家人去世会同步到关系页；红二代后代出生仍显示红二代；已故置顶的人也能打开。|Heir picker by gender; parents\' divorce and deaths sync to the relationship page; dynasty descendants keep the label; pinned deceased people can be opened.']

@@ -147,7 +147,7 @@
   };
   LO.baby = async function (other, adopted) {
     var S = G.S, p = S.p;
-    var g = G.ch(.5) ? 'm' : 'f';
+    var g = LO._wantG || (G.ch(.5) ? 'm' : 'f'); LO._wantG = null;
     var sur = p.g === 'm' ? p.sur : (other && other.g === 'm' ? other.sur : p.sur), surPicked = 0;
     // whose surname comes first, then the name
     if (LO._twin && LO._twinSur) { sur = LO._twinSur; surPicked = 1; }

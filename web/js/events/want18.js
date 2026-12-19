@@ -228,7 +228,7 @@
 
   wrap(G, 'npcActs', function (o, a) {
     var n = a[0], out = o.apply(this, a) || [], p = P(), h = p && p.hm;
-    if (!h || !n || !n.alive || p.jail || N.age(n) < 18 || ['child', 'grandchild', 'greatgrand'].indexOf(n.rel) >= 0) return out;
+    if (!h || !n || !n.alive || p.jail || N.age(n) < 18 || ['child', 'grandchild', 'greatgrand', 'spouse', 'lover', 'affair'].indexOf(n.rel) >= 0) return out;
     if (n.rel === 'employer') {
       out.push({ id: 'hm_bargain', n: '要求加价|Ask for More', i: '💰', e: 5, if: function () { return h.jobs.some(function (c) { return c.emp === n.id && !c.hag; }); }, run: async function (k, ac) {
         var cs = h.jobs.filter(function (c) { return c.emp === n.id && !c.hag; })[0]; cs.hag = 1;
@@ -404,6 +404,79 @@
       { t: '交换名片，保持联系|Swap contacts', run: function (c) { var n = N.make({ rel: 'contact', age: G.ri(40, 62), tags: ['rich'], aff: 40 }); c.add('fame', 1); return G.L('{n}后来成了你的人脉，你们偶尔通通电话。|{n} later became part of your network and you call now and then.', { n: n.name }); } },
       { t: '聊完就算了|Just enjoy the chat', run: function (c) { c.add('happy', 3); return '这是一次愉快的偶遇。|A pleasant chance meeting.'; } }])]
   ].forEach(function (x) { FUN.push(x); G.evs([x[1]]); });
+
+
+  /* ================= 第十九批：小三可见、不能杀伴侣和孩子、统一的复仇、可重复执行审查、中式姓名、红二代从军 ================= */
+  var NOKILL = ['child', 'grandchild', 'greatgrand', 'spouse', 'lover', 'affair', 'engaged', 'kidsp'];
+  function killable(n) { return n && n.alive && N.age(n) >= 18 && NOKILL.indexOf(n.rel) < 0 && !(n.wed2) && P().age >= 16 && !P().jail; }
+  // every wife's side lovers can be found, not only the first wife's
+  if (G.drama) G.drama.targets = function () {
+    var D = G.drama, ad = function (n) { return n && n.alive && N.age(n) >= 18 && P().age >= 18; }, out = N.rel('father', 'mother').filter(function (n) { return ad(n) && !n.cut; });
+    N.all(function (n) { return n.alive && (n.rel === 'spouse' || (n.rel === 'affair' && n.wed2)) && ad(n) && !n.cut; }).forEach(function (n) { if (out.indexOf(n) < 0) out.push(n); });
+    var pt = N.partner(); if (ad(pt) && out.indexOf(pt) < 0) out.push(pt);
+    return out;
+  };
+  // one egg, one bodyguard team — nothing else
+  var TEAMS = [['街头打手保镖队|Street Muscle Crew', 3e7, 25, .35, '🧢'], ['专业安保公司|Private Security Firm', 3e8, 50, .2, '🛡️'], ['退役特种兵团队|Ex-Special-Forces Team', 3e9, 75, .1, '🎖️'], ['皇家保镖·专职暗杀|Royal Guard, Assassination Detail', 5e10, 98, .03, '👑']];
+  wrap(G, 'npcActs', function (o, a) {
+    var n = a[0], out = (o.apply(this, a) || []).filter(function (x) { return !/^(revEgg|revGuard|revKill|revenge)$/.test(x.id); }), p = P();
+    if (!n || !n.alive || !p || N.age(n) < 18 || ['child', 'grandchild', 'greatgrand'].indexOf(n.rel) >= 0 || p.age < 16 || p.jail) return out;
+    out.push({ id: 'revEgg2', n: '拿鸡蛋砸ta（小小报复）|Pelt Them With Eggs (Petty Revenge)', i: '🥚', e: 5, $: 20, if: function () { return (n.aff || 0) < 60 && n.rel !== 'spouse' && n.rel !== 'lover'; }, run: async function (k, ac) {
+      if (!G.pay(G.$(20))) return 'cancel'; k.aff = clamp((k.aff || 0) - G.ri(10, 22), 0, 100); G.addStat('happy', 3); N.touch(k);
+      return G.result(ac.n, G.pick(['鸡蛋整整齐齐地飞了出去，{n}愣在原地三秒。这不构成犯罪，你只是出了口气。|The eggs flew out in a tidy volley and {n} stood frozen for three seconds. No crime; you just felt better.', '{n}满头蛋液，周围的人都笑了。没有人报警。|{n} was dripping with egg and onlookers laughed. Nobody called the police.']), { n: k.name }, [], ac.i); } });
+    if (killable(n)) out.push({ id: 'bgHire', n: '雇保镖团队暗杀ta|Hire a Bodyguard Team to Assassinate', i: '🕶️', e: 15, $: 3e7, if: function () { return p.money >= G.$(TEAMS[0][1]); }, run: async function (k, ac) {
+      var i = await G.UI.pick({ title: G.L(ac.n), text: G.L('目标：{n}。价格越高，团队越强，事后越难被查到。你不会亲自动手。|Target: {n}. The higher the price, the stronger the team and the harder to trace. You will not do it yourself.', { n: k.name }), items: TEAMS.map(function (t) { return { t: t[0], sub: G.M(G.$(t[1])), icon: t[4], dis: p.money < G.$(t[1]) }; }) });
+      if (i < 0) return 'cancel'; var T = TEAMS[i]; if (!G.pay(G.$(T[1]))) return 'cancel'; N.touch(k);
+      var d = diff(k), ratio = nwNow() / Math.max(1, Math.max(k.wealth || 0, G.$(5000))), txt;
+      if (G.ch(clamp(.12 + (T[2] - d) / 80, .02, .99))) {
+        k.alive = false; k.died = S().year; k.cause = '遭人暗杀|Assassinated'; p.flags.kills = (p.flags.kills || 0) + 1; p.killed = (p.killed || []).concat([{ name: k.name, y: S().year }]);
+        G.addStat('karma', -25); G.addStat('stress', 10); txt = G.L('{n}死了，没有人能证明和你有关。|{n} is dead and nobody can link it to you.', { n: k.name });
+        var cb = (G.jailImmune && G.jailImmune(p)) || ratio >= 200 ? 0 : clamp(T[3] - Math.min(.3, ratio / 400), .01, .6);
+        if (G.ch(cb)) { var y = G.crime.jail(G.ri(12, 25), '雇凶杀人罪|Murder for hire'); txt += G.L('但团队里有人被抓后供出了你，判{y}年。|But someone on the team talked after an arrest; you got {y} years.', { y: y }); }
+      } else { k.aff = 0; k.hmDiff = (k.hmDiff || 0) + 8; txt = G.L('{n}身边的防卫太严，团队没能得手，只留下一场虚惊。|{n} was too well guarded; the team failed and left only a scare.', { n: k.name }); G.addStat('stress', 6); }
+      return G.result(ac.n, txt, null, [], ac.i); } });
+    return out;
+  });
+  wrap(G, 'npcActs', function (o, a) {
+    var out = o.apply(this, a) || [], n = a[0];
+    if (n && NOKILL.indexOf(n.rel) >= 0) out = out.filter(function (x) { return !/^(hm_exec|bgHire)$/.test(x.id); });
+    return out;
+  });
+
+  // repeat-run options only for things that can really be done many times a year
+  var REP_CATS = { health: 1, fun: 1, learn: 1, life: 1, petcare: 1, nation: 1, odd: 1, hustle: 1, cadet: 1, spy: 1, kidstar: 1 };
+  var REP_NO = /^(evergreen|smoke|drink|tip|scroll|license|cert|hs_abroad|adultedu|dna_test|wreath|od_lottery|temple|volunteer)$/;
+  var catOf = null;
+  function catMap() { catOf = {}; G.ACT_CATS.forEach(function (c) { (c.items || []).forEach(function (it) { if (!catOf[it.id]) catOf[it.id] = c.id; }); }); return catOf; }
+  var rep0 = G.isRepeatAct;
+  G.isRepeatAct = function (a) { if (!a || !a.id || !(a.e > 0)) return false; var c = (catOf && catOf[a.id]) || catMap()[a.id]; return !!(REP_CATS[c] && !REP_NO.test(a.id) && (!rep0 || rep0(a))); };
+  function cleanAutos() {
+    var p = P(); if (!p || !p.autoActs || !p.autoActs.length) return; catMap();
+    var by = {}; G.ACT_CATS.forEach(function (c) { (c.items || []).forEach(function (it) { by[it.id] = it; }); });
+    p.autoActs = p.autoActs.filter(function (x) { var a = by[x.id]; return a && ((G.isWorkAct && G.isWorkAct(a)) || G.isRepeatAct(a)); });
+  }
+
+  // names: Chinese order (surname first, two-character given names) everywhere except Korea
+  var CJK = /[\u4e00-\u9fff]/;
+  wrap(G, 'genName', function (o, a) { var cul = a[0], sur = a[3]; if (cul !== 'kr') { cul = 'cn'; if (sur && !CJK.test(String(sur).split('|')[0])) sur = undefined; } return o.call(this, cul, a[1], a[2], sur); });
+  wrap(G, 'genSur', function (o, a) { return o.call(this, a[0] === 'kr' ? 'kr' : 'cn'); });
+  wrap(G, 'genGiven', function (o, a) { return o.call(this, a[0] === 'kr' ? 'kr' : 'cn', a[1], a[2]); });
+  wrap(G, 'mkName', function (o, a) { var cul = a[0], sur = a[1]; if (cul !== 'kr' && sur && CJK.test(String(sur).split('|')[0])) cul = 'cn'; return o.call(this, cul, sur, a[2], a[3]); });
+
+  // dynasty children who pick the army: an officer's commission straight away, a general for famous families
+  var mtQ = G.money.tick;
+  G.money.tick = function (Q) {
+    var r = mtQ.apply(this, arguments), p = P(); if (!p || S().dead) return r;
+    cleanAutos();
+    var f = p.flags;
+    if (f.redPath === 'mil' && p.mil && !f.redMilRank && p.age >= 21) {
+      f.redMilRank = 1; var gen = f.govfam || p.origin === 'red' && nwNow() >= 1e9 * fx(p), rk = f.leaderKid ? 7 : gen && p.age >= 30 ? 6 : p.age >= 30 ? 4 : 3;
+      p.mil.off = true; p.mil.rank = rk; p.mil.merit = Math.max(p.mil.merit || 0, 30 + rk * 10); p.mil.term = 0; p.mil.cons = false;
+      G.major('凭家世直接授衔：{r}|Commissioned straight to {r} thanks to your family', { r: G.MIL.off[rk] });
+    }
+    if (leader()) f.leaderKid = 1;
+    return r;
+  };
 
   /* ================= 年度钩子 ================= */
   var mtZ = G.money.tick;

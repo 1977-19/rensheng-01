@@ -234,7 +234,7 @@
   G.money.tick = function (Q) {
     var r = mtC.apply(this, arguments), p = P(); if (!p || S().dead || !Q) return r;
     var ws = wives().filter(function (w) { return kidsOf(w).length; });
-    if (ws.length >= 2 && G.ch(.045)) {
+    if (ws.length >= 2 && G.ch(.012)) {
       var X = G.pick(ws), Y = G.pick(ws.filter(function (w) { return w !== X; })), ks = kidsOf(X).filter(function (k) { return N.age(k) >= 1 && N.age(k) <= 17; });
       if (ks.length) {
         var kid = G.pick(ks), a = N.age(kid), cause = G.pick(a < 12 ? CAUSE.y : CAUSE.o);

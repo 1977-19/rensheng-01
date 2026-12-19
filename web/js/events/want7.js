@@ -168,7 +168,7 @@
     var lv = lovers();
     if (p.age >= 18 && lv.length && p.giftY !== G.S.year && G.ch(.3)) { p.giftY = G.S.year; Q.push({ id: 'w7_gift', nid: G.pick(lv).id }); }
     var h = houses();
-    if (h.length >= 2 && G.ch(.45)) Q.push({ id: h[0].rel === 'spouse' && !kidsOf(h[0]).length && G.ch(.5) ? 'w7_heir' : 'w7_rival' });
+    if (h.length >= 2 && G.ch(.12)) Q.push({ id: h[0].rel === 'spouse' && !kidsOf(h[0]).length && G.ch(.5) ? 'w7_heir' : 'w7_rival' });
     return r;
   };
 

@@ -136,9 +136,15 @@
   var ad = item('adopt');
   if (ad) ad.run = async function (a) {
     var i = await G.UI.pick({ title: G.L(a.n), items: [{ t: G.L('男孩|A boy'), icon: '👦' }, { t: G.L('女孩|A girl'), icon: '👧' }, { t: G.L('都可以|Either', null), icon: '🧒' }] }); if (i < 0) return 'cancel';
-    var k = await LO.baby(null, true); if (!k) return 'cancel';
-    var g = i === 0 ? 'm' : i === 1 ? 'f' : k.g;
-    if (g !== k.g) { k.g = g; var nm = G.genName(k.cul || G.C[P().country].names, g, k.by, k.sur || P().sur); k.giv = nm.giv; k.name = G.mkName(k.cul || G.C[P().country].names, k.sur || nm.sur, nm.giv, g); }
+    // who adopts with you: nobody, or any of your partners (not just the first wife)
+    var mates = N.all(function (n) { return n.alive && (n.rel === 'spouse' || n.rel === 'lover' || (n.rel === 'affair' && n.wed2)) && N.age(n) >= 18; }), cand = null;
+    if (mates.length) {
+      var w = await G.UI.pick({ title: G.L('和谁一起领养？|Adopt with whom?'), items: [{ t: G.L('我一个人|On my own'), icon: '🙋' }].concat(mates.map(function (m) { return { t: m.name, sub: G.L(N.relName(m)), npc: m }; })) });
+      if (w < 0) return 'cancel'; cand = w > 0 ? mates[w - 1] : null;
+    }
+    LO._wantG = i === 0 ? 'm' : i === 1 ? 'f' : null;
+    var k; try { k = await LO.baby(cand, true); } finally { LO._wantG = null; } if (!k) return 'cancel';
+    k.par2 = cand ? cand.id : null; k.other = cand ? cand.id : null; if (cand) cand.pin = 1;
     k.adopted = 1; k.aff = Math.max(k.aff || 0, 88);
     return G.result(a.n, '你领养了{n}。|You adopted {n}.', { n: k.name }, [], a.i);
   };

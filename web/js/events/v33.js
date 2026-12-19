@@ -29,12 +29,12 @@
 
   var ad = item('adopt');
   if (ad) ad.run = async function (a) {
+    var i = await G.UI.pick({ title: G.L(a.n), items: [{ t: G.L('男孩|A boy'), icon: '👦' }, { t: G.L('女孩|A girl'), icon: '👧' }, { t: G.L('都可以|Either'), icon: '🧒' }] }); if (i < 0) return 'cancel';
     var co = await G.pickCoParent('领养孩子：和谁一起？|Adopt: with whom?');
     if (co === 'cancel') return 'cancel';
-    var i = await G.UI.pick({ title: G.L(a.n), items: [{ t: G.L('男孩|A boy'), icon: '👦' }, { t: G.L('女孩|A girl'), icon: '👧' }, { t: G.L('都可以|Either'), icon: '🧒' }] }); if (i < 0) return 'cancel';
-    var k = await G.love.baby(co, true); if (!k) return 'cancel';
-    var g = i === 0 ? 'm' : i === 1 ? 'f' : k.g;
-    if (g !== k.g) { k.g = g; var cul = k.cul || G.C[P().country].names, nm = G.genName(cul, g, k.by, k.sur || P().sur); k.giv = nm.giv; k.name = G.mkName(cul, k.sur || nm.sur, nm.giv, g); }
+    G.love._wantG = i === 0 ? 'm' : i === 1 ? 'f' : null;
+    var k; try { k = await G.love.baby(co, true); } finally { G.love._wantG = null; } if (!k) return 'cancel';
+    k.par2 = co ? co.id : null; k.other = co ? co.id : null; // the adoptive co-parent is whoever you chose, never automatically the first wife
     k.adopted = 1; k.aff = Math.max(k.aff || 0, 88); if (co) { k.coParent = co.id; G.N.addAff(co, 6); }
     return G.result(a.n, co ? '你和{c}一起领养了{n}。|You and {c} adopted {n}.' : '你领养了{n}。|You adopted {n}.', { n: k.name, c: co ? co.name : '' }, [], a.i);
   };
