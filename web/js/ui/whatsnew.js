@@ -1,0 +1,51 @@
+/* Version notes. Every release: add a new entry at the TOP of G.CHANGELOG and bump G.VERSION (= release tag v3.0.N).
+   The start screen pops this page once after each update, and the button on the home page always opens it. */
+(function () {
+  'use strict';
+  var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
+  G.VERSION = '3.0.68';
+  G.CHANGELOG = [
+    { v: '3.0.68', d: '2026-12-19', items: [
+      ['📣', '每次更新都有说明|Update notes every release', '从这一版开始，每次更新后进入主页，会自动弹出“这次更新了什么”，按版本从新到旧列出；主页上的按钮也随时可以打开。|From this version on, an update page pops up after every release (newest first), and the home-page button always reopens it.'],
+      ['🛬', '祖国来招揽人才|Homeland recruiters', '祖籍是不发达国家、你住在发达国家，又很有钱或是高科技人才时，祖国会派人来：每年发津贴、给高级职位、重新入籍，还会安排一位高地位、顾家的配偶（进关系列表），可以只当特聘专家，也可以还价。津贴每年真的会打到账上。|If your ancestral country is less developed and you live in a rich one, wealthy or high-tech talent gets recruited: yearly stipend, a senior post, citizenship and an arranged devoted spouse (shown in the list). Or take expert status only, or haggle. The stipend is paid every year.'],
+      ['💼', '专业对口的邀约|Job offers in your field', '大学毕业和之后的几年里，会有和你专业对口的企业来请你（金融、外语、法学、医学、计算机、生物、历史……），新增基金经理、智库研究员、外贸经理、外语教师、博物馆研究员、药企研发、农技员、政策研究员等岗位。|After graduating, companies in your field come calling; eight new field-specific careers were added.'],
+      ['🕶️', '新职业：杀手|New career: hitman', '“暗影行当”里入行、接单、训练、避风头。关系列表里有“雇主”和“暗杀目标”两个分组，对任何成年人都能下手（成功看技艺和难度）；报酬极高，也有被抓、灭口、警方收网的风险。|Join, take contracts, train, lie low. Employers and targets appear in your relationship list; any adult can be a target. Huge pay, real risks.'],
+      ['🎲', '新玩法与新故事|New activities and stories', '街头卖艺、夜市摆摊、古玩市场捡漏、彩票；相亲角、传销同学、捡钱包、人脸识别误判、税务稽查、凶宅直播、AI换脸诈骗、杀猪盘等十几个故事。|Busking, night stalls, antique hunting, lottery; matchmaking corner, pyramid-scheme classmate, found wallet, face-recognition mix-up, tax audit, haunted livestream, deepfake and romance scams.'],
+      ['💰', '赎金改为固定金额|Fixed bail price', '出狱赎金按剩余刑期收固定金额，不再随身价无限上涨。|Ransom is now a fixed amount per remaining year.'],
+      ['🧧', '红二代的特殊待遇|Political dynasty rules', '社会主义国家的红二代不能轻易改国籍（移民按钮隐藏、其他途径大概率被压下），犯法不会被抓，偶尔有“不识相的警察”出现在关系列表，你可以把他调走或提拔他。当上国家领导人后，你的子女自动成为红二代。|In socialist states, dynasty children can\'t emigrate easily and are not arrested; an occasional overzealous cop shows in your list. Children of a national leader become dynasty children automatically.'],
+      ['🕶️', '身价碾压就能教训任何人|Wealth beats everyone', '身价是对方100倍以上，可以找保镖教训任何人；200倍以上事后没人敢查。|At 100x their wealth you can send bodyguards after anyone; at 200x nobody dares investigate.']
+    ] },
+    { v: '3.0.67', d: '2026-12-18', items: [
+      ['⚔️', '报复与刺杀|Revenge & assassination', '对好感低的人可以砸鸡蛋、找保镖教训；身价是对方30到40倍时可以刺杀；国王、权贵子弟、红二代免于坐牢，家族失势后法律照样适用。|Egg them, send bodyguards, or assassinate when 30–40x richer; kings, nobles and dynasty heirs are immune until their family falls.'],
+      ['🏛️', '继承人考核|Heir exam', '三种方式：按要求筛选、孩子自己报名、你亲自指定；考核可限性别，遗嘱和结算页没有性别限制。|Three modes: by requirements, children apply, or you appoint; the exam may limit gender.'],
+      ['👑', '领导人带孩子|Leader\'s child companion', '中国、朝鲜、古巴、俄罗斯的元首8岁起可挑一个孩子带在身边，有一系列接班人剧情。|Leaders can keep a child at their side from age 8, with succession stories.'],
+      ['🏰', '后宫争宠|Palace intrigue', '多位配偶都有孩子时会有争斗，可请私家侦探取证、起诉，但证据可能不被采纳。|Rival wives with children can scheme; hire a detective or sue, though evidence may be rejected.'],
+      ['🚗', '驾照与考试|Licences and exams', '身价高可以免驾照或贿赂考官；孩子也会中考、高考失利。|Wealthy players can skip or bribe the driving test; kids can fail entrance exams.']
+    ] },
+    { v: '3.0.64–66', d: '2026-12-17', items: [
+      ['🏠', '安装与修复|Install and fixes', '加强了安装包内网页的查找，并去掉了可能导致安装失败的空文件夹。|Hardened how the app finds its web files and removed empty folders that may break sideloading.'],
+      ['🌈', '同性与双性恋|Gay and bi players', '同性恋、双性恋玩家的对象与孩子的配偶判定更合理。|More sensible matching for partners and children\'s spouses.'],
+      ['🧹', '关系列表精简|Leaner relationship list', '榜单人物和没联系的联系人不再塞满列表，去世的人可以取消置顶。|Rank-list people and idle contacts no longer clutter the list; the dead can be unpinned.'],
+      ['👨‍👩‍👧', '子女与家业|Children and estate', '每人最多20个孩子（每位伴侣5个）、统一零花钱、全部孩子一键留学、继承人评估、曾孙辈。|Child limits, unified allowance, one-tap study abroad, heir assessment, great-grandchildren.'],
+      ['🌍', '国家实力|Nation strength', '领导人可以经营国家，国力分档，并有国家级剧情。|Leaders can run the country; tiers of power and national stories.']
+    ] }
+  ];
+
+  UI.whatsNew = function () {
+    var body = h('div', { class: 'wnew' }, G.CHANGELOG.map(function (c, i) {
+      var head = h('div', { style: { fontWeight: '700', fontSize: '15px', margin: (i ? '14px' : '0') + ' 0 4px', color: i ? 'var(--ink2)' : 'var(--ink)' } }, 'v' + c.v + ' · ' + c.d + (i === 0 ? '  🆕' : ''));
+      return h('div', null, head, c.items.map(function (n) { return h('div', { class: 'wn' }, h('div', { class: 'wi' }, n[0]), h('div', null, h('b', null, T(n[1])), h('p', null, T(n[2])))); }));
+    }));
+    var md = UI.modal({ title: T('这次更新了什么 · v|What\'s new · v') + G.VERSION, icon: '🎉', kind: 'v3 wnm', body: body, foot: [h('button', { class: 'opt solid', onclick: tap(function () { md.close(); }) }, T('开始新的人生吧|Let\'s live'))], close: true });
+    try { G.meta.seen3 = 1; G.meta.seenV = G.VERSION; G.saveMeta(); } catch (e) { }
+  };
+  var st0 = UI.start;
+  UI.start = function () {
+    var r = st0.apply(this, arguments);
+    try {
+      var b = document.querySelector('.start .v3badge'); if (b) b.textContent = 'v' + G.VERSION;
+      var w = document.querySelector('.start .wnbtn'); if (w) w.textContent = '🎉 ' + T('这次更新了什么 · v|What\'s new · v') + G.VERSION;
+    } catch (e) { }
+    return r;
+  };
+})();
