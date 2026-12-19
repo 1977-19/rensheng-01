@@ -273,4 +273,5 @@
     G.major('移民到{c}|Emigrated to {c}', { c: G.C[to].n });
     G.inc('emigrate');
   };
+  MO.emigrate0 = MO.emigrate; // untouched original (used by homeland-recruitment / forced moves)
 })();
