@@ -108,6 +108,7 @@
   });
 
   /* ---------- several family types at once ---------- */
+  G.isRedKid = redKid;
   G.famTags = function (p) {
     var t = [], nw = nwNow(), f = p.flags, k = fx(p);
     if (redKid(p)) t.push(['红二代|Political Dynasty']);

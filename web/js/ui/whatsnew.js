@@ -3,8 +3,16 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.71';
+  G.VERSION = '3.0.72';
   G.CHANGELOG = [
+    { v: '3.0.72', d: '2026-12-20', items: [
+      ['🔁', '自动执行修好了|Auto-repeat fixed', '以前设了自动执行，第二年会被悄悄清掉；现在会一直保留，而且设置的当下就会把今年剩下的体力做完。|Auto-repeat no longer gets silently cleared each year, and enabling it now spends this year\'s remaining energy right away.'],
+      ['🎖️', '红二代从军高起点|Red-family officers start high', '红二代、祖上是红二代的人入伍直接上尉、军校毕业直接少校，晋升也更快。|Political-dynasty recruits start as captain, academy graduates as major, and rise faster.'],
+      ['📚', '军校功绩只看泡图书馆|Cadet merit from the library only', '军校学员的功绩只来自「泡图书馆」，其他训练项目取消。|Cadet merit now comes only from library study.'],
+      ['🏮', '祖籍=第一代的出生地|Ancestral home = founder\'s birthplace', '新家族的祖籍就是第一代人出生的城市，后代一直沿用。|A new family\'s ancestral home is where the first generation was born, kept by all descendants.'],
+      ['🌍', '环球旅居·天涯旅人|World Wanderer', '每年花数百万到数千万美元周游世界，足迹累计解锁名誉头衔“旅行家/环球旅人/天涯旅人”。|Spend millions a year travelling the world; places visited unlock the titles Seasoned Traveller, Globetrotter and Wanderer of the World.'],
+      ['👑', '继承人考核升级|Heir assessment 2.0', '可选限男/限女、开放报名或点名参加，并选择考核重点；选继承人时不再先问性别。|Choose gender limits, open sign-up or named candidates and a focus; the heir picker no longer asks gender first.']
+    ] },
     { v: '3.0.71', d: '2026-12-20', items: [
       ['👪', '孙辈随家族姓|Grandchildren keep the family name', '孙辈、曾孙辈现在都随你的姓（旧存档里的也会自动改过来）。|Grandchildren and great-grandchildren now carry your surname (old saves are fixed automatically).'],
       ['📛', 'NPC名字更普通|Everyday NPC names', '不再满街都是霸总名字；只有富豪、权贵、名人才有机会取到好听的名字。|No more "boss-novel" names everywhere; only the wealthy and prominent get fancier ones.'],

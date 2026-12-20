@@ -361,6 +361,7 @@
   function pickAnc(p) {
     var c = p.country, cc = G.C[c];
     if (p.origin === 'immigrant' && p.cul && G.C[p.cul] && p.cul !== c) c = p.cul, cc = G.C[c];
+    if (c === p.country && p.city) return { c: c, city: p.city }; // the founder's birthplace is the family's ancestral home
     var tiers = [3, 4, 4, 5, 5]; var t = G.pick(tiers); var city = G.pick(cc.cities[t] || cc.cities[3]);
     return { c: c, city: city };
   }

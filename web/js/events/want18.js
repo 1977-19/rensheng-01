@@ -452,8 +452,9 @@
   G.isRepeatAct = function (a) { if (!a || !a.id || !(a.e > 0)) return false; var c = (catOf && catOf[a.id]) || catMap()[a.id]; return !!(REP_CATS[c] && !REP_NO.test(a.id) && (!rep0 || rep0(a))); };
   function cleanAutos() {
     var p = P(); if (!p || !p.autoActs || !p.autoActs.length) return; catMap();
-    var by = {}; G.ACT_CATS.forEach(function (c) { (c.items || []).forEach(function (it) { by[it.id] = it; }); });
-    p.autoActs = p.autoActs.filter(function (x) { var a = by[x.id]; return a && ((G.isWorkAct && G.isWorkAct(a)) || G.isRepeatAct(a)); });
+    var by = {}; try { (G.lifeActs() || []).forEach(function (it) { by[it.id] = it; }); } catch (e) { }
+    G.ACT_CATS.forEach(function (c) { (c.items || []).forEach(function (it) { by[it.id] = it; }); });
+    p.autoActs = p.autoActs.filter(function (x) { var a = by[x.id]; return !a || (a.e > 0 && ((G.isWorkAct && G.isWorkAct(a)) || G.isRepeatAct(a))); });
   }
 
   // names: Chinese order (surname first, two-character given names) everywhere except Korea

@@ -28,7 +28,7 @@
       if (p && !G.S.dead && !npc && !UI._autoRun && G.settings.autoRepeat && ((G.isWorkAct && G.isWorkAct(a)) || (G.isRepeatAct && G.isRepeatAct(a))) && p.energy < before && !NOAUTO.test(a.id) && !autos().some(function (x) { return x.id === a.id; })) {
         var nm = typeof a.n === 'function' ? a.n() : a.n;
         var i = await UI.event({ title: G.L('以后每年自动做？|Do This Every Year?'), icon: '🔁', text: G.L('开启后，每年开始时会自动「{a}」，固定花{e}点体力，一直到你取消为止（在“活动”页可以取消）。|Each new year you\'ll automatically "{a}" for {e} energy, until you cancel it (on the Activities page).', { a: nm, e: a.e || 0 }), opts: [{ t: G.L('是，以后自动做|Yes, every year') }, { t: G.L('否|No') }] });
-        if (i === 0) { autos().push({ id: a.id, n: nm, e: a.e || 0 }); UI.toast(G.L('已设为每年自动执行|Set to run every year')); }
+        if (i === 0) { autos().push({ id: a.id, n: nm, e: a.e || 0 }); UI.toast(G.L('已设为每年自动执行|Set to run every year')); await runAutos(); }
       }
     } catch (e) { console.error(e); }
     return r;
