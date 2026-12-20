@@ -338,10 +338,10 @@
   wrap(N, 'relName', function (o, a) { if (a[0].rel === 'cop') return '不识相的警察|Overzealous Cop'; return o.apply(this, a); });
   wrap(G.money, 'emigrate', function (o, a) {
     var p = P();
-    if (p && redKid(p) && SOC5[p.country] && !p.flags.monarch && !G.__force && G.ch(.85)) { p.flags.emiBlockY = S().year; G.log('家族和组织都不允许你轻易出国定居，手续被压下来了。|Your family and the organisation will not let you settle abroad so easily; the paperwork was shelved.'); return; }
+    if (p && redKid(p) && SOC5[p.country] && !p.flags.monarch && !G.__force && !p.flags.redEmiOK && G.ch(.85)) { p.flags.emiBlockY = S().year; G.log('家族和组织都不允许你轻易出国定居，手续被压下来了。|Your family and the organisation will not let you settle abroad so easily; the paperwork was shelved.'); return; }
     return o.apply(this, a);
   });
-  G.ACT_CATS.forEach(function (cat) { (cat.items || []).forEach(function (it) { if (it.id !== 'emigrate' || it.w18) return; it.w18 = 1; var f0 = it.if; it.if = function () { var p = P(); return (!f0 || f0.apply(this, arguments)) && !(redKid(p) && SOC5[p.country] && !p.flags.monarch); }; }); });
+  G.ACT_CATS.forEach(function (cat) { (cat.items || []).forEach(function (it) { if (it.id !== 'emigrate' || it.w18) return; it.w18 = 1; var f0 = it.if; it.if = function () { var p = P(); return (!f0 || f0.apply(this, arguments)) && !(redKid(p) && SOC5[p.country] && !p.flags.monarch && !(p.flags.leaderKid || p.flags.govfam || p.flags.redBig)); }; }); });
   if (G.crime && G.crime.arrest) {
     var ar1 = G.crime.arrest;
     G.crime.arrest = async function (c, why, base) {
@@ -460,7 +460,8 @@
   var CJK = /[\u4e00-\u9fff]/;
   wrap(G, 'genName', function (o, a) { var cul = a[0], sur = a[3]; if (cul !== 'kr') { cul = 'cn'; if (sur && !CJK.test(String(sur).split('|')[0])) sur = undefined; } return o.call(this, cul, a[1], a[2], sur); });
   wrap(G, 'genSur', function (o, a) { return o.call(this, a[0] === 'kr' ? 'kr' : 'cn'); });
-  wrap(G, 'genGiven', function (o, a) { return o.call(this, a[0] === 'kr' ? 'kr' : 'cn', a[1], a[2]); });
+  wrap(G, 'genGiven', function (o, a) { var cul = a[0] === 'kr' ? 'kr' : 'cn', by = a[2]; if (cul === 'cn' && !(G._nameTier && G.ch(.35))) by = Math.min(by || 1980, 1984); /* plain everyday names unless the person is well-to-do */ return o.call(this, cul, a[1], by); });
+  wrap(N, 'make', function (o, a) { var t = a[0] && a[0].tags || [], fine = t.indexOf('rich') >= 0 || t.indexOf('red') >= 0 || t.indexOf('royal') >= 0 || t.indexOf('celeb') >= 0; G._nameTier = fine; try { return o.apply(this, a); } finally { G._nameTier = false; } });
   wrap(G, 'mkName', function (o, a) { var cul = a[0], sur = a[1]; if (cul !== 'kr' && sur && CJK.test(String(sur).split('|')[0])) cul = 'cn'; return o.call(this, cul, sur, a[2], a[3]); });
 
   // dynasty children who pick the army: an officer's commission straight away, a general for famous families

@@ -3,8 +3,20 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.70';
+  G.VERSION = '3.0.71';
   G.CHANGELOG = [
+    { v: '3.0.71', d: '2026-12-20', items: [
+      ['👪', '孙辈随家族姓|Grandchildren keep the family name', '孙辈、曾孙辈现在都随你的姓（旧存档里的也会自动改过来）。|Grandchildren and great-grandchildren now carry your surname (old saves are fixed automatically).'],
+      ['📛', 'NPC名字更普通|Everyday NPC names', '不再满街都是霸总名字；只有富豪、权贵、名人才有机会取到好听的名字。|No more "boss-novel" names everywhere; only the wealthy and prominent get fancier ones.'],
+      ['🔁', '学习和上班也能自动做|School and work can auto-repeat', '努力学习、拍老板马屁、努力工作、加班、拉关系、练习演出等都能设为每年自动执行。|Studying, sucking up, working hard, overtime, networking, performing and similar can now be set to run every year.'],
+      ['📚', '每个故事最多出现两次|Each story appears at most twice', '远房亲戚的请求、被通缉等重复太多的剧情，现在一个人生里最多出现两次。|Repeated stories (the relative asking for money, mistaken for a fugitive...) now appear at most twice per life.'],
+      ['🧧', '红二代：免考入学、可以出国|Dynasty kids: no exams, can emigrate', '红二代不用中考高考，直接选清华、北大、国防科技大学（免费）或麻省理工、哈佛、牛津等并真正入学，信息页会写明学校。祖上特别显赫的红二代可以移民，但要先过“出境审批”，之后还有专属剧情。|Dynasty kids skip entrance exams and pick Tsinghua, Peking, the Defence University (free) or MIT, Harvard, Oxford and really enrol; the school shows on the info page. Very prominent families may emigrate, but must pass an exit-approval plot first.'],
+      ['⏩', '孩子真的会跳级|Children really skip grades', '让孩子跳级后，ta的学段会真的提前，不再还读初中。|Skipping a grade now truly moves the child ahead.'],
+      ['💵', '孩子页面显示零花钱，性格合并|Allowance and temper on the child page', '孩子页面显示每月和每年的零花钱；“被惯坏了”“越有钱越拼”合并成一行。|The child page shows monthly and yearly allowance; the two temper lines are merged.'],
+      ['🏛️', '家庭可以同时是好几种|Several family types at once', '“出身”会同时列出红二代、富商世家、世界首富之家、将门之后、官宦之家、书香门第等符合条件的家庭类型。|Your family can be several types at once: dynasty, merchant, world’s richest, military, official, scholarly.'],
+      ['🏆', '更多荣誉头衔|More honorary titles', '新增“荣誉殿堂”：荣誉博士、荣誉市民、国家勋章、奥委会委员、联合国亲善大使等，最多8项；可以履行荣誉职责出席活动，结识人脉、赚演讲费。|A new Hall of Honours: up to 8 titles, plus duties that bring contacts and speaking fees.'],
+      ['🧭', '环游天下与新职业|Globetrotting and new careers', '环球邮轮、极地探险、包机环游、私人海岛、超级游艇（每次几百万到几千万）；新增旅行博主、游艇船长、品酒师、电竞选手、导演、主厨、登山向导、潜水教练、空乘、旅行摄影师。|Luxury trips costing millions to tens of millions, and ten new careers.']
+    ] },
     { v: '3.0.70', d: '2026-12-19', items: [
       ['🕵️', '每房太太的小三都看得到|Every wife\'s side lovers', '之前只能在秘密关系网里看到大房太太的小三小四，现在二房、三房……每一位太太的小三小四都能查到。|Side lovers of every wife (not just the first) can now be found.'],
       ['🚫', '不能杀伴侣和孩子|No harming partners or children', '无论太太、情人还是小三，都不能被刺杀或雇人暗杀；孩子、孙辈也不行。杀手的刺杀同样如此。|Wives, lovers, side lovers and descendants can never be targeted, including by hitmen.'],

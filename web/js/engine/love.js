@@ -224,7 +224,7 @@
     N.rel('child').forEach(function (k) {
       var a = N.age(k);
       if (a >= 23 && !k.spouseId && G.ch(.12)) { var sp = G.kidSpouse ? G.kidSpouse(k, a) : N.make({ rel: 'contact', g: G.kidSpG(k), orient: G.kidSpO(k), age: a + G.ri(-3, 3), c: k.c }); sp.pin = 1; sp.inlaw = k.id; k.spouseId = sp.id; G.log('{k}结婚了，对象是{s}。|{k} got married to {s}.', { k: k.name, s: sp.name }); G.addStat('happy', 6, true); }
-      if (k.spouseId && a >= 25 && a <= 42 && G.ch(.12)) { var gk = N.make({ rel: 'grandchild', age: 0, sur: k.g === 'm' ? k.sur : null, c: k.c, aff: 60 }); gk.pin = 1; k.kids = (k.kids || []).concat([gk.id]); G.log('你当{x}了！{k}生了{g}。|You became a grand{y}! {k} had {g}.', { x: p.g === 'm' ? '爷爷|' : '奶奶|', y: p.g === 'm' ? 'father' : 'mother', k: k.name, g: gk.name }); G.addStat('happy', 8, true); G.inc('grandkids'); }
+      if (k.spouseId && a >= 25 && a <= 42 && G.ch(.12)) { var gk = N.make({ rel: 'grandchild', age: 0, sur: p.sur || (k.g === 'm' ? k.sur : null), c: k.c, aff: 60 }); gk.pin = 1; k.kids = (k.kids || []).concat([gk.id]); G.log('你当{x}了！{k}生了{g}。|You became a grand{y}! {k} had {g}.', { x: p.g === 'm' ? '爷爷|' : '奶奶|', y: p.g === 'm' ? 'father' : 'mother', k: k.name, g: gk.name }); G.addStat('happy', 8, true); G.inc('grandkids'); }
     });
   };
   FA.growKid = function (k, Q) {
