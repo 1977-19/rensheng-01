@@ -3,9 +3,9 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.72';
+  G.VERSION = '3.0.74';
   G.CHANGELOG = [
-    { v: '3.0.72', d: '2026-12-20', items: [
+    { v: '3.0.74', d: '2026-12-20', items: [
       ['🔁', '自动执行修好了|Auto-repeat fixed', '以前设了自动执行，第二年会被悄悄清掉；现在会一直保留，而且设置的当下就会把今年剩下的体力做完。|Auto-repeat no longer gets silently cleared each year, and enabling it now spends this year\'s remaining energy right away.'],
       ['🎖️', '红二代从军高起点|Red-family officers start high', '红二代、祖上是红二代的人入伍直接上尉、军校毕业直接少校，晋升也更快。|Political-dynasty recruits start as captain, academy graduates as major, and rise faster.'],
       ['📚', '军校功绩只看泡图书馆|Cadet merit from the library only', '军校学员的功绩只来自「泡图书馆」，其他训练项目取消。|Cadet merit now comes only from library study.'],
