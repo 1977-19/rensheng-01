@@ -98,12 +98,23 @@
   })();
 
   /* ---------- child page rows ---------- */
+  G.fixInfoRows = function (n, rows) {
+    var p = P(), t = [], rest = [], seen = {}, kid = (n.rel === 'child' || n.rel === 'grandchild') && n.alive && N.age(n) < 30 && p.allowM, at = -1, hasAllow = false;
+    function addT(v) { String(v == null ? '' : v).split(/[、,，]\s*/).forEach(function (x) { x = x.trim(); if (x && !seen[x]) { seen[x] = 1; t.push(x); } }); }
+    (rows || []).forEach(function (r) {
+      if (!r) return; var k = String(r[0]);
+      if (k.indexOf('性格|Temper') === 0 || k.indexOf('性格（家境）') === 0) { if (at < 0) at = rest.length; addT(G.T(String(r[1]))); }
+      else if (kid && k.indexOf('每月零花钱') === 0) return;
+      else if (k.indexOf('零花钱|Allowance') === 0) { if (hasAllow) return; hasAllow = true; rest.push(r); }
+      else rest.push(r);
+    });
+    if (t.length) rest.splice(at < 0 ? rest.length : at, 0, ['性格|Temper', t.join(G.T('、|, '))]);
+    if (kid && !hasAllow) rest.push(['零花钱|Allowance', G.L('每月{m}（每年{y}）|{m} a month ({y} a year)', { m: G.M(p.allowM), y: G.M(p.allowM * 12) })]);
+    return rest;
+  };
   wrap(G, 'npcInfo', function (o, a) {
-    var n = a[0], rows = o.apply(this, a) || [], p = P(), t = [], rest = [];
-    rows.forEach(function (r) { if (String(r[0]).indexOf('性格|Temper') === 0) t.push(String(r[1]).split('|')); else rest.push(r); });
-    if (t.length) rest.push(['性格|Temper', t.map(function (x) { return x[0]; }).join('、') + '|' + t.map(function (x) { return x[1] || x[0]; }).join(', ')]);
-    if ((n.rel === 'child' || n.rel === 'grandchild') && n.alive && N.age(n) < 30 && p.allowM) rest.push(['零花钱|Allowance', G.L('每月{m}（每年{y}）|{m} a month ({y} a year)', { m: G.M(p.allowM), y: G.M(p.allowM * 12) })]);
-    if ((n.rel === 'child' || n.rel === 'grandchild') && G.famLabel) rest.push(['家庭|Family', G.famLabel(p)]);
+    var n = a[0], rest = G.fixInfoRows(n, o.apply(this, a) || []);
+    if ((n.rel === 'child' || n.rel === 'grandchild') && G.famLabel && !rest.some(function (r) { return String(r[0]).indexOf('家庭|Family') === 0; })) rest.push(['家庭|Family', G.famLabel(P())]);
     return rest;
   });
 

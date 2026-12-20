@@ -14,4 +14,7 @@
     });
     return UI.pick({ title: '选择继承人|Choose an Heir', text: G.L('遗嘱只决定财产归谁，不限男女。你可以作为任何一个子女或孙辈继续人生。|The will only decides the estate — no gender rules. You can live on as any child or grandchild.'), items: items });
   };
+  // final pass: merge duplicate temper rows (incl. the upbringing row) and duplicate allowance rows
+  var ni19 = G.npcInfo;
+  if (ni19 && G.fixInfoRows) G.npcInfo = function (n) { return G.fixInfoRows(n, ni19.apply(this, arguments)); };
 })();

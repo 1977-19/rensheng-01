@@ -3,8 +3,14 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.74';
+  G.VERSION = '3.0.75';
   G.CHANGELOG = [
+    { v: '3.0.75', d: '2026-12-20', items: [
+      ['🧾', '孩子页面不再重复|No duplicate rows on the child page', '“被惯坏了”“越有钱越拼”合并成一行性格，同一个词只出现一次；每月零花钱和零花钱合成一行。|Temper traits are merged into one row with no repeats, and the two allowance rows are now one.'],
+      ['👻', '被你杀死的人，坟前不太平|Graves of your victims', '给被暗杀的人扫墓时，会遇到阴森诡异的事：香灰、照片的眼睛、梦里的人影……会增加压力。|Visiting the grave of someone you had killed brings eerie events and stress.'],
+      ['🕯️', '更多感人的离别故事|More tender stories of loss', '父母一方走后，另一方可能熬不过那个冬天随之而去；还有抽屉里的信、没删的语音、妈妈的菜谱、衣柜里的毛衣、孩子的提问、没等到的金婚、旧日记。|A surviving parent may follow a lost partner; plus new stories: a letter in the drawer, an undeleted voice message, Mum\'s recipe, the sweater, a child\'s question, the golden anniversary, an old diary.'],
+      ['🏟️', '申办奥运不再频繁|Olympic bids are rare', '一生最多出现两次，而且间隔30年以上。|At most twice per life, 30+ years apart.']
+    ] },
     { v: '3.0.74', d: '2026-12-20', items: [
       ['🔁', '自动执行修好了|Auto-repeat fixed', '以前设了自动执行，第二年会被悄悄清掉；现在会一直保留，而且设置的当下就会把今年剩下的体力做完。|Auto-repeat no longer gets silently cleared each year, and enabling it now spends this year\'s remaining energy right away.'],
       ['🎖️', '红二代从军高起点|Red-family officers start high', '红二代、祖上是红二代的人入伍直接上尉、军校毕业直接少校，晋升也更快。|Political-dynasty recruits start as captain, academy graduates as major, and rise faster.'],
