@@ -3,8 +3,15 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.75';
+  G.VERSION = '3.0.76';
   G.CHANGELOG = [
+    { v: '3.0.76', d: '2026-12-25', items: [
+      ['🏛️', '国家主席不再显示“国王”|State President, not King', '当选/掌权的共和国元首显示为国家主席（朝鲜为最高领导人），子女的称呼也不再是王子公主。|Heads of republics now show their real title (State President, Supreme Leader), and their children are no longer called princes or princesses.'],
+      ['🔴', '领导人的子女是红二代|Leader\'s children are red-second-generation', '社会主义国家的国家主席/最高领导人，其子女、孙辈自动成为红二代；长子女/指定者显示为“接班人”；红二代子女更容易找到红二代伴侣。|In socialist states the leader\'s descendants become red-second-generation, the heir shows as Designated Successor, and they tend to marry within that circle.'],
+      ['🛂', '朝鲜、古巴只有最高领导人和接班人能移民|Only the leader and heir may emigrate from NK and Cuba', '其他人看不到移民选项。|Everyone else no longer sees the emigrate option.'],
+      ['🚪', '退位后显示“前国王/前国家主席”|Former ruler title', '不再直接显示王储。|No longer shown as Crown Prince.'],
+      ['🌍', '环球旅行是副业，显示“全球旅行家”|World travel is a side line', '放进“副业·演艺·创业”，旅行期间头衔显示“全球旅行家”。|Moved to the side-line menu; while travelling your title shows Global Traveller.']
+    ] },
     { v: '3.0.75', d: '2026-12-20', items: [
       ['🧾', '孩子页面不再重复|No duplicate rows on the child page', '“被惯坏了”“越有钱越拼”合并成一行性格，同一个词只出现一次；每月零花钱和零花钱合成一行。|Temper traits are merged into one row with no repeats, and the two allowance rows are now one.'],
       ['👻', '被你杀死的人，坟前不太平|Graves of your victims', '给被暗杀的人扫墓时，会遇到阴森诡异的事：香灰、照片的眼睛、梦里的人影……会增加压力。|Visiting the grave of someone you had killed brings eerie events and stress.'],

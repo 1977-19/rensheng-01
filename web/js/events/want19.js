@@ -123,7 +123,7 @@
   G.famTags = function (p) {
     var t = [], nw = nwNow(), f = p.flags, k = fx(p);
     if (redKid(p)) t.push(['红二代|Political Dynasty']);
-    if (f.monarch || f.royal || p.origin === 'royal') t.push(['王室|Royal House']); else if (p.origin === 'noble') t.push(['贵族世家|Noble House']);
+    if ((f.monarch && !(G.repubLeader && G.repubLeader(p))) || f.royal || p.origin === 'royal') t.push(['王室|Royal House']); else if (p.origin === 'noble') t.push(['贵族世家|Noble House']);
     if (nw >= 1e12 * k) t.push(['世界首富之家|World\'s Richest Family']); else if (nw >= 1e8 * k || p.origin === 'rich') t.push(['富商世家|Merchant Dynasty']);
     if ((p.mil && p.mil.off && p.mil.rank >= 3) || f.redPath === 'mil') t.push(['将门之后|Military Family']);
     if (p.gov || f.govfam) t.push(['官宦之家|Official Family']);

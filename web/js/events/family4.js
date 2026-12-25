@@ -103,7 +103,7 @@
   };
   function famKind() {
     var p = S().p;
-    if (p.flags.monarch || (p.origin === 'royal' && !p.flags.exRoyal && !p.flags.trafficked)) return 'royal';
+    if ((p.flags.monarch && !(G.repubLeader && G.repubLeader(p))) || (p.origin === 'royal' && !p.flags.exRoyal && !p.flags.trafficked)) return 'royal';
     if (p.origin === 'noble') return 'noble';
     if (p.origin === 'red' || p.flags.redfam) return 'red';
     if (p.origin === 'celebrity' && p.st.fame >= 40) return 'celebrity';

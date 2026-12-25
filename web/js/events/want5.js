@@ -18,7 +18,7 @@
     (cat.items || []).forEach(function (it) {
       if (it.id !== 'emigrate' && it.id !== 'hs_abroad') return;
       var f = it.if;
-      it.if = function () { return !(S() && P().country === 'kp' && !(G.kpMonarch && G.kpMonarch())) && (!f || f.apply(this, arguments)); };
+      it.if = function () { return !(S() && P().country === 'kp' && !((G.kpMonarch && G.kpMonarch()) || P().flags.crownHeir || (G.isLeader && G.isLeader()))) && (!f || f.apply(this, arguments)); };
     });
   });
 
