@@ -14,10 +14,10 @@
   function evK(id, zh, en, icon, t, o) { return { id: id, sys: 1, title: zh + '|' + en, icon: icon, t: t, o: o }; }
 
   /* ---------- a story appears at most twice per life ---------- */
-  var EXEMPT = /^(sys_|ny|nyx_|rec_offer|rec_lab|rec_sue|rec_home|rec_lure|hm_|nat_|cmp_|exam|baby|birth|death|marry|wed|grad|funeral|heir|will|crown|reign|k_|n_|es_|tax|j_|crime|maj_)/;
+  var EXEMPT = /^(nl_|sys_|ny|nyx_|rec_offer|rec_lab|rec_sue|rec_home|rec_lure|hm_|nat_|cmp_|exam|baby|birth|death|marry|wed|grad|funeral|heir|will|crown|reign|k_|n_|es_|tax|j_|crime|maj_)/;
   wrap(G, 'runEvent', function (o, a) {
     var id = a[0], s = S();
-    if (id && s && s.done && !EXEMPT.test(id) && (s.done[id] || 0) >= 2) return;
+    if (id && s && s.done && !EXEMPT.test(id) && (s.done[id] || 0) >= 1) return;
     return o.apply(this, a);
   });
 
