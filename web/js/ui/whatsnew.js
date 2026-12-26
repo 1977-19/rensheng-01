@@ -5,6 +5,9 @@
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
   G.VERSION = '3.0.76';
   G.CHANGELOG = [
+    { v: '4.0 预览', d: '2026-12-26', items: [
+      ['📖', '全新剧情库|A new story library', '50 个全新的人生小故事，按年龄和处境出现，每个只会遇到一次：夏夜捉知了、外婆的雨天、抽屉里的纸条、凌晨的操场、地铁上哭泣的陌生人、退休第一天、重返故乡……每个选择都有不同的结局。旧的通用剧情每个人生最多出现一次。|50 brand-new life stories, each tied to an age and situation and met only once per life. Old generic events appear at most once per life.']
+    ] },
     { v: '3.0.76', d: '2026-12-25', items: [
       ['🏛️', '国家主席不再显示“国王”|State President, not King', '当选/掌权的共和国元首显示为国家主席（朝鲜为最高领导人），子女的称呼也不再是王子公主。|Heads of republics now show their real title (State President, Supreme Leader), and their children are no longer called princes or princesses.'],
       ['🔴', '领导人的子女是红二代|Leader\'s children are red-second-generation', '社会主义国家的国家主席/最高领导人，其子女、孙辈自动成为红二代；长子女/指定者显示为“接班人”；红二代子女更容易找到红二代伴侣。|In socialist states the leader\'s descendants become red-second-generation, the heir shows as Designated Successor, and they tend to marry within that circle.'],
