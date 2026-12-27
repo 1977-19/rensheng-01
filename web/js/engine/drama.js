@@ -209,8 +209,8 @@
         if (q.id === 'under' && G.ch(.25)) { var fine = Math.min(Math.max(0, c.p.money), Math.round(c.$(30000))); c.money(-fine); G.addStat('heat', 15); c.add('happy', -12); return G.L('地下中介被查了，你被罚了{m}，什么也没得到。|The broker was raided. You were fined {m} and got nothing.', { m: G.M(fine) }); }
         if (!G.ch(q.ok)) { c.add('happy', -8); return q.id === 'under' ? '中介卷钱跑路了。|The broker ran off with your money.' : '很遗憾，这次没有成功。|Sadly, it didn\'t work this time.'; }
         var mate = c.S.npcs[c.prm.mate] || null;
-        var k = await LO.baby(mate), names = [k.name];
-        if (G.ch(.12)) { LO._twin = true; try { names.push((await LO.baby(mate)).name); } finally { LO._twin = false; } }
+        var k = await LO.baby(mate); if (!k) { c.add('happy', -8); return '很遗憾，这次没有成功。|Sadly, it didn\'t work this time.'; } var names = [k.name];
+        if (G.ch(.12)) { LO._twin = true; try { var k2 = await LO.baby(mate); if (k2) names.push(k2.name); } finally { LO._twin = false; } }
         return G.L(names.length > 1 ? '是双胞胎！{k}来到了你们身边。|Twins! {k} have arrived.' : '{k}来到了你们身边。|{k} has arrived.', { k: G.join(names, '和', ' and ') });
       } },
     { id: 'sys_parent_found', sys: 1, title: '撞见了秘密|You Saw Something', icon: '🫢', bad: 1,

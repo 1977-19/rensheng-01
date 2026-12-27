@@ -17,7 +17,7 @@
 
   /* ---------- 君主/退位者：可以移民（移民即视为退位） ---------- */
   function wasLeader() { var p = P(); return !!(p.flags.wasKing || p.flags.abdicated || p.usurper || p.flags.monarch || (G.isRuler && G.isRuler())); }
-  function mark() { var p = P(); if (p && (p.flags.monarch || p.usurper || (G.isRuler && G.isRuler()))) p.flags.wasKing = 1; }
+  function mark() { if (!G.S) return; var p = P(); if (p && (p.flags.monarch || p.usurper || (G.isRuler && G.isRuler()))) p.flags.wasKing = 1; }
   G.on('yearend', mark); G.on('change', mark);
   G.kpMonarch = wasLeader;
   var emi = G.money.emigrate;

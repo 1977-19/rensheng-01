@@ -68,15 +68,15 @@
   MO.income = function () {
     var p = G.S.p, out = { work: 0, tax: 0, black: 0 };
     if (p.jail) { out.work = G.$w(300); return out; }
-    if (p.job) out.work += p.job.sal;
-    if (p.mil) out.work += G.mil.pay();
-    if (p.pol) out.work += G.$w(G.POLICE.pay[p.pol.rank]);
-    if (p.gov) out.work += G.gov.pay();
-    if (p.fc) out.work += G.fame.income();
-    if (p.retired) out.work += p.pension;
-    if (p.gang) out.black += G.gang.income();
+    if (p.job) out.work += p.job.sal; // 普通职业工资已在 CR.salary 削减20%
+    if (p.mil) out.work += Math.round(G.mil.pay() * .85);   // v3.0.77：军警政演艺收入削减15%
+    if (p.pol) out.work += Math.round(G.$w(G.POLICE.pay[p.pol.rank]) * .85);
+    if (p.gov) out.work += Math.round(G.gov.pay() * .85);
+    if (p.fc) out.work += Math.round(G.fame.income() * .85);
+    if (p.retired) out.work += Math.round(p.pension * .9);  // 养老金削减10%
+    if (p.gang) out.black += Math.round(G.gang.income() * .9);
     var rate = (G.C[p.country].tax || .2) * Math.min(1.4, .6 + Math.log10(Math.max(1, out.work / G.$w(40000)) + 1));
-    out.tax = Math.round(Math.max(0, out.work - G.$w(7000)) * rate); // personal allowance
+    out.tax = Math.round(Math.max(0, out.work - G.$w(6000)) * rate); // personal allowance（免税额下调）
     return out;
   };
   MO.living = function () {
@@ -86,20 +86,27 @@
     var inc = MO.income();
     if (!inc.work && !inc.black && !G.S.assets.company) {
       if (p.age < 30 && N_par().length) return 0; // lives with parents
-      return Math.round(G.$w(5500) * (G.has('thrifty') ? .7 : 1));
+      return Math.round(G.$w(7000) * (G.has('thrifty') ? .7 : 1));
     }
-    // what an ordinary household really burns through: food, transport, phone, insurance, rent, kids
-    var c = G.$w(18500);
+    // v3.0.77 难度上调：日常开销全面上涨——吃穿行、房租、配偶、育儿都更贵
+    var c = G.$w(19000);
     var own = S.assets.houses.some(function (h) { return h.live; });
-    if (!own) c += G.$w(16000);
-    var sp = G.N.spouse(); if (sp) c += G.$w(6500);
-    var kids = G.N.rel('child').filter(function (k) { return G.N.age(k) < 18 && !k.illegit; }), kc = kids.length * G.$w(11000);
-    if (G.has('thrifty')) c *= .75; if (G.has('spender')) c *= 1.3;
+    if (!own) c += G.$w(17500);                                        // 房租
+    var sp = G.N.spouse(); if (sp) c += G.$w(7000);
+    var kids = G.N.rel('child').filter(function (k) { return G.N.age(k) < 18 && !k.illegit; }), kc = kids.length * G.$w(12000); // 育儿/教育
+    // 新增刚性开销：赡养老人、医疗、人情往来
+    var extra = 0;
+    if (p.age >= 30) extra += Math.min(2, N_par().filter(function (n) { return G.N.age(n) >= 65; }).length) * G.$w(3000);
+    if (p.age >= 65) extra += G.$w(5000); else if (p.age >= 50) extra += G.$w(2500);
+    if ((p.ill || []).some(function (x) { return x.known; })) extra += G.$w(3000);
+    if (p.age >= 25 && p.age <= 60) extra += G.$w(1000);               // 份子钱/人情
+    c += kc; kc = 0;
+    if (G.has('thrifty')) { c *= .75; extra *= .8; } if (G.has('spender')) c *= 1.3;
     if (p.flags.lux) c *= 1.6;
     var earn = inc.work + inc.black - inc.tax;
-    if (earn < c) c = Math.max(G.$w(own ? 6200 : 9000), earn * .96); // low earners scrape by, saving almost nothing
-    else c += (earn - c) * .52;                                         // lifestyle creeps up with income
-    return Math.round(c + kc);
+    if (earn < c) { c = Math.max(G.$w(own ? 7000 : 9000), earn * .98); extra *= .5; } // 低收入者勉强糊口，基本存不下钱
+    else c += (earn - c) * .48;                                         // lifestyle creeps up with income
+    return Math.round(c + kc + extra);
   };
   MO.tick = function (Q) {
     var S = G.S, p = S.p, A = S.assets, mk = S.world.mk || {};
@@ -110,9 +117,9 @@
       h.val = Math.round(h.val * g * (1 + (S.world.hpR || 0)));
       if (h.mort > 0) { var pay = Math.min(h.pay, h.mort * 1.05); other += pay; h.mort = Math.max(0, Math.round(h.mort * 1.05 - pay)); }
       if (h.rent && !h.live) inc.work += Math.round(h.val * .028);
-      other += Math.round(h.val * .004);
+      other += Math.round(h.val * .006); // 物业/维修/房产持有成本上涨
     });
-    A.cars.forEach(function (c) { c.val = Math.round(c.val * .86); other += G.$(900) + Math.round(c.val * .01); });
+    A.cars.forEach(function (c) { c.val = Math.round(c.val * .86); other += G.$(1300) + Math.round(c.val * .015); }); // 油费保险保养上涨
     A.items.forEach(function (it) { it.val = Math.round(it.val * (it.inv ? (1 + G.nrm(.015, .07)) : .93)); });
     A.pets.forEach(function (pt) { other += G.$((G.PETS.filter(function (x) { return x.id === pt.kind; })[0] || { up: 500 }).up); });
     // investments
@@ -205,7 +212,7 @@
     if (p.money < down) return false;
     G.addMoney(-down);
     var rec = { id: G.uid(), k: h.id, n: h.n, val: price, cost: price, mort: mortgage ? price - down : 0, y: S.year, city: p.city, c: p.country, school: !!h.school, live: !S.assets.houses.some(function (x) { return x.live; }), rent: false };
-    if (mortgage) { var r = .05, n = 30, P = rec.mort; rec.pay = Math.round(P * r / (1 - Math.pow(1 + r, -n))); }
+    if (mortgage) { var r = .058, n = 30, P = rec.mort; rec.pay = Math.round(P * r / (1 - Math.pow(1 + r, -n))); } // 房贷利率上调
     S.assets.houses.push(rec);
     if (rec.live) p.home = rec.id;
     G.major('买下了{n}|Bought a {n}', { n: h.n }); G.inc('houses');

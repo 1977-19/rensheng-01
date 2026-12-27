@@ -207,7 +207,7 @@
       b.appendChild(h('div', { class: 'label' }, T('头像风格|Portrait style')));
       // portrait style: a picker with live previews of a few faces in each style
       var curSt = G.avatarStyle ? G.avatarStyle() : 'anime';
-      b.appendChild(h('div', { class: 'avpick' }, [['anime', '动漫（花环少女）|Anime (flower wreaths)'], ['real', '写实|Realistic'], ['classic', '经典|Classic']].map(function (o) {
+      b.appendChild(h('div', { class: 'avpick' }, [['guofeng', '国风手账（新）|Guofeng journal (new)'], ['anime', '动漫（花环少女）|Anime (flower wreaths)'], ['real', '写实|Realistic'], ['classic', '经典|Classic']].map(function (o) {
         var faces = [[11, 8, 'm', 1], [23, 22, 'f', 0, 1], [37, 66, 'm', 3], [52, 30, 'f', 2]].map(function (f) {
           return h('i', { html: G.avatar({ seed: f[0], age: f[1], g: f[2], skin: f[3], cul: f[3] ? 'us' : 'cn', happy: 80, style: o[0], wreath: f[4] }) });
         });
@@ -216,7 +216,7 @@
           if (G.S && G.S.p && G.UI.main) setTimeout(function () { try { G.UI.main(); } catch (e) { } }, 0);
         }) }, h('div', { class: 'avfaces' }, faces), h('b', null, T(o[1])), curSt === o[0] ? h('span', { class: 'chip' }, T('使用中|In use')) : null);
       })));
-      b.appendChild(h('p', { style: { fontSize: '12.5px', color: 'var(--ink2)', margin: '6px 2px 0' } }, T('写实头像改编自 Pablo Stanley 的 Avataaars；动漫头像改编自 Lisa Wischofsky 的 Adventurer（CC BY 4.0）；由 DiceBear 生成。|Realistic portraits remix "Avataaars" by Pablo Stanley; anime portraits remix "Adventurer" by Lisa Wischofsky (CC BY 4.0); generated with DiceBear.')));
+      b.appendChild(h('p', { style: { fontSize: '12.5px', color: 'var(--ink2)', margin: '6px 2px 0' } }, T('国风手账头像为游戏原创程序化绘制（同一个人长相稳定、随年龄变老）；写实头像改编自 Pablo Stanley 的 Avataaars；动漫头像改编自 Lisa Wischofsky 的 Adventurer（CC BY 4.0）；由 DiceBear 生成。|Guofeng portraits are original procedural art (stable identity, ages with you); realistic portraits remix "Avataaars" by Pablo Stanley; anime portraits remix "Adventurer" by Lisa Wischofsky (CC BY 4.0); generated with DiceBear.')));
       b.appendChild(h('div', { class: 'grp' }, T('数据|Data')));
       b.appendChild(h('button', { class: 'row', onclick: tap(function () { UI.confirm('清除所有数据|Erase Everything', '所有存档、成就和记录都会被删除，VIP 会保留。确定吗？|All saves, achievements and records will be deleted. VIP is kept. Continue?').then(function (ok) { if (!ok) return; ['auto', '1', '2', '3', '4', '5', '6'].forEach(function (k) { G.store.del('save_' + k); }); G.store.del('meta'); G.store.del('snap'); G.loadMeta(); G.meta = { ach: {}, lives: [], stats: {} }; G.saveMeta(); UI.toast('已清除|Erased'); UI.start(); }); }) }, h('div', { class: 'ic' }, '🗑️'), h('div', { class: 'tx' }, h('div', { class: 't', style: { color: 'var(--red)' } }, T('清除所有数据|Erase all data')))));
       b.appendChild(h('p', { class: 'empty' }, 'My Life v' + G.VERSION));

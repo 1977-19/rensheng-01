@@ -45,7 +45,7 @@
   };
 
   /* ----- state-trained talents can't leave; spies who change nationality get watched ----- */
-  function mark() { var p = P(); if (p && p.spy && !p.spy.youth) p.flags.spyHist = { ag: p.spy.ag, rank: p.spy.rank || 0 }; }
+  function mark() { if (!G.S) return; var p = P(); if (p && p.spy && !p.spy.youth) p.flags.spyHist = { ag: p.spy.ag, rank: p.spy.rank || 0 }; }
   G.on('yearend', mark); G.on('change', mark);
   var emi = G.money.emigrate;
   G.money.emigrate = function (to) {
