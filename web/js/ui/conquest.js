@@ -332,6 +332,7 @@
     defs.appendChild(grad); svg.appendChild(defs);
     svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 1000, height: 500, fill: 'url(#conqOcean)' }));
     var world = svgEl('g'); svg.appendChild(world);
+    if (G.WORLD && G.WORLD.land) world.appendChild(svgEl('path', { d: G.WORLD.land, fill: '#e3dcc6', stroke: '#b9ae8f', 'stroke-width': 0.35, 'vector-effect': 'non-scaling-stroke', 'pointer-events': 'none' }));
     /* 经纬网格（随地图一起缩放平移） */
     var grid = svgEl('g', { stroke: 'rgba(255,255,255,.35)', 'stroke-width': 0.7 });
     for (var gx = 0; gx <= 1000; gx += 100) grid.appendChild(svgEl('line', { x1: gx, y1: 0, x2: gx, y2: 500 }));
@@ -342,7 +343,7 @@
     var suppressClickUntil = 0;
     nations().slice().sort(function (a, b) { return num(b.r) - num(a.r); }).forEach(function (n) {
       var p = posOf(n), r = Math.max(7, num(n.r, 18));
-      var poly = svgEl('polygon', { 'class': 'conq-poly', points: shapePoints(n), 'data-id': n.id });
+      var poly = (G.WORLD && G.WORLD.n[n.id]) ? svgEl('path', { 'class': 'conq-poly', d: G.WORLD.n[n.id], 'data-id': n.id, 'fill-rule': 'evenodd' }) : svgEl('polygon', { 'class': 'conq-poly', points: shapePoints(n), 'data-id': n.id });
       poly.addEventListener('click', function () {
         if (Date.now() < suppressClickUntil) return;
         selectNation(n.id, false);
@@ -449,7 +450,7 @@
         return h('span', null, h('i', { style: { background: x[0] } }), T(x[1]));
       }));
     var note = h('div', { class: 'conq-note' },
-      T('🖐️ 拖拽平移 · 双指/滚轮缩放 · 点国家查看详情。地图为游戏化简化，不代表真实疆界。|🖐️ Drag to pan · pinch/scroll to zoom · tap a nation for details. Map is a gamified simplification, not real borders.'));
+      T('🖐️ 拖拽平移 · 双指/滚轮缩放 · 点国家查看详情。地图采用真实国界轮廓（简化），仅作游戏演绎。|🖐️ Drag to pan · pinch/scroll to zoom · tap a nation for details. Real country outlines (simplified), used for gameplay only.'));
 
     var sel = h('select', { 'aria-label': T('选择国家|Select nation') });
     nations().slice().sort(function (a, b) { return nameOf(a).localeCompare(nameOf(b)); }).forEach(function (n) {

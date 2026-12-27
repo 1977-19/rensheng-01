@@ -3,8 +3,14 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.77';
+  G.VERSION = '3.0.78';
   G.CHANGELOG = [
+    { v: '3.0.78', d: '2026-12-27', items: [
+      ['🗺️', '真实世界地图|A real world map', '征服地图换成真实的国界轮廓（Natural Earth 数据），50 个国家各有自己的真实形状，其余陆地作为底图。|The conquest map now uses real country outlines (Natural Earth): each of the 50 nations has its true shape, other land is drawn as background.'],
+      ['🏅', '统一称号|Unifier titles', '统一世界可得“世界统一者”；统一东亚、东南亚、南亚与中亚、中东、欧洲、非洲、北美、南美、大洋洲中的任一地区，各得对应称号（占领或让其成为附庸都算）。称号显示在主页，可累计。|Unify the world, or any of nine regions, to earn titles (annexing or making vassals both count). Titles are shown on the home screen and stack across lives.'],
+      ['🧬', '称号遗传给子女|Titles pass to heirs', '继承人继承先辈全部称号，获得名声加成，家族称为“统一者之后”，并触发祠堂旗帜、旧敌后人、族谱、纪念碑揭幕等专属剧情；统一者本人也有史官来访、王冠的重量等剧情。|Heirs inherit every title, gain fame, are called Heir of the Unifier and meet special stories: the ancestral banner, the enemy\'s heir, the genealogy, the monument; unifiers themselves get the historian and the weight of the crown.'],
+      ['🧭', '征服页显示统一进度|Unification progress', '征服地图下方新增各地区统一进度。|A progress card for every region sits under the map.']
+    ] },
     { v: '3.0.77', d: '2026-12-27', items: [
       ['🌍', '国家征服：世界地图|World Conquest Map', '当上国家主席、总统或国王后，解锁世界地图：50个国家、宣战与进攻、结盟/制裁/贸易/附庸外交、围攻联盟、战争疲劳、政变风险，甚至核武器。统一世界、区域霸主、和平外交家、穷兵黩武亡国……你的统治会被写进结局与图鉴。地图为游戏化简化。|Become president, chairman or monarch to unlock the world map: 50 nations, declarations of war and invasions, alliances, sanctions, trade and vassals, coalition backlash, war fatigue, coup risk — even nuclear weapons. Unify the world, rule a region, or fall as a warmonger; your reign is written into your ending. The map is a game simplification.'],
       ['🎯', '人生挑战|Life Challenges', '首页新增12个挑战：白手起家、百岁人生、平凡但幸福、铁饭碗之路、绝地翻盘……选一个开局，人生中实时显示进度，达成奖励轮回点。|12 challenges on the home screen: Rags to Riches, Century Life, Ordinary but Happy, the Iron Rice Bowl, the Comeback and more. Progress is tracked live; completing one earns rebirth points.'],
