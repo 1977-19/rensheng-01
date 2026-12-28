@@ -207,6 +207,101 @@
     } else doIt();
   }
 
+
+  /* ================= 有钱能使鬼推磨 / 一键统一 / 核武 ================= */
+  function usdZ(x) { return x && x.zh != null ? T(x.zh + '|' + x.en) : String(x == null ? '' : x); }
+  function nukeStock() { var i = call('nukeInfo', null); return i ? num(i.stock) : 0; }
+  var UNI_GROUPS = null;
+  function uniGroups() {
+    var t = G.CQ_TITLES || {}, out = [], asia = [];
+    ['eastasia', 'seasia', 'southasia', 'mideast'].forEach(function (k) { if (t[k] && t[k].ids) asia = asia.concat(t[k].ids); });
+    var order = ['eastasia', 'seasia', 'southasia', 'mideast', 'europe', 'africa', 'namerica', 'samerica', 'oceania'];
+    if (asia.length) out.push({ id: 'asia', i: '🌏', n: '统一亚洲|Unify Asia', ids: asia });
+    order.forEach(function (k) { if (t[k] && t[k].ids) out.push({ id: k, i: t[k].i, n: t[k].n.replace('统一', '统一').replace('Unifier of', 'Unify'), ids: t[k].ids }); });
+    var all = nations().map(function (n) { return n.id; });
+    out.push({ id: 'world', i: '🌍', n: '统一世界|Unify the World', ids: all });
+    return out;
+  }
+  function buyFlow(g) {
+    var qa = call('quote', null, g.ids, 'annex'), qv = call('quote', null, g.ids, 'vassal');
+    if (!qa || !qa.n) { UI.toast('这一片都已经是你的了|You already hold all of it'); return; }
+    var opts = [
+      { v: 'annex', t: '🏴 全部吞并 · ' + usdZ(qa.txt) + '|🏴 Annex all · ' + usdZ(qa.txt), sub: qa.n + ' 个国家，价格逐个累加；吞并后版图完全归你。|' + qa.n + ' nations, prices summed; they become part of your realm.' },
+      { v: 'vassal', t: '🧎 全部收为附庸 · ' + usdZ(qv.txt) + '|🧎 Vassalize all · ' + usdZ(qv.txt), sub: '便宜得多，对方保留名义政权，算半个版图。（统一世界需要吞并）|Much cheaper; they keep a nominal regime and count half. (World unification needs annexation.)' },
+      { v: 'affA', t: '💸 手里有多少买多少（吞并）|💸 Annex as many as I can afford', sub: '从最便宜的买起，目前买得起 ' + qa.affordable + ' 个。|Cheapest first; you can afford ' + qa.affordable + ' now.' },
+      { v: 'affV', t: '💸 手里有多少买多少（附庸）|💸 Vassalize as many as I can afford', sub: '目前买得起 ' + (qv.affordable || 0) + ' 个。|You can afford ' + (qv.affordable || 0) + ' now.' }
+    ];
+    pickModal(g.i + ' ' + g.n, g.i, opts, function (v) {
+      if (v === 'annex') act('buyOut', g.ids, 'annex');
+      else if (v === 'vassal') act('buyOut', g.ids, 'vassal');
+      else if (v === 'affA') act('buyOut', g.ids, 'annex', { affordable: 1 });
+      else act('buyOut', g.ids, 'vassal', { affordable: 1 });
+    });
+  }
+  function unifyCard() {
+    var card = h('div', { class: 'card' }, h('h5', null, T('🌍 一键统一·花钱买天下|🌍 One-click unification · buy the world')),
+      h('div', { style: { fontSize: '12.5px', color: 'var(--ink2)', marginBottom: '6px', lineHeight: 1.6 } },
+        T('不用挨个打：下面每一项的价格，是这片区域里尚未归你的每个国家的报价累加，全部从你的私人存款里出。|No need to fight one by one: each price below is the sum of every nation in the region you do not yet hold, paid from your own money.')));
+    uniGroups().forEach(function (g) {
+      var qa = call('quote', null, g.ids, 'annex') || { n: 0 };
+      var done = !qa.n;
+      card.appendChild(h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '7px 0', borderTop: '1px solid var(--line, rgba(0,0,0,.08))' } },
+        h('div', { style: { flex: 1, minWidth: 0 } }, h('div', { style: { fontWeight: 700, fontSize: '14px' } }, g.i + ' ' + T(g.n)),
+          h('div', { style: { fontSize: '12px', color: 'var(--ink2)' } }, done ? T('✅ 已全部掌控|✅ All yours') : T('尚余 |Remaining ') + qa.n + T(' 国 · 总价 |  nations · total ') + usdZ(qa.txt))),
+        done ? null : actBtn('💰 统一|💰 Buy', 'solid', function () { buyFlow(g); })));
+    });
+    return card;
+  }
+  function moneyCard() {
+    var list = call('moneyList', []) || [], info = call('nukeInfo', null) || {};
+    var card = h('div', { class: 'card' }, h('h5', null, T('💰 有钱能使鬼推磨|💰 Money moves mountains')),
+      h('div', { style: { fontSize: '12.5px', color: 'var(--ink2)', marginBottom: '6px', lineHeight: 1.6 } },
+        T('以下全部花你自己的钱，不动国库。每项的效果和价格都写在旁边。|All paid from your own pocket, never the treasury. Effects and prices are shown beside each.')));
+    var groups = [['army', '🪖 招兵买马|🪖 Raise an army'], ['people', '🕊️ 安抚民心与稳住朝堂|🕊️ Calm the people and the court']];
+    groups.forEach(function (gr) {
+      card.appendChild(h('div', { style: { fontWeight: 700, fontSize: '13.5px', margin: '8px 0 2px' } }, T(gr[1])));
+      list.filter(function (o) { return o.g === gr[0]; }).forEach(function (o) {
+        card.appendChild(h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 0', borderTop: '1px solid var(--line, rgba(0,0,0,.08))' } },
+          h('div', { style: { flex: 1, minWidth: 0 } }, h('div', { style: { fontWeight: 700, fontSize: '14px' } }, o.i + ' ' + T(o.n)),
+            h('div', { style: { fontSize: '12px', color: 'var(--ink2)', lineHeight: 1.5 } }, T(o.d))),
+          actBtn('💰 ' + usdZ(o.txt) + '|💰 ' + usdZ(o.txt), o.can ? 'good' : '', function () { act('moneyBuy', o.id); }, !o.can, o.can ? null : T('存款不足|Not enough money'))));
+      });
+    });
+    card.appendChild(h('div', { style: { fontWeight: 700, fontSize: '13.5px', margin: '10px 0 2px' } }, T('☢️ 核力量|☢️ Nuclear power')));
+    card.appendChild(h('div', { style: { fontSize: '12px', color: 'var(--ink2)', lineHeight: 1.6 } },
+      T('库存 |Stock ') + num(info.stock) + T(' 枚 · 科技不足80会走黑市（加价×' + (info.mult || 1) + '）。核弹头可用于：①核打击（不宣而战也行，对方常会递降书）②核讹诈（选中一国，不开战逼它称臣进贡）③核威慑（五年内少有人敢向你宣战）。|' +
+        ' warheads · tech below 80 means the black market (price ×' + (info.mult || 1) + '). Uses: ① strike (even without a declaration; the victim often sues for terms) ② blackmail (pick a nation: submit and pay tribute, or fight) ③ deterrence (few dare declare war for 5 years).')));
+    var row = h('div', { class: 'conq-acts' });
+    var p1 = call('nukePrice', null, 1), p3 = call('nukePrice', null, 3);
+    row.appendChild(actBtn('☢️ 造1枚 ' + (p1 ? usdZ(p1) : '') + '|☢️ Build 1 · ' + (p1 ? usdZ(p1) : ''), 'danger', function () { act('buildNuke', 1); }));
+    row.appendChild(actBtn('☢️ 造3枚 ' + (p3 ? usdZ(p3) : '') + '|☢️ Build 3 · ' + (p3 ? usdZ(p3) : ''), 'danger', function () { act('buildNuke', 3); }));
+    row.appendChild(actBtn('🛡️ 核威慑' + (num(info.shield) > 0 ? '（余' + info.shield + '年）' : '') + '|🛡️ Deterrence' + (num(info.shield) > 0 ? ' (' + info.shield + 'y left)' : ''), '', function () { act('nukeDeter'); }, num(info.stock) < 1 || num(info.shield) >= 5, num(info.stock) < 1 ? T('没有核弹头|No warheads') : null));
+    card.appendChild(row);
+    return card;
+  }
+  function natMoneyRow(n, s) {
+    var q = call('natQuote', null, n.id);
+    if (!q || !q.eligible) return null;
+    var wrap = h('div', { style: { marginTop: '8px' } }, h('div', { style: { fontSize: '12.5px', fontWeight: 700, color: 'var(--ink2)', marginBottom: '4px' } }, T('💰 用钱解决|💰 Solve it with money')));
+    var row = h('div', { class: 'conq-acts' });
+    var mk = function (lab, usd, kind, dis) { var pr = usdZ(usdTxtOf(usd)), ab = lab.split('|'); row.appendChild(actBtn(ab[0] + ' ' + pr + '|' + ab[1] + ' ' + pr, '', function () { act('natMoney', n.id, kind); }, dis)); };
+    mk('🏴 买下整国|🏴 Buy outright', q.annex, 'annex');
+    if (!s.vassal) mk('🧎 收为附庸|🧎 Buy vassalage', q.vassal, 'vassal');
+    if (!s.ally && !s.vassal && !s.war) mk('🤝 买盟约|🤝 Buy alliance', q.friend, 'friend');
+    if (s.war || s.sanction) mk('🕊️ 买和平|🕊️ Buy peace', q.peace, 'peace');
+    if (!s.ally && !s.vassal) {
+      mk('🎖️ 收买敌军|🎖️ Bribe officers', q.bribe, 'bribe');
+      mk('🔥 资助反对派|🔥 Fund opposition', q.oppose, 'oppose');
+      if (nukeStock() > 0) row.appendChild(actBtn('☢️ 核讹诈|☢️ Nuclear blackmail', 'danger', function () {
+        if (typeof UI.confirm === 'function') UI.confirm('☢️ 核讹诈|☢️ Nuclear blackmail', '用核弹头威胁「' + nameOf(n) + '」称臣进贡。失败的话对方会向你宣战。确定吗？|Threaten ' + nameOf(n) + ' with your warheads to submit and pay tribute. If it fails they declare war. Sure?').then(function (ok) { if (ok) act('nukeBlackmail', n.id); });
+        else act('nukeBlackmail', n.id);
+      }));
+    }
+    wrap.appendChild(row);
+    return wrap;
+  }
+  function usdTxtOf(usd) { try { var t = G.M(G.$(usd)); return { zh: t, en: t }; } catch (e) { return { zh: String(usd), en: String(usd) }; } }
+
   /* ================= 详情面板 ================= */
   function badge(text, cls) { return h('span', { class: 'conq-badge ' + (cls || '') }, T(text)); }
   function cell(k, v, pct) {
@@ -257,8 +352,8 @@
     /* ---- 行动按钮（按状态动态显示） ---- */
     var acts = h('div', { class: 'conq-acts' }), why = null;
     if (isHome) {
-      acts.appendChild(h('span', { class: 'conq-badge' }, '☢️ ' + T('核武库|Nuclear arsenal') + ' × ' + Math.round(num(st.nukes))));
-      acts.appendChild(actBtn('☢️ 建造核武|☢️ Build nuclear weapon', 'danger', function () { act('buildNuke'); }));
+      acts.appendChild(h('span', { class: 'conq-badge' }, '☢️ ' + T('核武库|Nuclear arsenal') + ' × ' + Math.round(nukeStock())));
+      acts.appendChild(actBtn('☢️ 建造核武|☢️ Build nuclear weapon', 'danger', function () { act('buildNuke', 1); }));
     } else if (!s.dead && !annexed) {
       var ca = call('canAttack', { ok: false, why: '尚未宣战|Not at war' }, n.id) || {};
       if (!s.war && !s.ally && !s.vassal)
@@ -277,7 +372,7 @@
         if (s.ally || s.nap || s.trade || s.sanction)
           acts.appendChild(actBtn('✂️ 解除协定|✂️ Break ties', '', function () { act('diplomacy', n.id, 'break'); }));
       }
-      if (num(st.nukes) > 0)
+      if (nukeStock() > 0)
         acts.appendChild(actBtn('☢️ 核打击|☢️ Nuclear strike', 'danger', function () { nukeFlow(n); }));
     } else {
       acts.appendChild(h('span', { style: { fontSize: '13px', color: 'var(--ink2)' } },
@@ -285,6 +380,7 @@
                : T('这片领土已并入我国版图。|This territory is now part of our nation.')));
     }
     panel.appendChild(acts);
+    if (!isHome && !s.dead && !annexed) { var mr = natMoneyRow(n, s); if (mr) panel.appendChild(mr); }
     if (why) panel.appendChild(h('div', { class: 'conq-why' }, '⚠️ ' + T('暂不能进攻：|Cannot attack yet: ') + txt(why)));
 
     /* ---- 邻国快捷跳转 ---- */
@@ -467,10 +563,10 @@
     var pickRow = h('div', { class: 'conq-pickrow' }, h('span', null, '🔍'), sel);
 
     var detailBox = h('div', null);
-    var logBox = h('div', null);
+    var logBox = h('div', null), unifyBox = h('div', null), moneyBox = h('div', null);
 
     body.appendChild(top); body.appendChild(wrap); body.appendChild(legend);
-    body.appendChild(note); body.appendChild(pickRow); body.appendChild(detailBox); body.appendChild(logBox);
+    body.appendChild(note); body.appendChild(pickRow); body.appendChild(detailBox); body.appendChild(unifyBox); body.appendChild(moneyBox); body.appendChild(logBox);
 
     function paint() {
       if (!body.isConnected) { if (repaint === paint) repaint = null; return; }
@@ -484,7 +580,7 @@
        ['🌍 控制占比|🌍 World control', Math.round(sharePct()) + '%'],
        ['📅 年份|📅 Year', (G.S && G.S.year) ? String(G.S.year) : '—']
       ].forEach(function (x) { top.appendChild(h('span', { class: 'conq-stat' }, T(x[0]) + ' ', h('b', null, x[1]))); });
-      if (num(st.nukes) > 0) top.appendChild(h('span', { class: 'conq-stat' }, '☢️ ', h('b', null, '× ' + Math.round(num(st.nukes)))));
+      if (nukeStock() > 0) top.appendChild(h('span', { class: 'conq-stat' }, '☢️ ', h('b', null, '× ' + Math.round(nukeStock()))));
 
       nations().forEach(function (n) {
         var s = nst(n.id), poly = polys[n.id]; if (!poly) return;
@@ -506,6 +602,8 @@
       detailBox.innerHTML = '';
       var sn = byId(selectedId);
       if (sn) detailBox.appendChild(detailPanel(sn, home));
+      unifyBox.innerHTML = ''; moneyBox.innerHTML = '';
+      try { unifyBox.appendChild(unifyCard()); moneyBox.appendChild(moneyCard()); } catch (e) { }
       logBox.innerHTML = '';
       var logs = Array.isArray(st.log) ? st.log.slice(-12).reverse() : [];
       var logCard = h('div', { class: 'card conq-log' }, h('h5', null, T('📜 战报|📜 War reports')));

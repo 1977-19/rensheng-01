@@ -255,6 +255,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
         else if (e.vassal && !e.dead) p += basePower(c, n.id) * 0.25;
       });
     }
+    if (c && id === c.home) p *= 1 + Math.min(8, num(c.flags && c.flags.arms)) * 0.03;
     return Math.max(0, p);
   }
   function power(id) { try { return Math.round(powerOf(st(), id) * 10) / 10; } catch (e) { return 0; } }
@@ -534,24 +535,29 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
   }
 
   function nukeCost(c) { return clamp(Math.round(BYID[c.home].gdp * 0.0012), 3, 30); }
-  function buildNuke() {
+  /* technology below 80 no longer blocks the bomb: you buy warheads on the black market at a premium */
+  function nukeMult(c) { var t = BYID[c.home].tech; return t >= 80 ? 1 : t >= 60 ? 2 : 4; }
+  function buildNuke(count) {
     try {
       var c = ensure();
       if (!c) return fail('你还不是一国元首。|You are not a head of state yet.');
-      if (BYID[c.home].tech < 80) return fail('本国科技不足80，造不出核武器。|Home technology below 80; nuclear weapons are out of reach.');
-      var cost = nukeCost(c);
-      if (!canPay(cost)) return fail(L('你的私人存款不足，研制核武器需{x}。|Your personal funds are too low; a warhead needs {x}.', { x: privTxt(cost) }));
+      var k = clamp(Math.round(num(count, 1)), 1, 5), mult = nukeMult(c);
+      var cost = nukeCost(c) * mult * k;
+      if (!canPay(cost)) return fail(L('你的私人存款不足，{k}枚核弹头需{x}。|Your personal funds are too low; {k} warhead(s) need {x}.', { k: k, x: privTxt(cost) }));
       payPriv(cost);
-      c.flags.nukeStock = clamp((c.flags.nukeStock || 0) + 1, 0, 99);
+      c.flags.nukeStock = clamp((c.flags.nukeStock || 0) + k, 0, 99);
       var first = !c.flags.nukeBuilt;
       c.flags.nukeBuilt = 1;
       relAll(c, -5, null);
-      var msg = L('一枚核弹头研制成功，库存{x}枚。|A nuclear warhead is completed; stockpile now {x}.', { x: c.flags.nukeStock });
+      var msg = L(mult > 1 ? '你出资从黑市购得{k}枚核弹头，库存{x}枚。|You buy {k} warhead(s) on the black market; stockpile now {x}.' : '{k}枚核弹头研制成功，库存{x}枚。|{k} warhead(s) completed; stockpile now {x}.', { k: k, x: c.flags.nukeStock });
       pushLog(c, msg, true);
       if (first) major('本国拥有核武器|Our nation now has nuclear weapons');
       fixState(c); emitChange();
       return ok(msg, { stock: c.flags.nukeStock, cost: cost });
     } catch (e) { return fail('研制失败。|Development failed.'); }
+  }
+  function nukePrice(count) {
+    try { var c = ensure(); if (!c) return null; var k = clamp(Math.round(num(count, 1)), 1, 5); return privTxt(nukeCost(c) * nukeMult(c) * k); } catch (e) { return null; }
   }
 
   function loseRuler(c, flag) {
@@ -569,12 +575,16 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
       var c = g.c, e = g.e, n = g.n;
       if (id === c.home) return fail('不能核打击自己。|You cannot nuke yourself.');
       if (e.dead || e.owner !== id) return fail('该国已不存在。|That nation no longer exists.');
-      if (!e.war) return fail('尚未宣战，不能使用核武器。|Declare war before using nuclear weapons.');
       if (!(c.flags.nukeStock > 0)) return fail('没有核弹头库存，先研制。|No warheads in stock; build one first.');
+      if (!e.war) { /* a surprise strike: war is declared by the bomb itself */
+        e.war = 1; e.agg = 0; e.trade = 0; e.nap = 0; e.ally = 0; e.vassal = 0; e.sanction = 1;
+        c.wars++; c.support = clamp(c.support - 6, 0, 100);
+        pushLog(c, L('你不宣而战，直接对{a}动用核武。|Without a declaration of war you nuke {a}.', { a: n.n }), true);
+      }
       c.flags.nukeStock--;
       c.nukes++;
       c.flags.nuclear = 1;
-      e.occ = clamp(e.occ + 45, 0, 100);
+      e.occ = clamp(e.occ + 55, 0, 100);
       e.stab = clamp(e.stab - 40, 0, 100);
       e.troops = clamp(Math.round(e.troops / 2), 0, 200);
       c.support = clamp(c.support - 12, 0, 100);
@@ -585,6 +595,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
       pushLog(c, msg, true);
       major(L('对{a}使用核武器|Nuclear strike on {a}', { a: n.n }));
       if (e.occ >= 100) { annex(c, id, false); c.n[id].stab = 10; }
+      else if (!n.nuke && e.occ >= 50 && !c.flags.surrenderOffer) { c.flags.surrenderOffer = id; pushLog(c, L('{a}在核威慑下递出了投降书。|{a} sues for terms under the nuclear threat.', { a: n.n }), true); }
       var retaliated = false;
       if (n.nuke && ch(0.75)) {
         retaliated = true;
@@ -763,7 +774,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
       /* aggression against the player */
       if (!e.war && !e.ally && !e.nap && e.rel < -35 && isAdjacent(c, n.id) &&
           (n.ai === 'warlike' || n.ai === 'opportunist') &&
-          basePower(c, n.id) > powerOf(c, c.home) * 0.75 && ch(0.07)) {
+          basePower(c, n.id) > powerOf(c, c.home) * 0.75 && ch(0.07) && !(c.flags.shield > 0 && ch(0.9))) {
         e.war = 1; e.agg = 1; e.trade = 0;
         c.peaceStreak = 0;
         pushLog(c, L('{a}向你宣战，边境告急。|{a} declares war on you; the border is in peril.', { a: n.n }), true);
@@ -864,6 +875,8 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
       if (!c) { c = ensure(); if (!c) return; }
       fixState(c);
       if (!isRuler()) return;
+      if (c.flags.shield > 0) c.flags.shield--;
+      if (c.flags.loyal > 0) c.flags.loyal--;
       var sections = [economy, drift, aiActions];
       for (var i = 0; i < sections.length; i++) {
         try { sections[i](c); } catch (e) { try { console.error(e); } catch (x) { } }
@@ -886,7 +899,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
         }
       } catch (e) { }
       try {
-        if (!c.flags.coup && !c.flags.fallen && c.support < 15 && ch(0.18 + (15 - c.support) * 0.03)) {
+        if (!c.flags.coup && !c.flags.fallen && c.support < 15 && ch(0.18 + (15 - c.support) * 0.03) && !(c.flags.loyal > 0 && ch(0.8))) {
           var yr = s.year || 0;
           if (c.flags.coupEventYear == null || yr - c.flags.coupEventYear >= 2) {
             c.flags.coupEventYear = yr;
@@ -1053,6 +1066,264 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
   install();
   try { if (G.on) G.on('change', install); } catch (e) { }
 
+
+  /* ======================================================================
+     有钱能使鬼推磨 — everything below is paid from the ruler's own pocket
+     (amounts here are real US dollars, converted with G.$)
+     ====================================================================== */
+  function usdOk(usd) { var p = G.S && G.S.p; return !!p && p.money >= G.$(usd); }
+  function usdPay(usd) { var p = G.S.p; G.addMoney(-Math.min(G.$(usd), Math.max(0, p.money))); }
+  function usdTxt(usd) { var t = G.M(G.$(usd)); return { zh: t, en: t }; }
+  function gdpUsd(c) { return BYID[c.home].gdp * 1e9; }
+
+  var MONEY = [
+    { id: 'levy', i: '🪖', g: 'army', n: '征召新兵|Raise levies', d: '花钱募兵，兵力+10，战争疲劳+2。|Pay recruits: troops +10, fatigue +2.', fr: 3e-7, fl: 3e5 },
+    { id: 'muster', i: '🐎', g: 'army', n: '大规模扩军|Mass mobilisation', d: '招兵买马，兵力+30，但民怨 支持率-2、疲劳+5。|Raise a great host: troops +30, but support -2, fatigue +5.', fr: 1e-6, fl: 1e6 },
+    { id: 'merc', i: '💂', g: 'army', n: '重金雇佣军|Hire mercenaries', d: '兵力+25，不伤民心也不增疲劳，但价格不菲。|Troops +25 with no domestic cost; expensive.', fr: 1.6e-6, fl: 1.6e6 },
+    { id: 'arms', i: '🛩️', g: 'army', n: '军购尖端装备|Buy advanced arms', d: '兵力+15，稳定+3，综合战力永久+3%（至多+24%）。|Troops +15, stability +3, power +3% permanently (max +24%).', fr: 2.2e-6, fl: 2.2e6 },
+    { id: 'gift', i: '🧧', g: 'people', n: '发钱安抚民心|Hand out cash', d: '给百姓发红包，支持率+5。|Cash to the people: support +5.', fr: 3e-7, fl: 3e5 },
+    { id: 'feast', i: '🎆', g: 'people', n: '大办庆典与减税|Festivals and tax relief', d: '支持率+12，战争疲劳-8。|Support +12, war fatigue -8.', fr: 1.2e-6, fl: 1.2e6 },
+    { id: 'media', i: '📺', g: 'people', n: '收买媒体与名嘴|Buy the media', d: '舆论一边倒：支持率+8，疲劳-4。|Public opinion tilts your way: support +8, fatigue -4.', fr: 8e-7, fl: 8e5 },
+    { id: 'generals', i: '🎖️', g: 'people', n: '收买将领|Bribe the generals', d: '本国稳定+10，兵力+5，三年内政变几率大降。|Stability +10, troops +5, coups far less likely for 3 years.', fr: 1e-6, fl: 1e6 },
+    { id: 'shield', i: '🕵️', g: 'people', n: '重金打点各国使馆|Embassy slush funds', d: '各国对你的好感+4，三年内更少被宣战。|Everyone likes you a little more (+4); fewer war declarations for 3 years.', fr: 1.4e-6, fl: 1.4e6 }
+  ];
+  function moneyCost(c, o) { return Math.round(Math.max(o.fl, gdpUsd(c) * o.fr)); }
+  function moneyList() {
+    try {
+      var c = ensure(); if (!c) return [];
+      return MONEY.map(function (o) { var u = moneyCost(c, o); return { id: o.id, i: o.i, g: o.g, n: o.n, d: o.d, usd: u, txt: usdTxt(u), can: usdOk(u) }; });
+    } catch (e) { return []; }
+  }
+  function moneyBuy(id) {
+    try {
+      var c = ensure(); if (!c) return fail('你还不是一国元首。|You are not a head of state yet.');
+      var o = null; MONEY.forEach(function (x) { if (x.id === id) o = x; });
+      if (!o) return fail('没有这个选项。|No such option.');
+      var u = moneyCost(c, o);
+      if (!usdOk(u)) return fail(L('你的私人存款不足，需要{x}。|Your personal funds are too low; this needs {x}.', { x: usdTxt(u) }));
+      var home = c.n[c.home], msg;
+      if (id === 'arms' && num(c.flags.arms) >= 8) return fail('军备已经武装到牙齿，没法再升级了。|Your arsenal cannot be upgraded further.');
+      usdPay(u);
+      if (id === 'levy') { home.troops = clamp(home.troops + 10, 0, 200); c.fatigue = clamp(c.fatigue + 2, 0, 100); msg = L('你自掏腰包募兵，兵力+10。|You fund fresh levies; troops +10.'); }
+      else if (id === 'muster') { home.troops = clamp(home.troops + 30, 0, 200); c.support = clamp(c.support - 2, 0, 100); c.fatigue = clamp(c.fatigue + 5, 0, 100); msg = L('征兵令下，铁蹄云集，兵力+30，民间怨声四起。|The muster horn sounds; troops +30, with grumbling at home.'); }
+      else if (id === 'merc') { home.troops = clamp(home.troops + 25, 0, 200); msg = L('雇佣军团开进兵营，兵力+25。|Mercenary companies fill the barracks; troops +25.'); }
+      else if (id === 'arms') { c.flags.arms = num(c.flags.arms) + 1; home.troops = clamp(home.troops + 15, 0, 200); home.stab = clamp(home.stab + 3, 0, 100); msg = L('新式装备列装，战力永久提升。|New equipment is fielded; your power rises for good.'); }
+      else if (id === 'gift') { c.support = clamp(c.support + 5, 0, 100); msg = L('红包发到家家户户，支持率+5。|Cash reaches every household; support +5.'); }
+      else if (id === 'feast') { c.support = clamp(c.support + 12, 0, 100); c.fatigue = clamp(c.fatigue - 8, 0, 100); msg = L('举国欢庆，税负减轻，民心大振。|Nationwide festivals and tax relief lift the mood.'); }
+      else if (id === 'media') { c.support = clamp(c.support + 8, 0, 100); c.fatigue = clamp(c.fatigue - 4, 0, 100); msg = L('舆论一边倒地夸你。|The press sings your praises.'); }
+      else if (id === 'generals') { home.stab = clamp(home.stab + 10, 0, 100); home.troops = clamp(home.troops + 5, 0, 200); c.flags.loyal = 3; msg = L('将领们收下重礼，誓死效忠。|The generals pocket your gifts and swear loyalty.'); }
+      else if (id === 'shield') { relAll(c, 4, null); c.flags.shield = Math.max(num(c.flags.shield), 3); msg = L('各国使馆的宴席上都有你的红包，好感提升。|Embassy dinners everywhere carry your envelopes; goodwill rises.'); }
+      pushLog(c, msg, false);
+      fixState(c); emitChange();
+      return ok(msg, { usd: u });
+    } catch (e) { return fail('操作失败。|Action failed.'); }
+  }
+
+  /* ---- buying nations ---- */
+  function natBase(c, id) {
+    var n = BYID[id], e = c.n[id];
+    var v = 2e6 + n.gdp * 1e9 * 1e-4 + n.mil * 3e5;
+    v *= 0.7 + (e.stab / 100) * 0.6;
+    v *= e.rel < 0 ? 1 + (-e.rel) / 150 : 1 - Math.min(e.rel, 60) / 200;
+    if (n.nuke) v *= 1.4;
+    if (e.war) v *= 1.2;
+    return v;
+  }
+  function eligible(c, id, mode) {
+    var e = c.n[id];
+    if (!e || id === c.home || e.dead || e.owner !== id) return false;
+    if (mode === 'vassal') return !e.vassal;
+    return true;
+  }
+  function priceOf(c, id, mode) {
+    var v = natBase(c, id);
+    if (mode === 'vassal') v *= 0.35;
+    else if (c.n[id].vassal) v *= 0.7;
+    if (c.n[id].ally) v *= 0.8;
+    return Math.max(1e6, Math.round(v));
+  }
+  function quote(ids, mode) {
+    try {
+      var c = ensure(); if (!c) return { total: 0, items: [], n: 0, txt: usdTxt(0) };
+      var items = [], total = 0;
+      (ids || []).forEach(function (id) {
+        if (!eligible(c, id, mode)) return;
+        var u = priceOf(c, id, mode); items.push({ id: id, usd: u }); total += u;
+      });
+      var money = G.S && G.S.p ? G.S.p.money : 0;
+      var sorted = items.slice().sort(function (a, b) { return a.usd - b.usd; }), run = 0, aff = 0;
+      sorted.forEach(function (x) { if (money >= G.$(run + x.usd)) { run += x.usd; aff++; } });
+      return { total: total, items: items, n: items.length, txt: usdTxt(total), can: money >= G.$(total), affordable: aff, affordTxt: usdTxt(run) };
+    } catch (e) { return { total: 0, items: [], n: 0, txt: usdTxt(0) }; }
+  }
+  function takeOver(c, id, mode) {
+    var e = c.n[id];
+    if (mode === 'vassal') {
+      e.vassal = 1; e.war = 0; e.agg = 0; e.occ = 0; e.ally = 0; e.trade = 0; e.sanction = 0; e.aiWar = null;
+      e.rel = Math.max(e.rel, 5); e.stab = Math.max(e.stab, 45); e.troops = Math.max(e.troops, 45);
+    } else {
+      e.owner = c.home; e.dead = 1; e.war = 0; e.agg = 0; e.occ = 100; e.vassal = 0;
+      e.ally = 0; e.nap = 0; e.trade = 0; e.sanction = 0; e.aiWar = null;
+      e.stab = 40; e.troops = Math.max(e.troops, 30); e.rel = -20;
+      c.annexed++;
+      NATIONS.forEach(function (m) { var x = c.n[m.id]; if (x && m.id !== id && x.owner === id) { x.owner = c.home; x.dead = 1; x.occ = 100; } });
+      if (c.flags.surrenderOffer === id) { c.flags.surrenderOffer = null; c.flags.surrenderEventId = null; }
+    }
+    c.n[id].bought = 1;
+  }
+  function buyOut(ids, mode, opts) {
+    try {
+      var c = ensure(); if (!c) return fail('你还不是一国元首。|You are not a head of state yet.');
+      mode = mode === 'vassal' ? 'vassal' : 'annex';
+      var q = quote(ids, mode);
+      if (!q.n) return fail('这些国家已经都在你手里了。|You already hold all of them.');
+      var items = q.items.slice(), partial = opts && opts.affordable;
+      if (partial) items.sort(function (a, b) { return a.usd - b.usd; });
+      var total = 0, take = [];
+      if (partial) {
+        items.forEach(function (x) { if (usdOk(total + x.usd)) { total += x.usd; take.push(x); } });
+        if (!take.length) return fail(L('你的钱连最便宜的一个也买不起，需要{x}。|You cannot afford even the cheapest one; it costs {x}.', { x: usdTxt(items[0].usd) }));
+      } else {
+        total = q.total; take = items;
+        if (!usdOk(total)) return fail(L('你的私人存款不足，总价{x}。|Your personal funds are too low; the total is {x}.', { x: usdTxt(total) }));
+      }
+      usdPay(total);
+      var names = [];
+      take.forEach(function (x) { takeOver(c, x.id, mode); names.push(BYID[x.id].n); });
+      var k = take.length;
+      c.support = clamp(c.support + Math.min(12, 2 + Math.round(k * 0.6)), 0, 100);
+      c.fatigue = clamp(c.fatigue + 2, 0, 100);
+      var skip = take.map(function (x) { return x.id; });
+      NATIONS.forEach(function (m) {
+        var x = c.n[m.id]; if (!x || m.id === c.home || x.dead || x.owner !== m.id || skip.indexOf(m.id) >= 0) return;
+        var d = mode === 'annex' ? -(1 + Math.min(10, k)) : -Math.min(4, 1 + Math.round(k / 3));
+        if (x.ally) d = Math.round(d / 2);
+        x.rel = clamp(x.rel + d, -100, 100);
+      });
+      var nm = names.slice(0, 4).map(function (z) { return String(z).split('|')[0]; });
+      var nmEn = names.slice(0, 4).map(function (z) { return String(z).split('|')[1] || String(z).split('|')[0]; });
+      var msg = L(mode === 'annex' ? '你撒下重金，{k}国政权易手并入版图：{m}{etc}。|Gold opens every gate: {k} nation(s) fall into your realm: {e}{etc2}.' : '你撒下重金，{k}国俯首称臣成为附庸：{m}{etc}。|Gold buys loyalty: {k} nation(s) become vassals: {e}{etc2}.',
+        { k: k, m: nm.join('、'), e: nmEn.join(', '), etc: k > 4 ? '等' : '', etc2: k > 4 ? ' and more' : '' });
+      pushLog(c, msg, true);
+      major(L(mode === 'annex' ? '重金买下{k}个国家|Bought out {k} nations' : '重金收服{k}个附庸|Bought {k} vassals', { k: k }));
+      checkEnd(c);
+      fixState(c); emitChange();
+      return ok(msg, { bought: k, usd: total });
+    } catch (e) { return fail('买下失败。|Purchase failed.'); }
+  }
+
+  /* ---- per-nation money tools ---- */
+  var NAT_ACT = { friend: 0.12, peace: 0.08, bribe: 0.05, oppose: 0.04 };
+  function natActUsd(c, id, kind) { return Math.max(5e5, Math.round(natBase(c, id) * NAT_ACT[kind])); }
+  function natQuote(id) {
+    try {
+      var c = ensure(); if (!c || !BYID[id] || id === c.home) return null;
+      var e = c.n[id], r = {};
+      if (eligible(c, id, 'annex') || e.owner === id) {
+        r.annex = priceOf(c, id, 'annex'); r.vassal = priceOf(c, id, 'vassal');
+        r.friend = natActUsd(c, id, 'friend'); r.peace = natActUsd(c, id, 'peace');
+        r.bribe = natActUsd(c, id, 'bribe'); r.oppose = natActUsd(c, id, 'oppose');
+      }
+      r.eligible = !!(e && !e.dead && e.owner === id);
+      return r;
+    } catch (e) { return null; }
+  }
+  function natMoney(id, kind) {
+    try {
+      var g = guard(id); if (g.err) return g.err;
+      var c = g.c, e = g.e, n = g.n, msg;
+      if (id === c.home) return fail('不能对自己下手。|Not on yourself.');
+      if (e.dead || e.owner !== id) return fail('该国已不存在。|That nation no longer exists.');
+      if (kind === 'annex' || kind === 'vassal') {
+        if (kind === 'vassal' && e.vassal) return fail('已经是附庸了。|Already your vassal.');
+        return buyOut([id], kind);
+      }
+      if (!NAT_ACT[kind]) return fail('未知操作。|Unknown action.');
+      var u = natActUsd(c, id, kind);
+      if (kind === 'friend') {
+        if (e.ally) return fail('已经是盟友了。|Already allies.');
+        if (e.vassal) return fail('附庸无需结盟。|A vassal needs no alliance.');
+        if (e.war) return fail('交战中无法收买结盟，先买和平。|At war; buy peace first.');
+      }
+      if (kind === 'peace' && !e.war && !e.sanction) return fail('既没开战也没被制裁，用不着买和平。|No war or sanctions to buy off.');
+      if ((kind === 'bribe' || kind === 'oppose') && (e.ally || e.vassal)) return fail('盟友和附庸下不了手。|Not against allies or vassals.');
+      if (!usdOk(u)) return fail(L('你的私人存款不足，需要{x}。|Your personal funds are too low; this needs {x}.', { x: usdTxt(u) }));
+      usdPay(u);
+      if (kind === 'friend') {
+        e.ally = 1; e.nap = 1; e.sanction = 0; e.rel = Math.max(e.rel, 45) + 5; e.rel = clamp(e.rel, -100, 100);
+        msg = L('重金之下，{a}与你缔结同盟。|For a price, {a} signs an alliance with you.', { a: n.n });
+        major(L('花钱买来盟友{a}|Bought an alliance with {a}', { a: n.n }));
+      } else if (kind === 'peace') {
+        if (e.war) { e.war = 0; e.agg = 0; e.occ = 0; e.nap = 1; }
+        e.sanction = 0; e.rel = clamp(e.rel + 18, -100, 100);
+        if (c.flags.surrenderOffer === id) { c.flags.surrenderOffer = null; c.flags.surrenderEventId = null; }
+        msg = L('一笔巨款送到{a}的权贵手里，战火平息、制裁解除。|A fortune lands in {a}\'s elite pockets; the guns fall silent and sanctions lift.', { a: n.n });
+      } else if (kind === 'bribe') {
+        e.troops = clamp(Math.round(e.troops * 0.6), 0, 200); e.stab = clamp(e.stab - 8, 0, 100);
+        if (e.war) e.occ = clamp(e.occ + 12, 0, 100);
+        e.rel = clamp(e.rel - 4, -100, 100);
+        msg = L('{a}的军官们收了你的钱，部队士气大跌，兵力锐减。|{a}\'s officers take your money; morale collapses and troops melt away.', { a: n.n });
+      } else {
+        e.stab = clamp(e.stab - 18, 0, 100); e.rel = clamp(e.rel - 10, -100, 100);
+        msg = L('你资助{a}的反对派，街头骚乱不断，政局动荡。|You fund {a}\'s opposition; unrest spreads and the regime wobbles.', { a: n.n });
+      }
+      pushLog(c, msg, kind === 'friend');
+      checkEnd(c); fixState(c); emitChange();
+      return ok(msg, { usd: u });
+    } catch (e) { return fail('操作失败。|Action failed.'); }
+  }
+
+  /* ---- nuclear uses beyond the strike: deterrence & blackmail ---- */
+  function nukeDeter() {
+    try {
+      var c = ensure(); if (!c) return fail('你还不是一国元首。|You are not a head of state yet.');
+      if (!(c.flags.nukeStock > 0)) return fail('没有核弹头，威慑不起来。|No warheads, no deterrent.');
+      if (c.flags.shield >= 5) return fail('核威慑还在有效期内。|Your deterrent is still in force.');
+      c.flags.shield = 5; c.flags.nuclear = 1;
+      relAll(c, -4, null);
+      c.support = clamp(c.support + 3, 0, 100);
+      var msg = L('你高调展示核力量，五年内几乎没有国家敢对你宣战。|You parade your arsenal; for five years few dare declare war on you.');
+      pushLog(c, msg, true); fixState(c); emitChange();
+      return ok(msg);
+    } catch (e) { return fail('威慑失败。|Deterrence failed.'); }
+  }
+  function nukeBlackmail(id) {
+    try {
+      var g = guard(id); if (g.err) return g.err;
+      var c = g.c, e = g.e, n = g.n;
+      if (id === c.home) return fail('不能讹诈自己。|Not yourself.');
+      if (e.dead || e.owner !== id) return fail('该国已不存在。|That nation no longer exists.');
+      if (e.vassal) return fail('附庸早已臣服。|Already your vassal.');
+      if (!(c.flags.nukeStock > 0)) return fail('没有核弹头，讹诈不了。|No warheads to threaten with.');
+      var odds = clamp(0.45 + (powerOf(c, c.home) - basePower(c, id)) / 220 - (n.nuke ? 0.3 : 0) + (100 - e.stab) / 400, 0.1, 0.9), msg;
+      c.flags.nuclear = 1;
+      if (ch(odds)) {
+        e.vassal = 1; e.war = 0; e.agg = 0; e.occ = 0; e.ally = 0; e.trade = 0; e.sanction = 0; e.rel = -10;
+        e.stab = Math.max(e.stab, 40); e.troops = Math.max(e.troops, 40);
+        var tribute = Math.round(Math.max(5e5, n.gdp * 1e9 * 2e-5));
+        G.addMoney(G.$(tribute));
+        c.support = clamp(c.support + 3, 0, 100);
+        relAll(c, -6, id);
+        msg = L('核讹诈奏效：{a}低头称臣，并进贡{x}。|Nuclear blackmail works: {a} bows and pays tribute of {x}.', { a: n.n, x: usdTxt(tribute) });
+        major(L('核讹诈迫使{a}称臣|Nuclear blackmail forced {a} to submit', { a: n.n }));
+        pushLog(c, msg, true); checkEnd(c);
+      } else {
+        e.war = 1; e.agg = 1; e.trade = 0; e.nap = 0; e.rel = clamp(e.rel - 30, -100, 100);
+        c.support = clamp(c.support - 3, 0, 100); relAll(c, -8, id); c.wars++;
+        msg = L('{a}不吃这一套，反而向你宣战。|{a} calls your bluff and declares war.', { a: n.n });
+        pushLog(c, msg, true);
+      }
+      fixState(c); emitChange();
+      return ok(msg);
+    } catch (e) { return fail('核讹诈失败。|Blackmail failed.'); }
+  }
+  function nukeInfo() {
+    try {
+      var c = ensure(); if (!c) return null;
+      return { stock: c.flags.nukeStock || 0, shield: c.flags.shield || 0, mult: nukeMult(c), cost1: privTxt(nukeCost(c) * nukeMult(c)), tech: BYID[c.home].tech, arms: c.flags.arms || 0, loyal: c.flags.loyal || 0 };
+    } catch (e) { return null; }
+  }
+
   /* ---------------- public API ---------------- */
   G.conq = {
     NATIONS: NATIONS,
@@ -1071,6 +1342,16 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
     peace: peace,
     diplomacy: diplomacy,
     buildNuke: buildNuke,
+    nukePrice: nukePrice,
+    nukeInfo: nukeInfo,
+    nukeDeter: nukeDeter,
+    nukeBlackmail: nukeBlackmail,
+    moneyList: moneyList,
+    moneyBuy: moneyBuy,
+    quote: quote,
+    buyOut: buyOut,
+    natQuote: natQuote,
+    natMoney: natMoney,
     nuke: nuke,
     tick: tick,
     summary: summary,

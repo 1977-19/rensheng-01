@@ -23,7 +23,7 @@
   G.CQ_TITLES = ALL;
 
   function meta() { G.meta = G.meta || {}; var m = G.meta.cq2 = G.meta.cq2 || { got: {}, heir: [], line: 0 }; return m; }
-  function owned(c, id) { var e = c.n[id]; return id === c.home || (e && !e.dead && (e.owner === c.home || e.vassal)); }
+  function owned(c, id) { var e = c.n[id]; return id === c.home || (e && (e.owner === c.home || (e.vassal && !e.dead))); }
   G.cqProgress = function (r) { var c = G.conq.state && G.conq.state(); if (!c) return [0, r.ids.length]; var k = 0; r.ids.forEach(function (id) { if (owned(c, id)) k++; }); return [k, r.ids.length]; };
   function mine() { var p = P(); return (p && p.flags && p.flags.cq) || {}; }
   function inh() { var p = P(); return (p && p.flags && p.flags.cqInh) || []; }
@@ -84,7 +84,18 @@
   });
   wrap(G, 'title', function (o, a) {
     var t = o.apply(this, a), p = P();
-    try { if (p && !S().dead && p.flags.cq && p.flags.cq.world && G.join) t = G.join([t, '🌍世界统一者|🌍World Unifier'], ' · ', ' · '); } catch (e) { }
+    try {
+      if (p && !S().dead && p.flags && G.join) {
+        var q = p.flags.cq || {}, add = null;
+        if (q.world) add = '🌍世界统一者|🌍World Unifier';
+        else {
+          var rs = REG.filter(function (r) { return q[r.id]; });
+          if (rs.length) add = '🏅' + rs.slice(0, 2).map(function (r) { return r.n.split('|')[0].replace('统一', ''); }).join('、') + '统一者' + (rs.length > 2 ? '等' : '') + '|🏅' + rs.slice(0, 2).map(function (r) { return r.n.split('|')[1].replace('Unifier of ', ''); }).join(' & ') + ' Unifier';
+          else if (p.flags.cqInh && p.flags.cqInh.length) add = (p.flags.cqInh.indexOf('world') >= 0 ? '🌍' : '🏅') + '统一者之后|' + (p.flags.cqInh.indexOf('world') >= 0 ? '🌍' : '🏅') + 'Heir of the Unifier';
+        }
+        if (add) t = G.join([t, add], ' · ', ' · ');
+      }
+    } catch (e) { }
     return t;
   });
 

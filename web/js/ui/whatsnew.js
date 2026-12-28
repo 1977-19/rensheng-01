@@ -3,8 +3,14 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.80';
+  G.VERSION = '3.0.81';
   G.CHANGELOG = [
+    { v: '3.0.81', d: '2026-12-28', items: [
+      ['☢️', '核武真正能用了|Nukes are finally usable', '之前“核打击”按钮要先用过一次才出现，已修好；没宣战也能直接核打击，对方常会递降书。科技不足80不再不能造，走黑市加价。新增核讹诈（逼对方称臣进贡）和核威慑（五年少被宣战），一次可造1/3枚。|The strike button used to appear only after a first strike — fixed. You can nuke without declaring war, and the victim often sues for terms. Low tech no longer blocks warheads (black market, higher price). New: nuclear blackmail and deterrence; build 1 or 3 at a time.'],
+      ['💰', '有钱能使鬼推磨|Money moves mountains', '全部花你自己的钱：招兵买马（征兵/大扩军/雇佣军/军购装备）、安抚民心（发红包/庆典减税/收买媒体）、收买将领、使馆打点；对单个国家还能买盟约、买和平、收买敌军、资助反对派、直接买下或收为附庸。|All paid from your pocket: levies, mass mobilisation, mercenaries, arms; cash handouts, festivals, buying the media; bribing generals and embassies. Per nation: buy an alliance, buy peace, bribe officers, fund the opposition, buy it outright or as a vassal.'],
+      ['🌍', '一键统一|One-click unification', '统一亚洲、东亚、欧洲、非洲……直到统一世界，按钮上直接显示总价（区域内每个国家报价累加），可全部吞并、全部收为附庸，或有多少钱买多少。|Unify Asia, a region, or the whole world in one tap; the button shows the summed price of every nation you do not yet hold. Annex all, vassalize all, or buy what you can afford.'],
+      ['🏅', '统一者称号常驻人生页|Unifier titles stay on your life page', '区域/世界统一者像职位一样一直显示在人生页和主页，子女显示为“统一者之后”。同时修复：吞并（而非附庸）的国家以前不计入区域称号。|Unifier titles now show like a post on the life page and home; heirs show as "Heir of the Unifier". Fixed: annexed nations never counted toward regional titles before.']
+    ] },
     { v: '3.0.80', d: '2026-12-28', items: [
       ['💼', '战争、援助、核武和危机开支从你的私人账户出|War, aid, warheads and crises are paid from your own pocket', '发动战役、援助他国、研制核弹头，以及危机事件里的出兵镇压、安抚民心、外交花钱，都改成扣你自己的存款，不再动国库；存款不够就做不了。每单位约 50 万美元，一场战役大约几千万美元。|Campaigns, aid, warheads and the crisis choices (crush a coup, calm the public, diplomacy) now cost your personal money, not the treasury; if you cannot afford it you cannot do it.']
     ] },
