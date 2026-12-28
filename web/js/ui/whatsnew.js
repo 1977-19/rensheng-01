@@ -3,8 +3,15 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.78';
+  G.VERSION = '3.0.79';
   G.CHANGELOG = [
+    { v: '3.0.79', d: '2026-12-28', items: [
+      ['🗺️', '台湾并入中华民国|Taiwan joins the Republic of China', '征服地图上台湾与大陆画成同一个国家，游戏内这个国家显示为“中华民国”。|On the conquest map Taiwan and the mainland are one nation, shown as the Republic of China.'],
+      ['💰', '金额单位改成亿/万亿|Readable money units', '国库、经济、战费、援助、赔款都改成“亿美元/万亿美元”，不再出现“142十亿”。同一条提示不会再重复叠三条。|Treasury, economy, war costs, aid and reparations now read in 亿 / trillions, and duplicate toasts no longer stack.'],
+      ['☢️', '核武器大幅降价|Cheaper warheads', '研制一枚核弹头的费用降到原来的约六分之一，从国库支出。|A warhead now costs about a sixth of before, paid from the treasury.'],
+      ['🏛️', '治国开支走国库|State spending from the treasury', '元首的办峰会、救援、申奥、科技扶持等公共开支改从国库扣，不再动你的个人存款。|Summits, relief, Olympic bids and tech support are now paid from the treasury, not your own money.'],
+      ['📉', '修复财富失控|Wealth runaway fixed', '家族传到十几代后财富会涨到 10^57 的问题已限制：超过约 30 万亿美元后增速被强力压制。|Generations of compounding no longer reach 10^57: growth is squeezed hard beyond about 30 trillion dollars.']
+    ] },
     { v: '3.0.78', d: '2026-12-27', items: [
       ['🗺️', '真实世界地图|A real world map', '征服地图换成真实的国界轮廓（Natural Earth 数据），50 个国家各有自己的真实形状，其余陆地作为底图。|The conquest map now uses real country outlines (Natural Earth): each of the 50 nations has its true shape, other land is drawn as background.'],
       ['🏅', '统一称号|Unifier titles', '统一世界可得“世界统一者”；统一东亚、东南亚、南亚与中亚、中东、欧洲、非洲、北美、南美、大洋洲中的任一地区，各得对应称号（占领或让其成为附庸都算）。称号显示在主页，可累计。|Unify the world, or any of nine regions, to earn titles (annexing or making vassals both count). Titles are shown on the home screen and stack across lives.'],

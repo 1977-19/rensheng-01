@@ -42,6 +42,11 @@
     if (a >= 1e4) return s + (a / 1e4).toFixed(a >= 1e6 ? 0 : 1) + T('万|0k');
     return s + Math.round(a).toLocaleString();
   }
+  function fmtB(x) { /* billions of US dollars -> 亿 / 万亿 */
+    x = Number(x) || 0; var a = Math.abs(x), sg = x < 0 ? '-' : '';
+    return a >= 1000 ? T(sg + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + '万亿美元|' + sg + '$' + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'T')
+      : T(sg + Math.round(a * 10) + '亿美元|' + sg + '$' + Math.round(a) + 'B');
+  }
   function fmtVal(v) { /* 军力/科技等小数值：原样取整，大数值走 fmtBig */
     if (v == null || !isFinite(Number(v))) return '—';
     return Math.abs(Number(v)) >= 10000 ? fmtBig(v) : String(Math.round(Number(v) * 10) / 10);
@@ -150,9 +155,11 @@
 
   /* ================= 行动执行：toast + 刷新 ================= */
   var repaint = null; /* 当前地图页的 paint()，行动后调用 */
+  var lastToast = { m: '', t: 0 };
+  function toastOnce(m) { var now = Date.now(); if (m === lastToast.m && now - lastToast.t < 2500) return; lastToast = { m: m, t: now }; UI.toast(m); }
   function afterAction(res) {
     Promise.resolve(res).then(function (r) {
-      if (r && r.msg) UI.toast(r.msg);
+      if (r && r.msg) toastOnce(r.msg);
       else if (r && r.ok) UI.toast('已执行|Done');
       else if (r && r.ok === false) UI.toast('无法执行|Cannot do that');
       if (repaint) repaint();
@@ -236,7 +243,7 @@
     var power = call('power', null, n.id);
     var grid = h('div', { class: 'conq-grid' },
       cell('👥 人口|👥 Population', fmtBig(n.pop)),
-      cell('💹 经济|💹 Economy', fmtBig(n.gdp)),
+      cell('💹 经济|💹 Economy', fmtB(n.gdp)),
       cell('🪖 军力|🪖 Military', fmtVal(n.mil)),
       cell('🔬 科技|🔬 Tech', fmtVal(n.tech)),
       cell('🏛️ 稳定|🏛️ Stability', stab + '%', stab));
@@ -471,7 +478,7 @@
       var st = state() || {}, hn = byId(home);
       top.innerHTML = '';
       top.appendChild(h('span', { class: 'conq-home' }, hn ? flagOf(hn) + ' ' + nameOf(hn) : '🌍'));
-      [['💰 国库|💰 Treasury', fmtBig(st.treasury)],
+      [['💰 国库|💰 Treasury', fmtB(st.treasury)],
        ['📣 支持率|📣 Support', Math.round(num(st.support)) + '%'],
        ['🥱 战争疲劳|🥱 War fatigue', Math.round(num(st.fatigue)) + '%'],
        ['🌍 控制占比|🌍 World control', Math.round(sharePct()) + '%'],

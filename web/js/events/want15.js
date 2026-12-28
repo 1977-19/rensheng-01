@@ -31,16 +31,16 @@
 
   var ev = [
     { id: 'nat_summit', t: '你的国家被推选为世界峰会的东道主，各国元首都要来。|Your country is chosen to host a world summit; every head of state is coming.', icon: '🌐', o: [
-      { t: '办得盛大辉煌（花一大笔钱）|Spare no expense', run: function (c) { G.addMoney(-G.$(2e6)); nat().pow = G.clamp(nat().pow + 4, 5, 98); c.add('fame', 10); return '峰会圆满落幕，国家的形象大涨。|The summit was a triumph; the national image soared.'; } },
+      { t: '办得盛大辉煌（花一大笔钱）|Spare no expense', run: function (c) { G.statePay(2e6); nat().pow = G.clamp(nat().pow + 4, 5, 98); c.add('fame', 10); return '峰会圆满落幕，国家的形象大涨。|The summit was a triumph; the national image soared.'; } },
       { t: '简朴务实|Keep it modest', run: function (c) { nat().pow = G.clamp(nat().pow + 1, 5, 98); c.add('karma', 3); return '节俭办会，百姓称赞。|The frugal summit won public praise.'; } }] },
     { id: 'nat_aid', t: '邻国遭遇大地震，向你的国家求援。|A neighbour is hit by a huge earthquake and asks for help.', icon: '🆘', o: [
-      { t: '全力救援|Send full aid', run: function (c) { G.addMoney(-G.$(8e5)); nat().pow = G.clamp(nat().pow + 3, 5, 98); c.add('karma', 8); c.add('fame', 6); return '救援队冲在最前面，两国从此亲如兄弟。|Your rescuers led the way; the two nations became close.'; } },
+      { t: '全力救援|Send full aid', run: function (c) { G.statePay(8e5); nat().pow = G.clamp(nat().pow + 3, 5, 98); c.add('karma', 8); c.add('fame', 6); return '救援队冲在最前面，两国从此亲如兄弟。|Your rescuers led the way; the two nations became close.'; } },
       { t: '趁机提条件|Name your price', run: function (c) { G.addMoney(G.$(1.5e6)); c.add('karma', -8); nat().pow = G.clamp(nat().pow - 1, 5, 98); return '你拿到了好处，国际舆论却一片批评。|You got concessions, and the world criticised you.'; } }] },
     { id: 'nat_olympic', t: '国家有机会申办奥运会。|Your country can bid for the Olympic Games.', icon: '🏟️', o: [
-      { t: '申办！|Bid!', run: function (c) { if (G.ch(.55)) { G.addMoney(-G.$(1.2e6)); nat().pow = G.clamp(nat().pow + 5, 5, 98); c.add('fame', 12); return '申办成功，全国沸腾。|The bid won; the whole nation erupted.'; } c.add('happy', -4); return '申办失败，但国际形象没有受损。|The bid failed, but your image was unharmed.'; } },
+      { t: '申办！|Bid!', run: function (c) { if (G.ch(.55)) { G.statePay(1.2e6); nat().pow = G.clamp(nat().pow + 5, 5, 98); c.add('fame', 12); return '申办成功，全国沸腾。|The bid won; the whole nation erupted.'; } c.add('happy', -4); return '申办失败，但国际形象没有受损。|The bid failed, but your image was unharmed.'; } },
       { t: '不申办|Skip it', run: function () { return '你把钱留给了民生。|You kept the money for public needs.'; } }] },
     { id: 'nat_tech', t: '国内实验室取得重大科技突破。|A domestic lab makes a major technological breakthrough.', icon: '🔬', o: [
-      { t: '全力扶持产业化|Back it fully', run: function (c) { G.addMoney(-G.$(1e6)); nat().pow = G.clamp(nat().pow + 4, 5, 98); nat().edu++; return '新产业拔地而起，国家走在了世界前面。|A new industry took off; the country pulled ahead.'; } },
+      { t: '全力扶持产业化|Back it fully', run: function (c) { G.statePay(1e6); nat().pow = G.clamp(nat().pow + 4, 5, 98); nat().edu++; return '新产业拔地而起，国家走在了世界前面。|A new industry took off; the country pulled ahead.'; } },
       { t: '放手交给市场|Leave it to the market', run: function () { nat().pow = G.clamp(nat().pow + 1, 5, 98); return '市场自己长出了几家明星企业。|The market grew a few star companies.'; } }] },
     { id: 'nat_reform', t: '国会/内阁争论一项重大改革。|A major reform splits parliament and cabinet.', icon: '📜', o: [
       { t: '强力推进|Push it through', run: function (c) { if (G.ch(.6)) { nat().pow = G.clamp(nat().pow + 4, 5, 98); return '改革落地，效果在几年后显现。|The reform passed and paid off in a few years.'; } nat().pow = G.clamp(nat().pow - 3, 5, 98); c.add('happy', -6); return '改革引发了强烈反弹。|The reform triggered a fierce backlash.'; } },
@@ -49,7 +49,7 @@
       { t: '强硬回应|Respond firmly', run: function (c) { var m = nat().mil; if (G.ch(.4 + Math.min(m, 6) * .08 + nat().pow / 300)) { nat().pow = G.clamp(nat().pow + 3, 5, 98); c.add('fame', 6); return '对方退了。你赢得了国内的喝彩。|They backed down; you won applause at home.'; } nat().pow = G.clamp(nat().pow - 4, 5, 98); c.add('stress', 10); return '局势升级，国家付出了代价。|Tension escalated and the country paid for it.'; } },
       { t: '谈判降温|Negotiate', run: function (c) { nat().pow = G.clamp(nat().pow + 1, 5, 98); nat().dip++; return '谈判桌上化解了危机。|The crisis was settled at the table.'; } }] },
     { id: 'nat_famine', t: '连年灾荒，粮价飞涨，城里出现了抢粮风潮。|Years of bad harvest send grain prices soaring; there is looting.', icon: '🌾', o: [
-      { t: '开仓放粮、紧急进口|Open the granaries and import', run: function (c) { G.addMoney(-G.$(1.5e6)); nat().pow = G.clamp(nat().pow + 2, 5, 98); c.add('karma', 6); return '粮价稳住了，民心也稳住了。|Prices and morale held.'; } },
+      { t: '开仓放粮、紧急进口|Open the granaries and import', run: function (c) { G.statePay(1.5e6); nat().pow = G.clamp(nat().pow + 2, 5, 98); c.add('karma', 6); return '粮价稳住了，民心也稳住了。|Prices and morale held.'; } },
       { t: '镇压|Crack down', run: function (c) { nat().pow = G.clamp(nat().pow - 5, 5, 98); c.add('karma', -12); c.add('happy', -6); return '街头安静了，但仇恨埋下了。|The streets fell quiet, but the hatred was planted.'; } }] },
     { id: 'nat_debt', t: '国家债务到期，国际债主上门催收。|The national debt is due and the creditors are at the door.', icon: '💸', o: [
       { t: '向大国借款，让出一些权益|Borrow from a great power', run: function (c) { nat().pow = G.clamp(nat().pow - 2, 5, 98); c.add('fame', -3); return '危机度过，但你欠下了人情。|The crisis passed, but you now owe a favour.'; } },

@@ -11,7 +11,19 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
   function ri(a, b) { try { return G.ri(a, b); } catch (e) { return a + Math.floor(Math.random() * (b - a + 1)); } }
   function ch(p) { try { return G.ch(p); } catch (e) { return Math.random() < p; } }
   function pick(a) { try { return G.pick(a); } catch (e) { return a && a.length ? a[Math.floor(Math.random() * a.length)] : undefined; } }
+  /* amounts in this module are in billions of US dollars -> readable units (亿 / 万亿, $B / $T) */
+  function fmtB(x) {
+    x = Number(x) || 0; var a = Math.abs(x), sg = x < 0 ? '-' : '', t = (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '');
+    return { zh: a >= 1000 ? sg + t + '万亿美元' : sg + Math.round(a * 10) + '亿美元', en: a >= 1000 ? sg + '$' + t + ' trillion' : sg + '$' + Math.round(a) + ' billion' };
+  }
   function L(t, prm) {
+    var two = false; for (var k0 in (prm || {})) if (prm[k0] && typeof prm[k0] === 'object' && prm[k0].zh) two = true;
+    if (two) { // amounts carry a Chinese and an English form: fill each half of the bilingual text with its own
+      var i = String(t).indexOf('|'), zh = String(t).slice(0, i), en = String(t).slice(i + 1), pz = {}, pe = {};
+      for (var k1 in prm) { var v = prm[k1]; if (v && typeof v === 'object' && v.zh) { pz[k1] = v.zh; pe[k1] = v.en; } else { pz[k1] = v; pe[k1] = v; } }
+      var sub = function (q, pr) { return q.replace(/\{(\w+)\}/g, function (m, k) { return pr[k] === undefined ? m : String(pr[k]); }); };
+      return sub(zh, pz) + '|' + sub(en, pe);
+    }
     try { if (G.L) return G.L(t, prm); } catch (e) { }
     var s = String(t == null ? '' : t);
     if (prm) s = s.replace(/\{(\w+)\}/g, function (m, k) { return prm[k] === undefined ? m : String(prm[k]); });
@@ -36,7 +48,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
      pop = millions, gdp = billions USD, mil/tech/stab = 0-100,
      terrain = 0-0.5 defensive bonus, nb = land + near-sea neighbours. */
   var NATIONS = [
-    { id: 'cn', n: '中国|China', cap: '北京|Beijing', lon: 116.4, lat: 39.9, r: 42, pop: 1410, gdp: 17700, mil: 92, tech: 88, stab: 78, gov: '共和国|Republic', coastal: 1, terrain: 0.18, nuke: 1, ai: 'builder', nb: ['mn', 'ru', 'kp', 'vn', 'mm', 'pk', 'kz', 'in', 'kr', 'jp', 'ph'] },
+    { id: 'cn', n: '中华民国|Republic of China', cap: '北京|Beijing', lon: 116.4, lat: 39.9, r: 42, pop: 1410, gdp: 17700, mil: 92, tech: 88, stab: 78, gov: '共和国|Republic', coastal: 1, terrain: 0.18, nuke: 1, ai: 'builder', nb: ['mn', 'ru', 'kp', 'vn', 'mm', 'pk', 'kz', 'in', 'kr', 'jp', 'ph'] },
     { id: 'us', n: '美国|United States', cap: '华盛顿|Washington', lon: -77.0, lat: 38.9, r: 40, pop: 335, gdp: 27360, mil: 100, tech: 97, stab: 72, gov: '联邦共和国|Federal Republic', coastal: 1, terrain: 0.10, nuke: 1, ai: 'opportunist', nb: ['ca', 'mx', 'cu', 'ru'] },
     { id: 'ru', n: '俄罗斯|Russia', cap: '莫斯科|Moscow', lon: 37.6, lat: 55.8, r: 55, pop: 144, gdp: 2020, mil: 88, tech: 76, stab: 62, gov: '联邦共和国|Federal Republic', coastal: 1, terrain: 0.30, nuke: 1, ai: 'warlike', nb: ['cn', 'mn', 'kz', 'ua', 'pl', 'no', 'kp', 'tr', 'us'] },
     { id: 'in', n: '印度|India', cap: '新德里|New Delhi', lon: 77.2, lat: 28.6, r: 32, pop: 1430, gdp: 3560, mil: 78, tech: 74, stab: 66, gov: '共和国|Republic', coastal: 1, terrain: 0.15, nuke: 1, ai: 'builder', nb: ['cn', 'pk', 'mm'] },
@@ -369,7 +381,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
       var c = st(), e = c.n[id], n = BYID[id], home = c.n[c.home];
       var adj = isAdjacent(c, id);
       var cost = Math.round(5 + n.gdp * 0.004 + (adj ? 0 : 10));
-      if (c.treasury < cost) return fail(L('国库不足，本次战役需{x}十亿美元。|Treasury too low; this campaign needs {x} billion dollars.', { x: cost }));
+      if (c.treasury < cost) return fail(L('国库不足，本次战役需{x}。|Treasury too low; this campaign needs {x}.', { x: fmtB(cost) }));
       c.treasury -= cost;
       var wars = Math.max(1, activeWars(c).length);
       var atk = powerOf(c, c.home) * (1 - c.fatigue / 250) / (1 + 0.18 * (wars - 1)) * (adj ? 1 : 0.75);
@@ -438,7 +450,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
         c.treasury += gain;
         e.war = 0; e.agg = 0; e.occ = 0; e.nap = 1;
         e.rel = clamp(e.rel - 15, -100, 100);
-        msg = L('{a}赔款{x}十亿美元并签订停战协定。|{a} pays {x} billion dollars in reparations and signs an armistice.', { a: n.n, x: gain });
+        msg = L('{a}赔款{x}并签订停战协定。|{a} pays {x} in reparations and signs an armistice.', { a: n.n, x: fmtB(gain) });
         pushLog(c, msg, true);
       } else if (terms === 'white') {
         if (e.occ >= 35) c.support = clamp(c.support - 3, 0, 100);
@@ -495,11 +507,11 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
         msg = L('宣布制裁{a}。|Sanctions imposed on {a}.', { a: n.n });
       } else if (kind === 'aid') {
         var cost = clamp(Math.round(n.gdp * 0.01), 5, 80);
-        if (c.treasury < cost) return fail(L('国库不足，援助需{x}十亿美元。|Treasury too low; aid needs {x} billion dollars.', { x: cost }));
+        if (c.treasury < cost) return fail(L('国库不足，援助需{x}。|Treasury too low; aid needs {x}.', { x: cost }));
         c.treasury -= cost;
         e.rel = clamp(e.rel + (e.rel > 60 ? 6 : 12), -100, 100);
         e.stab = clamp(e.stab + 3, 0, 100);
-        msg = L('援助{a} {x}十亿美元，关系回暖。|Aid of {x} billion dollars sent to {a}; relations warm.', { a: n.n, x: cost });
+        msg = L('援助{a} {x}，关系回暖。|Aid of {x} sent to {a}; relations warm.', { a: n.n, x: fmtB(cost) });
       } else if (kind === 'break') {
         if (!e.ally && !e.trade && !e.nap) return fail('与该国并无条约可解除。|No treaties to break.');
         e.ally = 0; e.trade = 0; e.nap = 0;
@@ -515,14 +527,14 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
     } catch (e) { return fail('外交行动失败。|Diplomatic action failed.'); }
   }
 
-  function nukeCost(c) { return clamp(Math.round(BYID[c.home].gdp * 0.008), 25, 200); }
+  function nukeCost(c) { return clamp(Math.round(BYID[c.home].gdp * 0.0012), 3, 30); }
   function buildNuke() {
     try {
       var c = ensure();
       if (!c) return fail('你还不是一国元首。|You are not a head of state yet.');
       if (BYID[c.home].tech < 80) return fail('本国科技不足80，造不出核武器。|Home technology below 80; nuclear weapons are out of reach.');
       var cost = nukeCost(c);
-      if (c.treasury < cost) return fail(L('国库不足，研制核武器需{x}十亿美元。|Treasury too low; a warhead needs {x} billion dollars.', { x: cost }));
+      if (c.treasury < cost) return fail(L('国库不足，研制核武器需{x}。|Treasury too low; a warhead needs {x}.', { x: fmtB(cost) }));
       c.treasury -= cost;
       c.flags.nukeStock = clamp((c.flags.nukeStock || 0) + 1, 0, 99);
       var first = !c.flags.nukeBuilt;
@@ -642,8 +654,8 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
     var net = Math.round(income - expense);
     c.treasury = clamp(c.treasury + net, -2000, 10000000);
     if (c.treasury < 0) c.support = clamp(c.support - 3, 0, 100);
-    pushLog(c, L('年度财政：收入{x}，支出{y}，国库{z}十亿美元。|Annual budget: income {x}, spending {y}, treasury {z} billion dollars.',
-      { x: Math.round(income), y: Math.round(expense), z: c.treasury }), false);
+    pushLog(c, L('年度财政：收入{x}，支出{y}，国库{z}。|Annual budget: income {x}, spending {y}, treasury {z}.',
+      { x: fmtB(income), y: fmtB(expense), z: fmtB(c.treasury) }), false);
   }
 
   function drift(c) {
