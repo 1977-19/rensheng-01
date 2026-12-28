@@ -16,6 +16,12 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
     x = Number(x) || 0; var a = Math.abs(x), sg = x < 0 ? '-' : '', t = (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '');
     return { zh: a >= 1000 ? sg + t + '万亿美元' : sg + Math.round(a * 10) + '亿美元', en: a >= 1000 ? sg + '$' + t + ' trillion' : sg + '$' + Math.round(a) + ' billion' };
   }
+  /* war, aid, warheads and crisis spending come out of the ruler's own pocket, not the treasury (1 cost unit = $500k) */
+  var PRIV = 0.0005;
+  function privUsd(cost) { return Math.round(cost * 1e9 * PRIV); }
+  function canPay(cost) { var p = G.S && G.S.p; return !!p && p.money >= G.$(privUsd(cost)); }
+  function payPriv(cost) { var p = G.S.p; G.addMoney(-Math.min(G.$(privUsd(cost)), Math.max(0, p.money))); }
+  function privTxt(cost) { return { zh: G.M(G.$(privUsd(cost))), en: G.M(G.$(privUsd(cost))) }; }
   function L(t, prm) {
     var two = false; for (var k0 in (prm || {})) if (prm[k0] && typeof prm[k0] === 'object' && prm[k0].zh) two = true;
     if (two) { // amounts carry a Chinese and an English form: fill each half of the bilingual text with its own
@@ -381,8 +387,8 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
       var c = st(), e = c.n[id], n = BYID[id], home = c.n[c.home];
       var adj = isAdjacent(c, id);
       var cost = Math.round(5 + n.gdp * 0.004 + (adj ? 0 : 10));
-      if (c.treasury < cost) return fail(L('国库不足，本次战役需{x}。|Treasury too low; this campaign needs {x}.', { x: fmtB(cost) }));
-      c.treasury -= cost;
+      if (!canPay(cost)) return fail(L('你的私人存款不足，本次战役需{x}。|Your personal funds are too low; this campaign needs {x}.', { x: privTxt(cost) }));
+      payPriv(cost);
       var wars = Math.max(1, activeWars(c).length);
       var atk = powerOf(c, c.home) * (1 - c.fatigue / 250) / (1 + 0.18 * (wars - 1)) * (adj ? 1 : 0.75);
       var def = basePower(c, id) * (1 + n.terrain) * (e.occ >= 70 ? 1.2 : 1);
@@ -507,11 +513,11 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
         msg = L('宣布制裁{a}。|Sanctions imposed on {a}.', { a: n.n });
       } else if (kind === 'aid') {
         var cost = clamp(Math.round(n.gdp * 0.01), 5, 80);
-        if (c.treasury < cost) return fail(L('国库不足，援助需{x}。|Treasury too low; aid needs {x}.', { x: cost }));
-        c.treasury -= cost;
+        if (!canPay(cost)) return fail(L('你的私人存款不足，援助需{x}。|Your personal funds are too low; aid needs {x}.', { x: privTxt(cost) }));
+        payPriv(cost);
         e.rel = clamp(e.rel + (e.rel > 60 ? 6 : 12), -100, 100);
         e.stab = clamp(e.stab + 3, 0, 100);
-        msg = L('援助{a} {x}，关系回暖。|Aid of {x} sent to {a}; relations warm.', { a: n.n, x: fmtB(cost) });
+        msg = L('你个人出资援助{a} {x}，关系回暖。|You personally fund aid of {x} to {a}; relations warm.', { a: n.n, x: privTxt(cost) });
       } else if (kind === 'break') {
         if (!e.ally && !e.trade && !e.nap) return fail('与该国并无条约可解除。|No treaties to break.');
         e.ally = 0; e.trade = 0; e.nap = 0;
@@ -534,8 +540,8 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
       if (!c) return fail('你还不是一国元首。|You are not a head of state yet.');
       if (BYID[c.home].tech < 80) return fail('本国科技不足80，造不出核武器。|Home technology below 80; nuclear weapons are out of reach.');
       var cost = nukeCost(c);
-      if (c.treasury < cost) return fail(L('国库不足，研制核武器需{x}。|Treasury too low; a warhead needs {x}.', { x: fmtB(cost) }));
-      c.treasury -= cost;
+      if (!canPay(cost)) return fail(L('你的私人存款不足，研制核武器需{x}。|Your personal funds are too low; a warhead needs {x}.', { x: privTxt(cost) }));
+      payPriv(cost);
       c.flags.nukeStock = clamp((c.flags.nukeStock || 0) + 1, 0, 99);
       var first = !c.flags.nukeBuilt;
       c.flags.nukeBuilt = 1;
@@ -918,7 +924,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
           { t: '外交斡旋，花钱缓和|Diplomatic outreach, spend to ease tensions', run: function () {
             var s = st(); if (!s) return '风波过去了。|The storm passes.';
             var cost = clamp(Math.round(BYID[s.home].gdp * 0.01), 10, 150);
-            s.treasury -= cost;
+            payPriv(cost);
             s.support = clamp(s.support - 2, 0, 100);
             relAll(s, 8, null);
             pushLog(s, '你展开外交斡旋，联盟出现裂痕。|Your diplomacy cracks the coalition.', true);
@@ -944,7 +950,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
           { t: '出兵镇压|Crush it by force', run: function () {
             var s = st(); if (!s) return '风波过去了。|The storm passes.';
             var cost = clamp(Math.round(BYID[s.home].gdp * 0.005), 5, 80);
-            s.treasury -= cost;
+            payPriv(cost);
             if (ch(0.55)) {
               s.support = clamp(s.support + 20, 0, 100);
               s.n[s.home].stab = clamp(s.n[s.home].stab - 10, 0, 100);
@@ -958,7 +964,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
           { t: '改革让步，安抚民心|Reform and concede to calm the public', run: function () {
             var s = st(); if (!s) return '风波过去了。|The storm passes.';
             var cost = clamp(Math.round(BYID[s.home].gdp * 0.008), 8, 120);
-            s.treasury -= cost;
+            payPriv(cost);
             s.support = clamp(s.support + 25, 0, 100);
             s.fatigue = clamp(s.fatigue - 10, 0, 100);
             pushLog(s, '你推行改革让步，政变阴云散去。|Reforms and concessions disperse the coup threat.', true);

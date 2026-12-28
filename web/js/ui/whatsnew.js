@@ -3,8 +3,11 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.79';
+  G.VERSION = '3.0.80';
   G.CHANGELOG = [
+    { v: '3.0.80', d: '2026-12-28', items: [
+      ['💼', '战争、援助、核武和危机开支从你的私人账户出|War, aid, warheads and crises are paid from your own pocket', '发动战役、援助他国、研制核弹头，以及危机事件里的出兵镇压、安抚民心、外交花钱，都改成扣你自己的存款，不再动国库；存款不够就做不了。每单位约 50 万美元，一场战役大约几千万美元。|Campaigns, aid, warheads and the crisis choices (crush a coup, calm the public, diplomacy) now cost your personal money, not the treasury; if you cannot afford it you cannot do it.']
+    ] },
     { v: '3.0.79', d: '2026-12-28', items: [
       ['🗺️', '台湾并入中华民国|Taiwan joins the Republic of China', '征服地图上台湾与大陆画成同一个国家，游戏内这个国家显示为“中华民国”。|On the conquest map Taiwan and the mainland are one nation, shown as the Republic of China.'],
       ['💰', '金额单位改成亿/万亿|Readable money units', '国库、经济、战费、援助、赔款都改成“亿美元/万亿美元”，不再出现“142十亿”。同一条提示不会再重复叠三条。|Treasury, economy, war costs, aid and reparations now read in 亿 / trillions, and duplicate toasts no longer stack.'],
