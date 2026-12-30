@@ -196,8 +196,8 @@
     h.jobs.push({ emp: e.id, tgt: t.id, fee: fee, y: s.year, due: s.year + 3 });
     return { t: t, e: e, fee: fee, why: why };
   }
-  var shadow = { id: 'shadow', n: '暗影行当|Shadow Trade', i: '🕶️', items: [
-    { id: 'hm_join', n: '联系地下中介，入行当杀手|Contact the Underworld Broker', i: '🕶️', e: 20, $: 5000, if: function () { var p = P(); return !p.hm && p.age >= 20 && p.age <= 62 && !p.jail && !leader(); }, run: async function (a) {
+  var shadow = { id: 'shadow', n: '暗卫·杀手行当|Hidden Guard · Hitman Trade', i: '🕶️', items: [
+    { id: 'hm_join', n: '联系地下中介，入行当杀手/暗卫|Contact the Broker: Hitman / Hidden Guard', i: '🕶️', e: 20, $: 5000, if: function () { var p = P(); return !p.hm && p.age >= 18 && p.age <= 75 && !p.jail; }, run: async function (a) {
       var p = P(); if (!(await G.UI.confirm(G.L(a.n), G.L('入行之后你将替人杀人，报酬极高，但你可能被警方追捕，良心也会受折磨。确定吗？|Once in, you kill for money — the pay is huge, but police may hunt you and it will weigh on you. Sure?')))) return 'cancel';
       if (!G.pay(G.$(5000))) return 'cancel';
       var sk = clamp(12 + p.st.health / 6 + p.st.smarts / 12 + (p.mil ? 15 : 0) + (p.crime.rec ? 5 : 0) + (p.job && /police|guard|soldier/.test(p.job.id) ? 12 : 0), 10, 60);
@@ -218,6 +218,17 @@
     } },
     { id: 'hm_stat', n: '查看杀手档案|Hitman Record', i: '📋', e: 0, if: function () { return !!hm(); }, run: async function (a) {
       var h = hm(); return G.result(a.n, G.L('技艺{s}，声望{r}，累计{k}人，累计报酬{m}，风险度{h}，在手合同{j}份。|Skill {s}, reputation {r}, {k} kills, earned {m}, heat {h}, {j} open contracts.', { s: Math.round(h.skill), r: h.rep, k: h.kills, m: G.M(h.earn), h: Math.round(h.heat), j: h.jobs.length }), null, [], a.i);
+    } },
+    { id: 'hm_guard', n: '统领暗卫：护卫与清道|Command the Hidden Guard', i: '🛡️', e: 10, $: 20000, if: function () { var p = P(); return p.age >= 18 && !p.jail && (leader() || p.origin === 'red' || p.flags.redfam || p.flags.leaderKid || !!p.hm); }, run: async function (a) {
+      var p = P(); if (!G.pay(G.$(20000))) return 'cancel';
+      if (!p.hm) { p.hm = { skill: 45, heat: 0, kills: 0, earn: 0, rep: 5, jobs: [] }; p.flags.hitman = 1; p.flags.darkGuard = 1; }
+      p.flags.darkGuard = 1; p.hm.skill = clamp(p.hm.skill + 3, 0, 100); p.hm.heat = clamp(p.hm.heat - 5, 0, 100);
+      G.addStat('stress', -3); if (leader()) { var q = p.nat || (p.nat = { pow: 50 }); q.pow = clamp((q.pow || 50) + 1, 5, 98); }
+      G.major('暗卫在你身边布下了网|Your hidden guard spread its net');
+      return G.result(a.n, '暗卫换上了便装，分散在你出行路线的每一个路口。明面上风平浪静，暗地里没人能靠近你。|Your hidden guard in plain clothes covered every junction on your route. Calm on the surface; nobody could get close.', null, [], a.i);
+    } },
+    { id: 'hm_info', n: '暗卫/杀手行当说明|About This Trade', i: '📖', e: 0, if: function () { return P().age >= 18; }, run: async function (a) {
+      return G.result(a.n, '暗卫·杀手行当一直都在：18岁后在活动里入行，接单、训练、避风头；当上领导人或红二代可直接统领暗卫。之前看不见，是因为入行项只对20–62岁、非领导人显示。|The trade was always here: join from 18, take contracts, train, lie low; leaders and dynasty children can command the hidden guard directly. It seemed gone because joining only showed at 20–62 and not to leaders.', null, [], a.i);
     } },
     { id: 'hm_quit', n: '金盆洗手|Retire from the Trade', i: '🕊️', e: 0, if: function () { return !!hm(); }, run: async function (a) {
       var p = P(), h = hm(); if (!(await G.UI.confirm(G.L(a.n), G.L('退出后手上的合同都会作废，雇主未必高兴。确定吗？|All open contracts are void and employers may be unhappy. Sure?')))) return 'cancel';

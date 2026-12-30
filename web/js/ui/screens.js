@@ -315,6 +315,16 @@
       h('div', { class: 'epi' }, '“' + T(d.epitaph) + '”'),
       h('table', { class: 'scoretbl' }, d.parts.map(function (x) { return h('tr', null, h('td', null, T(x.k)), h('td', null, (x.v > 0 ? '+' : '') + x.v)); }).concat([h('tr', null, h('td', null, h('b', null, T('总分|Total'))), h('td', { class: 'redpen', style: { fontSize: '18px' } }, String(d.score)))])));
     b.appendChild(rep);
+    if (d.successor && G.S && G.S.npcs[d.successor.id]) {
+      var suc = G.S.npcs[d.successor.id];
+      var duo = h('div', { class: 'card', style: { textAlign: 'center' } }, h('h5', null, T('🤝 牵手走完这一生|Hand in Hand to the End')),
+        h('div', { style: { display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: '2px' } },
+          h('div', { style: { width: '104px' } }, h('div', { html: G.avatarOf(G.S.p) }), h('b', { style: { fontSize: '13px' } }, T(d.name))),
+          h('div', { style: { fontSize: '26px', paddingBottom: '34px', margin: '0 -8px', zIndex: 1 } }, '🤝'),
+          h('div', { style: { width: '104px' } }, h('div', { html: G.avatarOf(suc) }), h('b', { style: { fontSize: '13px' } }, T(suc.name)))),
+        h('div', { style: { fontSize: '13px', color: 'var(--ink2)', marginTop: '6px' } }, T('你选定的继承人{n}，一直陪在你身边。|{n}, the successor you chose, stayed at your side.', { n: suc.name })));
+      b.appendChild(duo);
+    }
     var fn = d.funeral.map(function (f) { return T(f.rel) + (G.lang === 'en' ? ' ' : '') + T(f.name); }).join(G.lang === 'en' ? ', ' : '、');
     b.appendChild(h('div', { class: 'card' }, h('h5', null, T('葬礼|Funeral')), h('div', { style: { fontSize: '14px' } },
       T('共有{n}人前来送别。|{n} people came to say goodbye.', { n: d.funeralN }) + (fn ? ' ' + T('其中有：|Among them: ') + fn + T('。|.') : '') + (d.fans ? ' ' + T('另有约{f}名粉丝在网上悼念。|About {f} fans mourned online.', { f: d.fans.toLocaleString() }) : ''))));

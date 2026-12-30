@@ -33,7 +33,8 @@
       name: p.name, g: p.g, by: p.birthYear, dy: S.year, age: p.age, cause: S.death ? S.death.c : '', country: p.country,
       score: Math.round(s), grade: grade, parts: parts, title: t.t, td: t.d, epitaph: EN.epitaph(t.k),
       nw: nw, hap: Math.round(hapAvg), funeral: at.slice(0, 8).map(function (n) { return { name: n.name, rel: G.N.relName(n) }; }), funeralN: at.length + G.ri(2, 12) + Math.round(p.st.fame * 3), fans: fans,
-      timeline: S.major.slice(), heirs: G.life.heirs().map(function (k) { return { id: k.id, name: k.name, age: G.N.age(k), g: k.g }; }), gen: S.gen
+      timeline: S.major.slice(), heirs: G.life.heirs().map(function (k) { return { id: k.id, name: k.name, age: G.N.age(k), g: k.g }; }), gen: S.gen,
+      successor: (function () { var id = p.flags && (p.flags.stateHeirId || p.flags.publicHeirId), k = id && S.npcs[id]; if (!k) k = G.N.rel('child').filter(function (x) { return x.companion || x.stateHeir; })[0]; return k ? { id: k.id, name: k.name, age: G.N.age(k), g: k.g, alive: !!k.alive } : null; })()
     };
   };
   EN.title = function (nw, hap, kids) {

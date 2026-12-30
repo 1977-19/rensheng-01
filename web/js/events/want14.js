@@ -84,8 +84,9 @@
 
   /* ---------- 统一的每月零花钱 ---------- */
   function kidsAll() { return N.rel('child', 'grandchild', 'greatgrand').filter(function (k) { return k.alive; }); }
-  function amountsM() { var p = P(); return p.allowSets || [G.$(300), G.$(1000), G.$(3000), G.$(10000), G.$(30000), G.$(100000), G.$(300000), G.$(1000000)].map(Math.round); }
-  function allowM() { var p = P(); if (p.allowM == null) { p.allowM = p.yasui ? Math.round(p.yasui / 12) : (p.money > G.$(20000) ? G.$(500) : 0); } return p.allowM; }
+  var ALLOW_YEAR_CAP = 3e15; // 每孩每年零花钱封顶3000万亿
+  function amountsM() { var p = P(); return p.allowSets || [G.$(300), G.$(1000), G.$(3000), G.$(10000), G.$(30000), G.$(100000), G.$(1000000), G.$(100000000), G.$(1e10), G.$(1e12), Math.round(ALLOW_YEAR_CAP / 12)].map(Math.round); }
+  function allowM() { var p = P(); if (p.allowM == null) { p.allowM = p.yasui ? Math.round(p.yasui / 12) : (p.money > G.$(20000) ? G.$(500) : 0); } p.allowM = Math.min(p.allowM || 0, Math.round(ALLOW_YEAR_CAP / 12)); return p.allowM; }
   wrap(G, 'npcActs', function (o, args) {
     var n = args[0], out = o.apply(this, args) || [];
     out = out.filter(function (a) { return !(a.id === 'yasui' || a.id === 'allow'); });
@@ -97,11 +98,11 @@
     var p = P(), sets = amountsM(), cur = allowM();
     var items = sets.map(function (v) { return { t: G.M(v) + G.L('/月|/mo'), icon: '🪙', sub: cur === v ? G.T('当前|current') : '' }; });
     items.push({ t: G.L('自己输入金额|Type an amount'), icon: '✏️' }, { t: G.L('不给了|Stop'), icon: '✖️' });
-    var i = await G.UI.pick({ title: G.L('每月给每个孩子多少零花钱？|Monthly allowance for each child', {}), text: G.L('统一设置，孩子和孙辈都按这个数。天赋出众的孩子钱越多越拼，普通孩子钱太多容易被惯坏。|One amount for everyone. Gifted kids work harder with more; ordinary kids get spoiled by too much.'), items: items });
+    var i = await G.UI.pick({ title: G.L('每月给每个孩子多少零花钱？|Monthly allowance for each child', {}), text: G.L('统一设置，孩子和孙辈都按这个数。每孩每年最多3000万亿封顶。天赋出众的孩子钱越多越拼，普通孩子钱太多容易被惯坏。|One amount for everyone, capped at 3,000 trillion per child per year. Gifted kids work harder with more; ordinary kids get spoiled by too much.'), items: items });
     if (i < 0) return 'cancel';
     if (i === sets.length) {
       var t = await G.UI.input({ title: G.L('每月金额|Monthly amount'), text: String(cur), def: String(cur) });
-      var v = Math.round(Number(String(t || '').replace(/[^\d.]/g, ''))); if (!(v >= 0)) return 'cancel'; p.allowM = v;
+      var v = Math.round(Number(String(t || '').replace(/[^\d.]/g, ''))); if (!(v >= 0)) return 'cancel'; p.allowM = Math.min(v, Math.round(ALLOW_YEAR_CAP / 12));
     } else p.allowM = i === sets.length + 1 ? 0 : sets[i];
     p.yasui = 0; G.save('auto');
     return G.result('零花钱|Allowance', p.allowM ? '以后每月给每个孩子{m}。|Every child gets {m} a month from now on.' : '零花钱停掉了。|Allowance stopped.', { m: G.M(p.allowM) }, [], '🪙');
@@ -218,14 +219,13 @@
       return { k: k, s: Math.round(s) };
     }).sort(function (x, y) { return y.s - x.s; });
     var win = res[0].k;
-    N.all(function (x) { return x.rel === 'child'; }).forEach(function (x) { x.heir = 0; }); win.heir = 1; win.chosen = 1; p.flags.heirY = S().year;
-    win.looks = Math.max(win.looks, G.ri(95, 100)); win.smarts = Math.max(win.smarts, Math.min(100, p.st.smarts + G.ri(4, 10))); win.eq = Math.max(win.eq, Math.min(100, p.st.eq + G.ri(3, 8))); win.health = Math.max(win.health, 92);
-    if (win.talents && win.talents.length < 2) { var tt = G.pick(G.TALENTS.filter(function (t) { return !t.neg && (win.talents || []).indexOf(t.id) < 0; })); if (tt) win.talents.push(tt.id); }
+    N.all(function (x) { return x.rel === 'child'; }).forEach(function (x) { x.heir = 0; }); win.heir = 1; win.heirExamWin = 1; p.flags.heirY = S().year;
+    win.smarts = Math.min(100, win.smarts + 1); win.eq = Math.min(100, win.eq + 1);
     N.addAff(win, 15); res.slice(1).forEach(function (r) { N.addAff(r.k, G.ri(-6, 0)); });
     G.major('{n}通过了继承人考核|{n} passed the heir assessment', { n: win.name });
     var lines = res.map(function (r, i) { return (i === 0 ? '✅ ' : '❌ ') + r.k.name + ' — ' + r.s + G.T('分|pts'); });
     G.save('auto');
-    return G.result(a.n, '{n}从{c}位候选人中脱颖而出：倾国倾城，才华更胜于你。其余人未通过考核。\n{l}|{n} stood out among {c} candidates — breathtakingly beautiful and more gifted than you. The rest did not pass.\n{l}', { n: win.name, c: res.length, l: lines.join('\n') }, [], '👑');
+    return G.result(a.n, '{n}从{c}位候选人中脱颖而出：成为考核胜出的继承人（天选是天生的，考核不会改变）。其余人未通过考核。\n{l}|{n} stood out among {c} candidates — the exam-winning heir (born gifts do not change). The rest did not pass.\n{l}', { n: win.name, c: res.length, l: lines.join('\n') }, [], '👑');
   }
   wrap(G.life, 'heirs', function (o, args) { var r = o.apply(this, args) || []; return r.slice().sort(function (x, y) { return (y.heir ? 1 : 0) - (x.heir ? 1 : 0); }); });
 

@@ -69,14 +69,14 @@
     var p = G.S.p, out = { work: 0, tax: 0, black: 0 };
     if (p.jail) { out.work = G.$w(300); return out; }
     if (p.job) out.work += p.job.sal; // 普通职业工资已在 CR.salary 削减20%
-    if (p.mil) out.work += Math.round(G.mil.pay() * .85);   // v3.0.77：军警政演艺收入削减15%
-    if (p.pol) out.work += Math.round(G.$w(G.POLICE.pay[p.pol.rank]) * .85);
-    if (p.gov) out.work += Math.round(G.gov.pay() * .85);
-    if (p.fc) out.work += Math.round(G.fame.income() * .85);
-    if (p.retired) out.work += Math.round(p.pension * .9);  // 养老金削减10%
-    if (p.gang) out.black += Math.round(G.gang.income() * .9);
+    if (p.mil) out.work += Math.round(G.mil.pay() * .72);   // 军警政演艺收入进一步削减
+    if (p.pol) out.work += Math.round(G.$w(G.POLICE.pay[p.pol.rank]) * .72);
+    if (p.gov) out.work += Math.round(G.gov.pay() * .72);
+    if (p.fc) out.work += Math.round(G.fame.income() * .72);
+    if (p.retired) out.work += Math.round(p.pension * .8);  // 养老金削减10%
+    if (p.gang) out.black += Math.round(G.gang.income() * .8);
     var rate = (G.C[p.country].tax || .2) * Math.min(1.4, .6 + Math.log10(Math.max(1, out.work / G.$w(40000)) + 1));
-    out.tax = Math.round(Math.max(0, out.work - G.$w(6000)) * rate); // personal allowance（免税额下调）
+    out.tax = Math.round(Math.max(0, out.work - G.$w(4000)) * rate); // personal allowance（免税额下调）
     return out;
   };
   MO.living = function () {
@@ -89,23 +89,23 @@
       return Math.round(G.$w(7000) * (G.has('thrifty') ? .7 : 1));
     }
     // v3.0.77 难度上调：日常开销全面上涨——吃穿行、房租、配偶、育儿都更贵
-    var c = G.$w(19000);
+    var c = G.$w(24000);
     var own = S.assets.houses.some(function (h) { return h.live; });
-    if (!own) c += G.$w(17500);                                        // 房租
-    var sp = G.N.spouse(); if (sp) c += G.$w(7000);
-    var kids = G.N.rel('child').filter(function (k) { return G.N.age(k) < 18 && !k.illegit; }), kc = kids.length * G.$w(12000); // 育儿/教育
+    if (!own) c += G.$w(22000);                                        // 房租
+    var sp = G.N.spouse(); if (sp) c += G.$w(9000);
+    var kids = G.N.rel('child').filter(function (k) { return G.N.age(k) < 18 && !k.illegit; }), kc = kids.length * G.$w(18000); // 育儿/教育
     // 新增刚性开销：赡养老人、医疗、人情往来
     var extra = 0;
-    if (p.age >= 30) extra += Math.min(2, N_par().filter(function (n) { return G.N.age(n) >= 65; }).length) * G.$w(3000);
-    if (p.age >= 65) extra += G.$w(5000); else if (p.age >= 50) extra += G.$w(2500);
+    if (p.age >= 30) extra += Math.min(2, N_par().filter(function (n) { return G.N.age(n) >= 65; }).length) * G.$w(4000);
+    if (p.age >= 65) extra += G.$w(6500); else if (p.age >= 50) extra += G.$w(3500);
     if ((p.ill || []).some(function (x) { return x.known; })) extra += G.$w(3000);
-    if (p.age >= 25 && p.age <= 60) extra += G.$w(1000);               // 份子钱/人情
+    if (p.age >= 25 && p.age <= 60) extra += G.$w(1500);               // 份子钱/人情
     c += kc; kc = 0;
     if (G.has('thrifty')) { c *= .75; extra *= .8; } if (G.has('spender')) c *= 1.3;
     if (p.flags.lux) c *= 1.6;
     var earn = inc.work + inc.black - inc.tax;
     if (earn < c) { c = Math.max(G.$w(own ? 7000 : 9000), earn * .98); extra *= .5; } // 低收入者勉强糊口，基本存不下钱
-    else c += (earn - c) * .48;                                         // lifestyle creeps up with income
+    else c += (earn - c) * .62;                                         // lifestyle creeps up with income
     return Math.round(c + kc + extra);
   };
   MO.tick = function (Q) {
@@ -145,6 +145,9 @@
       G.addStat('health', homeless ? -4 : -1.5, true); G.addStat('happy', homeless ? -4 : -1, true); G.addStat('stress', homeless ? 8 : 3, true);
       if (homeless && G.ch(.3)) G.log('你居无定所，借住在朋友家的沙发上。|With nowhere to live, you crashed on a friend\'s couch.');
     }
+    // ordinary wage-earning family: even frugal, yearly saving caps at about 50k local currency
+    var ordinaryWage = !inc.black && !S.assets.company && !p.fc && !p.gang && (p.job || p.mil || p.pol || p.gov || p.retired);
+    if (ordinaryWage) { var saveCap = G.$(15000), wageNet = inc.work - inc.tax - spend - other; if (wageNet > saveCap) spend += wageNet - saveCap; }
     var cash = inc.work - inc.tax + inc.black - spend - other + allow;
     if (G.fin) G.fin.yearly({ work: inc.work, black: inc.black, tax: inc.tax, living: spend, other: other, allowBy: allowBy, interest: p.money > 0 ? Math.round(p.money * .01) : 0, inv: invGain });
     p.money += Math.round(cash + (p.money > 0 ? p.money * .01 : 0));

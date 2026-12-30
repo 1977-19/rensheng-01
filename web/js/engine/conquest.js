@@ -295,6 +295,7 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
     try {
       var sh = shareOf(c), ct = counts(c), f = c.flags;
       if (!f.unifier && sh >= 90) { f.unifier = 1; major('世界统一者：你的旗帜插遍全球。|World Unifier: your flag flies across the globe.'); pushLog(c, '你的版图已覆盖九成世界。|Your realm now covers ninety percent of the world.', true); }
+      if (f.unifier && !f.unifierReward) { f.unifierReward = 1; var rw = G.$(8.8e15); G.addMoney(rw); if (G.S && G.S.p) G.S.p.flags.unifierReward = rw; pushLog(c, L('统一世界奖励：全球国库与资产清算后，你个人获得{m}。|World-unification reward: after settling global treasuries and assets, you personally receive {m}.', { m: G.M(rw) }), true); major(L('统一世界，获得{m}|Unified the world and received {m}', { m: G.M(rw) })); }
       if (!f.hegemon && sh >= 40) { f.hegemon = 1; major('区域霸主诞生。|A regional hegemon has risen.'); pushLog(c, '你已成为无可争议的区域霸主。|You are now the undisputed regional hegemon.', true); }
       if (!f.diplomat && ct.allies >= 5 && c.annexed === 0) { f.diplomat = 1; major('和平外交家：五国同盟，不费一兵一卒。|Peaceful Diplomat: five allies, not a shot fired.'); }
       if (!f.vassalEmpire && ct.vassals >= 5) { f.vassalEmpire = 1; major('附庸帝国缔造者。|Founder of a Vassal Empire.'); }

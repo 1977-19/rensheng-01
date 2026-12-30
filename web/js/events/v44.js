@@ -170,7 +170,7 @@
     var rk = chosen.map(function (k) { return { k: k, s: score(k, w) }; }).sort(function (x, y) { return y.s - x.s; });
     G.dStart(); var win = rk[0].k;
     chosen.forEach(function (k) { k.volunteer = 0; if (k !== win) { N.addAff(k, k.g === win.g ? -4 : -8); k.spoil = Math.max(0, (k.spoil || 0)); } });
-    N.rel('child', 'grandchild').forEach(function (k) { delete k.heir; }); win.heir = 1; win.chosen = 1; N.addAff(win, 15); p.flags.heirTest = S().year;
+    N.rel('child', 'grandchild').forEach(function (k) { delete k.heir; }); win.heir = 1; win.heirExamWin = 1; N.addAff(win, 15); p.flags.heirTest = S().year;
     var lines = rk.map(function (x, i) { return (i + 1) + '. ' + x.k.name + '  ' + Math.round(x.s); }).join('\n');
     return G.result(G.L('继承人考核结果|Heir Assessment Results'), G.L('参加者{n}人。\n{l}\n\n{w}胜出，成为你的继承人。|{n} took part.\n{l}\n\n{w} won and is now your heir.', { n: chosen.length, l: lines, w: win.name }), {}, G.dEnd(), '🏆');
   }

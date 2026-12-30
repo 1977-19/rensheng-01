@@ -3,8 +3,17 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.81';
+  G.VERSION = '3.0.82';
   G.CHANGELOG = [
+    { v: '3.0.82', d: '2026-12-29', items: [
+      ['🕶️', '暗卫·杀手行当回来了|Hidden Guard · Hitman Trade is back', '以前入行只在20-62岁且非元首时显示，当上主席就整类消失。现在改名「暗卫·杀手行当」，18-75岁都能入行，元首/红二代还能统领暗卫护卫清道。|Joining used to show only at ages 20-62 and never for heads of state, so the whole category vanished. Now renamed Hidden Guard · Hitman Trade, open at 18-75, and leaders/red heirs can command hidden guards.'],
+      ['👑', '40岁定继承人|Name your successor at 40', '当上国家主席等元首后，40岁可挑一个子女带在身边培养，民众认准这位继承人；结局页两人牵手头像同框。之后换继承人要耗国力、支持率大跌、舆论哗然。|As head of state, at 40 pick one child to keep beside you and groom; the public recognizes them, and the ending shows you hand in hand. Changing successor later costs national strength, support and a public uproar.'],
+      ['🧬', '天选继承人只看天生|Chosen heirs are born, not made', '修复继承人考试把普通女儿直接变成「天选继承人」的bug：考试胜出/被指定只是继承人，天选标记只在出生时决定，属性也不再被考试拉满。|Fixed the heir exam turning an ordinary daughter into a born “chosen heir”: winning/appointment makes an heir only; chosen status is set at birth, and stats are no longer maxed by the exam.'],
+      ['🌍', '统一世界巨额奖励|World-unification fortune', '统一世界后清算全球国库资产，个人获得几千万亿量级奖励，金额正常显示为京/万亿。|Unify the world and personally receive a fortune in the tens of thousands of trillions, displayed cleanly.'],
+      ['🎭', '出身专属大剧情包|Origin-exclusive story pack', '新增48个剧情：显赫出身张扬专属（红毯、私人飞机、拍卖举牌、游艇派对、国宴席位……），穷苦出身专属（第一双好鞋、学费、留守电话、路灯背书、回乡建设……），富二代/红二代可选接班、创业、仕途、艺术、公益等分化路线与结局，不再只花家里钱躺平。|48 new stories: flamboyant prestige exclusives (red carpet, private jet, auctions, yacht parties, state banquets), poor-origin exclusives (first good shoes, tuition, left-behind calls, streetlight studying, rebuilding hometown), and differentiated rich/red-heir paths and endings instead of just spending family money.'],
+      ['🏛️', '主席后代介绍对象|Matchmaking for a chairman’s descendant', '祖上是国家主席的红二代不与外国王子公主联姻；介绍低频（至少隔3年），在中南海、青瓦台等国家机关见面，对象以贤惠的普通家世、合唱团/教师/医护为主，特殊家世会触发额外剧情。|A chairman’s descendant never marries foreign royalty. Introductions are rare (3+ years apart), held in state organs like Zhongnanhai or the Blue House, mostly virtuous ordinary-family candidates — choir members, teachers, medics — with special backgrounds triggering extra plot.'],
+      ['💸', '经济数值再平衡|Economy rebalance', '一年事件变少；工资再降、生活与育儿成本再涨，普通工资家庭省吃俭用一年最多攒约5万；给子女零花钱每孩每年3000万亿封顶。|Fewer events per year; wages down again, living and childcare costs up, an ordinary wage family saves at most about 50k a year; child allowance capped at 3,000 trillion per child per year.']
+    ] },
     { v: '3.0.81', d: '2026-12-28', items: [
       ['☢️', '核武真正能用了|Nukes are finally usable', '之前“核打击”按钮要先用过一次才出现，已修好；没宣战也能直接核打击，对方常会递降书。科技不足80不再不能造，走黑市加价。新增核讹诈（逼对方称臣进贡）和核威慑（五年少被宣战），一次可造1/3枚。|The strike button used to appear only after a first strike — fixed. You can nuke without declaring war, and the victim often sues for terms. Low tech no longer blocks warheads (black market, higher price). New: nuclear blackmail and deterrence; build 1 or 3 at a time.'],
       ['💰', '有钱能使鬼推磨|Money moves mountains', '全部花你自己的钱：招兵买马（征兵/大扩军/雇佣军/军购装备）、安抚民心（发红包/庆典减税/收买媒体）、收买将领、使馆打点；对单个国家还能买盟约、买和平、收买敌军、资助反对派、直接买下或收为附庸。|All paid from your pocket: levies, mass mobilisation, mercenaries, arms; cash handouts, festivals, buying the media; bribing generals and embassies. Per nation: buy an alliance, buy peace, bribe officers, fund the opposition, buy it outright or as a vassal.'],

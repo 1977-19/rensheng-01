@@ -3,11 +3,12 @@
   'use strict';
   G.busy = false;
   function nRandom(a) {
-    if (a < 3) return G.ch(.5) ? 1 : 0;
-    if (a < 6) return G.ri(0, 1) + (G.ch(.3) ? 1 : 0);
-    if (a < 18) return G.ri(1, 2);
-    if (a < 65) return G.ri(1, 3);
-    return G.ri(1, 2);
+    // fewer events per year: mostly one, occasionally two
+    if (a < 3) return G.ch(.35) ? 1 : 0;
+    if (a < 6) return G.ch(.6) ? 1 : 0;
+    if (a < 18) return G.ch(.3) ? 2 : 1;
+    if (a < 65) return G.ch(.25) ? 2 : 1;
+    return 1;
   }
   G.pickRandomEvents = function (n) {
     var S = G.S, pool = G.EVL.filter(function (d) { return G.eligible(d, S); }), out = [];
@@ -43,6 +44,8 @@
       // random events
       var rnd = G.pickRandomEvents(nRandom(p.age));
       rnd.forEach(function (d) { Q.push({ id: d.id }); });
+      // soft cap: a year should not bury the player in events; drop excess non-system events from the end
+      if (Q.length > 7) { for (var qi = Q.length - 1; qi >= 0 && Q.length > 7; qi--) { var qd = G.EV[Q[qi].id]; if (!qd || !qd.sys) Q.splice(qi, 1); } }
       // process
       for (var i = 0; i < Q.length; i++) {
         if (S.dead) break;

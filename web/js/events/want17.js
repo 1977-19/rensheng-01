@@ -126,15 +126,12 @@
   }
   function crown(win, cands, boost, a, intro, res) {
     var p = P();
-    N.all(function (x) { return x.rel === 'child'; }).forEach(function (x) { x.heir = 0; }); win.heir = 1; win.chosen = 1; p.flags.heirY = S().year; p.heirPick = win.id;
-    if (boost) {
-      win.looks = Math.max(win.looks, G.ri(95, 100)); win.smarts = Math.max(win.smarts, Math.min(100, p.st.smarts + G.ri(4, 10))); win.eq = Math.max(win.eq, Math.min(100, p.st.eq + G.ri(3, 8))); win.health = Math.max(win.health, 92);
-      if (win.talents && win.talents.length < 2 && G.TALENTS) { var tt = G.pick(G.TALENTS.filter(function (t) { return !t.neg && win.talents.indexOf(t.id) < 0; })); if (tt) win.talents.push(tt.id); }
-    }
+    N.all(function (x) { return x.rel === 'child'; }).forEach(function (x) { x.heir = 0; }); win.heir = 1; win.heirExamWin = 1; /* chosen is born-only, exam/appointment must not set it */ p.flags.heirY = S().year; p.heirPick = win.id;
+    if (boost) { win.smarts = Math.min(100, win.smarts + 1); win.eq = Math.min(100, win.eq + 1); } // exam win = training, not born gift
     N.addAff(win, 15); cands.forEach(function (k) { if (k !== win) N.addAff(k, G.ri(-6, 0)); });
     G.major('{n}成为家业继承人|{n} became the heir', { n: win.name }); G.save('auto');
     var lines = res ? res.map(function (r, i) { return (i === 0 ? '✅ ' : '❌ ') + r.k.name + ' — ' + r.s + G.T('分|pts'); }).join('\n') : win.name;
-    return G.result(a.n, '{i}\n{n}脱颖而出{b}。\n{l}|{i}\n{n} came out on top{b}.\n{l}', { i: G.T(intro), n: win.name, b: boost ? '：倾国倾城，才华更胜于你|: stunning and more gifted than you' : '', l: lines }, [], '👑');
+    return G.result(a.n, '{i}\n{n}脱颖而出{b}。\n{l}|{i}\n{n} came out on top{b}.\n{l}', { i: G.T(intro), n: win.name, b: boost ? '，成为考核胜出的继承人（不是天选继承人）|, the exam-winning heir (not a born chosen heir)' : '，成为指定继承人（不是天选继承人）|, the appointed heir (not a born chosen heir)', l: lines }, [], '👑');
   }
   G.ACT_CATS.forEach(function (c) { (c.items || []).forEach(function (it) { if (it.id === 'w_heir') it.run = heirTest2; }); });
 
@@ -157,15 +154,43 @@
   /* ================= 领导人带孩子：接班人剧情（朝鲜/古巴/俄罗斯/中国式） ================= */
   var SOC = { cn: 1, kp: 1, cu: 1, ru: 1 };
   function leaderNow() { return G.isLeader && G.isLeader(); }
-  function cmp() { return N.rel('child').filter(function (k) { return k.alive && k.companion; })[0] || null; }
-  G.ACT_CATS.forEach(function (c) { if (c.id === 'nation') c.items.push({ id: 'cmp_pick', n: '挑一个孩子带在身边|Choose a Child to Accompany You', i: '🧒', e: 0, a: [25, 110], if: function () { return leaderNow() && !cmp() && N.rel('child').some(function (k) { return k.alive && N.age(k) >= 8 && N.age(k) <= 17; }); }, run: async function (a) {
-    var kids = N.rel('child').filter(function (k) { return k.alive && N.age(k) >= 8 && N.age(k) <= 17; });
-    var i = await G.UI.pick({ title: G.L('带谁出席公开场合？|Who appears at your side?'), text: G.L('被选中的孩子会频繁出现在阅兵、视察和会见外宾的场合，外界会把ta看作接班人。|The chosen child will appear at parades, inspections and state meetings, and the world will see them as your successor.'), items: kids.map(function (k) { return { t: k.name, sub: G.T('{a}岁|age {a}', { a: N.age(k) }) + ' · ' + G.T('智|Int') + Math.round(k.smarts) + ' ' + G.T('情|EQ') + Math.round(k.eq), npc: k }; }) });
-    if (i < 0) return 'cancel'; var k = kids[i]; k.companion = 1; k.cmpY = S().year; N.addAff(k, 10);
+  function cmp() { var id = P() && P().flags.stateHeirId, k = id && S().npcs[id]; if (k && k.alive) return k; return N.rel('child').filter(function (x) { return x.alive && x.companion; })[0] || null; }
+  function stateKids(exclude) { return N.rel('child').filter(function (x) { return x.alive && N.age(x) >= 6 && x !== exclude; }); }
+  function setStateHeir(k, changed) {
+    var p = P(), old = cmp();
+    N.rel('child').forEach(function (x) { x.companion = 0; x.stateHeir = 0; });
+    k.companion = 1; k.stateHeir = 1; k.cmpY = S().year; k.heir = 1;
+    p.flags.stateHeirId = k.id; p.heirPick = k.id;
+    if (!p.flags.publicHeirId) p.flags.publicHeirId = k.id;
+    if (changed && old && old !== k) {
+      var n = (p.flags.heirChangeN = (p.flags.heirChangeN || 0) + 1), pub = S().npcs[p.flags.publicHeirId];
+      nat().pow = clamp(nat().pow - (10 + n * 5), 5, 98);
+      if (S().conq) S().conq.support = clamp((S().conq.support == null ? 60 : S().conq.support) - (16 + n * 6), 0, 100);
+      G.addStat('fame', -(8 + n * 4), true); G.addStat('stress', 14); G.addStat('happy', -8);
+      N.addAff(old, -22); N.addAff(k, 4);
+      p.flags.heirContested = 1;
+      G.major('临阵换接班人，举国哗然|Successor changed; the nation is stunned');
+      G.log('舆论炸了：民众认定的接班人一直是{old}，国力与支持率大跌。|Public opinion erupted: people had long recognised {old} as successor; national strength and support plunged.', { old: pub ? pub.name : old.name });
+    } else N.addAff(k, 10);
     N.rel('child').forEach(function (x) { if (x !== k) N.addAff(x, -G.ri(3, 8)); });
-    G.major('{n}开始陪你出席公开场合|{n} began to appear at your side', { n: k.name });
-    return G.result(a.n, '{n}穿着小号的制服站在你身边。第二天，外媒的头条都在猜：这是不是下一任？|{n} stood beside you in a small uniform. By the next morning foreign media were asking: is this the next leader?', { n: k.name }, [], a.i);
-  } }); });
+  }
+  G.ACT_CATS.forEach(function (c) { if (c.id !== 'nation') return;
+    c.items.push({ id: 'cmp_pick', n: '40岁定继承人：挑一个子女带在身边|At 40: Choose a Child as Successor', i: '👑', e: 0, a: [40, 110], if: function () { return leaderNow() && P().age >= 40 && !cmp() && stateKids().length; }, run: async function (a) {
+      var kids = stateKids();
+      var i = await G.UI.pick({ title: G.L('选谁做继承人，带在身边？|Who is your successor, at your side?'), text: G.L('只能选一个。ta会出席阅兵、视察、会见外宾，民众会认定ta是接班人；以后再换，要耗国力、惹大舆论。结局页会是你们牵手的头像。|Choose only one. They will appear at parades, inspections and state meetings; the public will recognise them as successor. Changing later costs national strength and causes an uproar. The ending shows you holding hands.'), items: kids.map(function (x) { return { t: x.name, sub: G.T('{a}岁|age {a}', { a: N.age(x) }) + ' · ' + G.T('智|Int') + Math.round(x.smarts) + ' ' + G.T('情|EQ') + Math.round(x.eq) + (x.chosen ? ' · ' + G.T('天选继承人|born chosen heir') : ''), npc: x }; }) });
+      if (i < 0) return 'cancel'; var x = kids[i]; setStateHeir(x, false);
+      G.major('{n}被定为继承人，带在身边|{n} named successor and kept at your side', { n: x.name });
+      return G.result(a.n, '{n}站在你身边，牵着你的手走过红毯。第二天全国头条都在说：接班人定了。|{n} stood beside you, holding your hand down the red carpet. Next day every headline said: the successor is chosen.', { n: x.name }, [], a.i);
+    } });
+    c.items.push({ id: 'cmp_change', n: '更换继承人（耗国力·舆论大）|Change Successor (costly, uproar)', i: '⚠️', e: 0, a: [40, 110], if: function () { return leaderNow() && P().age >= 40 && !!cmp() && stateKids(cmp()).length; }, run: async function (a) {
+      var old = cmp(), pub = S().npcs[P().flags.publicHeirId] || old;
+      if (!(await G.UI.confirm(G.L(a.n), G.L('民众认定的接班人是{old}。现在换人会大耗国力、支持率暴跌、舆论哗然，{old}也会恨你。确定换吗？|The public recognises {old} as successor. Changing now drains national strength, crashes support, causes an uproar, and {old} will resent you. Sure?', { old: pub.name })))) return 'cancel';
+      var kids = stateKids(old);
+      var i = await G.UI.pick({ title: G.L('换成谁？|Change to whom?'), items: kids.map(function (x) { return { t: x.name, sub: G.T('{a}岁|age {a}', { a: N.age(x) }), npc: x }; }) });
+      if (i < 0) return 'cancel'; var x = kids[i]; setStateHeir(x, true);
+      return G.result(a.n, '你宣布改立{n}。镜头扫过{old}的脸，全国都在议论：为什么换？国力与支持率应声大跌。|You announced {n} instead. Cameras caught {old}\'s face; the whole country asked why. Strength and support fell at once.', { n: x.name, old: old.name }, [], a.i);
+    } });
+  });
   function evK(id, zh, en, icon, t, o) { return { id: id, sys: 1, title: zh + '|' + en, icon: icon, t: t, o: o }; }
   function k(c) { return c.npc; }
   G.evs([
@@ -205,8 +230,8 @@
     if (leaderNow()) {
       if (SOC[p.country]) { nat().pow = clamp(nat().pow + 1.6, 5, 98); if (Q) for (var i = Q.length - 1; i >= 0; i--) if (Q[i] && (Q[i].id === 'nat_riot' || Q[i].id === 'nat_debt')) Q.splice(i, 1); }
       var c = cmp();
-      if (c && Q) { var a = N.age(c); if (a >= 18 && !c.heir) { c.heir = 1; c.titled = 1; G.major('{n}被正式确立为接班人|{n} was formally named successor', { n: c.name }); G.log('{n}已成年，被正式确立为接班人。|{n} came of age and was formally named successor.', { n: c.name }); } else if (a < 18 && G.ch(.4)) Q.push({ id: G.pick(CMP), nid: c.id }); }
-    } else { var cc = cmp(); if (cc) cc.companion = 0; }
+      if (c && Q) { var a = N.age(c); if (a >= 18 && !c.heir) { c.heir = 1; c.titled = 1; G.major('{n}被正式确立为接班人|{n} was formally named successor', { n: c.name }); G.log('{n}已成年，被正式确立为接班人。|{n} came of age and was formally named successor.', { n: c.name }); } else if (G.ch(a < 18 ? .4 : .22)) Q.push({ id: G.pick(CMP), nid: c.id }); }
+    }
     return r;
   };
 

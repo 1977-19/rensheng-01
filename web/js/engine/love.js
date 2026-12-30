@@ -29,7 +29,7 @@
     if (p.jail) return;
     // admirers
     if (p.age >= 14 && p.age <= 75) {
-      var n = Math.min(N.partner() ? 1 : 3, G.poisson(LO.admirerRate() * .38));
+      var n = Math.min(1, G.poisson(LO.admirerRate() * .2)); // fewer events per year
       for (var i = 0; i < n; i++) {
         var tags = [], et = LO.eliteTags();
         if (p.age >= 18 && et.length && G.ch(.15 + N.netWorthScore() * .25 + p.st.fame / 300)) tags.push(G.pick(et));

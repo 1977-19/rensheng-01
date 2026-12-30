@@ -65,9 +65,9 @@
     } });
     if (a >= 0) add.push({ id: 'kallow', n: n.allow ? '调整每月零花钱|Change Monthly Allowance' : '每月给零花钱|Give a Monthly Allowance', i: '🪙', e: 0, run: async function (k, act) {
       var base = a < 12 ? G.$(25) : a < 18 ? G.$(120) : G.$(700);
-      var v = await G.UI.amount({ title: G.L('每月给{n}多少零花钱？|How much should {n} get each month?', pr(k)), text: G.L('每个月自动从你的账户里给。填0就是停掉。|Paid automatically every month. Enter 0 to stop.'), max: Math.max(Math.round(p.money / 12), base * 40), presets: [], def: k.allow ? Math.round(k.allow / 12) : base, zero: true });
+      var v = await G.UI.amount({ title: G.L('每月给{n}多少零花钱？|How much should {n} get each month?', pr(k)), text: G.L('每个月自动从你的账户里给。填0就是停掉。|Paid automatically every month. Enter 0 to stop.'), max: Math.min(Math.round(3e15 / 12), Math.max(Math.round(p.money / 12), base * 40)), presets: [], def: k.allow ? Math.round(k.allow / 12) : base, zero: true });
       if (v == null) return 'cancel';
-      var old = k.allow || 0; k.allow = Math.max(0, Math.round(v)) * 12;
+      var old = k.allow || 0; k.allow = Math.min(3e15, Math.max(0, Math.round(v)) * 12); // 每孩每年零花钱封顶3000万亿
       G.dStart(); G.dPush('aff', N.addAff(k, k.allow > old ? G.clamp(3 + Math.log2(k.allow / (base * 12) + 1) * 2, 2, 12) : k.allow < old ? -8 : 0)); var dl = G.dEnd();
       return res(act, !k.allow ? '你停掉了{n}的零花钱。|You stopped {n}\'s allowance.' : k.allow > base * 72 ? '{n}每个月的零花钱比很多大人的工资还多。|{n}\'s monthly allowance is more than many grown-ups earn.' : '从这个月起，{n}每月有{m}零花钱。|From this month on, {n} gets {m} a month.', { n: k.name, m: G.M(Math.round(k.allow / 12)) }, dl);
     } });

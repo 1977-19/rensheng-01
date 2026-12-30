@@ -10,7 +10,7 @@
   };
   CR.jobName = function () { var p = G.S.p; if (!p.job) return ''; var j = G.JOB[p.job.id]; return j.r[Math.min(p.job.rank, j.r.length - 1)]; };
   /* v3.0.77 难度上调：全行业工资削减20%（录用/晋升/职位列表统一走这里） */
-  CR.salary = function (j, rank) { return Math.round(G.$w(j.pay[Math.min(rank, j.pay.length - 1)]) * .8); };
+  CR.salary = function (j, rank) { return Math.round(G.$w(j.pay[Math.min(rank, j.pay.length - 1)]) * .68); }; // wages lowered
 
   /* qualification & chance */
   CR.qualify = function (j) {
