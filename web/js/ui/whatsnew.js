@@ -3,8 +3,13 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.82';
+  G.VERSION = '3.0.83';
   G.CHANGELOG = [
+    { v: '3.0.83', d: '2026-12-30', items: [
+      ['👑', '继承人带身边：自动弹出|Successor at your side: now automatic', '中国国家主席/朝鲜最高领导人满40岁自动弹出选子女带在身边定继承人，不再藏在治国理政菜单里；40岁后才当上、孩子满6岁那年也会弹，推迟明年再提醒。继承人接班后当主席/最高领导人满40，同样自动弹带下一代。|China\'s State President / North Korea\'s Supreme Leader now gets an automatic prompt at 40 to choose a child (6+) to groom as successor — no longer buried in a menu. It also fires if you take power after 40 or when a child turns 6; postponing reminds you next year. A successor who later rules gets the same prompt for the next generation.'],
+      ['🎭', '不同子女，不同剧情|Different children, different stories', '天选继承人、聪慧、胆小怕生、叛逆不想接班、嘴甜讨喜、沉稳踏实——六类孩子跟在身边各有专属剧情链，再加上阅兵、会见外宾、外媒猜测、元老疑虑等原有事件。选谁，故事就不一样。|Born chosen, brilliant, shy, rebellious, sweet-talking or steady — six kinds of children each get their own story chain at your side, alongside parades, foreign guests, media speculation and doubting elders. Who you pick changes the story.'],
+      ['👨‍👧', '子女页显示接班人培养|Successor training on the child page', '被选子女资料页常驻显示「跟在国家主席/最高领导人身边·接班人培养中」、开始年份、已跟随年数和培养类型，经历记入人生经历；换继承人后旧的显示已结束。|The chosen child\'s page now shows “at the President/Supreme Leader\'s side · successor in training”, start year, years followed and training type, with events in their life record; a replaced successor shows as ended.']
+    ] },
     { v: '3.0.82', d: '2026-12-29', items: [
       ['🕶️', '暗卫·杀手行当回来了|Hidden Guard · Hitman Trade is back', '以前入行只在20-62岁且非元首时显示，当上主席就整类消失。现在改名「暗卫·杀手行当」，18-75岁都能入行，元首/红二代还能统领暗卫护卫清道。|Joining used to show only at ages 20-62 and never for heads of state, so the whole category vanished. Now renamed Hidden Guard · Hitman Trade, open at 18-75, and leaders/red heirs can command hidden guards.'],
       ['👑', '40岁定继承人|Name your successor at 40', '当上国家主席等元首后，40岁可挑一个子女带在身边培养，民众认准这位继承人；结局页两人牵手头像同框。之后换继承人要耗国力、支持率大跌、舆论哗然。|As head of state, at 40 pick one child to keep beside you and groom; the public recognizes them, and the ending shows you hand in hand. Changing successor later costs national strength, support and a public uproar.'],

@@ -151,17 +151,37 @@
     return r;
   };
 
-  /* ================= 领导人带孩子：接班人剧情（朝鲜/古巴/俄罗斯/中国式） ================= */
+  /* ================= 领导人带孩子：接班人剧情（中国/朝鲜专属，40岁自动弹出） ================= */
   var SOC = { cn: 1, kp: 1, cu: 1, ru: 1 };
   function leaderNow() { return G.isLeader && G.isLeader(); }
-  function cmp() { var id = P() && P().flags.stateHeirId, k = id && S().npcs[id]; if (k && k.alive) return k; return N.rel('child').filter(function (x) { return x.alive && x.companion; })[0] || null; }
+  function cnkp() { var p = P(); return !!(p && (p.country === 'cn' || p.country === 'kp')); }
+  function leaderTitle() { return P() && P().country === 'kp' ? '最高领导人|Supreme Leader' : '国家主席|State President'; }
+  function cmp() { var id = P() && P().flags.stateHeirId, k = id && S().npcs[id]; if (k && k.alive && k.rel === 'child') return k; return N.rel('child').filter(function (x) { return x.alive && x.companion; })[0] || null; }
   function stateKids(exclude) { return N.rel('child').filter(function (x) { return x.alive && N.age(x) >= 6 && x !== exclude; }); }
+  /* 不同子女，不同剧情：按天赋/性格/属性定型，选定后固定走自己那条线 */
+  function cmpTypeOf(k) {
+    if (k.cmpType) return k.cmpType;
+    var t;
+    if (k.chosen) t = 'chosen';
+    else if (['rebel', 'free', 'cynic', 'hot'].indexOf(k.pers) >= 0 || (k.aff != null && k.aff < 35)) t = 'rebel';
+    else if (['shy', 'anxious', 'gentle', 'loner'].indexOf(k.pers) >= 0 || (k.eq || 50) < 35) t = 'shy';
+    else if (['sweet', 'cheer', 'social', 'funny', 'kind'].indexOf(k.pers) >= 0 || (k.eq || 50) >= 80) t = 'sweet';
+    else if ((k.smarts || 50) >= 75 || ['nerd', 'perfect', 'ambit', 'scheme'].indexOf(k.pers) >= 0) t = 'smart';
+    else t = 'steady';
+    return t;
+  }
+  var CMP_TYPE_N = { chosen: '天选继承人|born chosen heir', smart: '聪慧过人|brilliant', shy: '胆小怕生|shy', rebel: '叛逆不想接班|rebellious', sweet: '嘴甜讨喜|sweet-talking', steady: '沉稳踏实|steady' };
+  function kidLog(k, t, prm) { if (G.kidLog) G.kidLog(k, t, prm || {}); }
   function setStateHeir(k, changed) {
     var p = P(), old = cmp();
-    N.rel('child').forEach(function (x) { x.companion = 0; x.stateHeir = 0; });
-    k.companion = 1; k.stateHeir = 1; k.cmpY = S().year; k.heir = 1;
-    p.flags.stateHeirId = k.id; p.heirPick = k.id;
-    if (!p.flags.publicHeirId) p.flags.publicHeirId = k.id;
+    N.rel('child').forEach(function (x) {
+      if (x !== k && (x.companion || x.stateHeir)) { x.cmpEndY = S().year; kidLog(x, '不再跟在{t}身边，接班人培养结束|No longer at the {t}\'s side; successor training ended', { t: leaderTitle() }); }
+      x.companion = 0; x.stateHeir = 0;
+    });
+    k.companion = 1; k.stateHeir = 1; k.cmpY = S().year; k.cmpEndY = null; k.cmpCountry = p.country; k.cmpType = cmpTypeOf(k); k.cmpStage = k.cmpStage || 0; k.heir = 1;
+    p.flags.stateHeirId = k.id; p.heirPick = k.id; p.flags.cmpPostponeY = 0;
+    if (!p.flags.publicHeirId || !changed) p.flags.publicHeirId = k.id;
+    kidLog(k, '被定为继承人，开始跟在{t}身边培养|Named successor and began training at the {t}\'s side', { t: leaderTitle() });
     if (changed && old && old !== k) {
       var n = (p.flags.heirChangeN = (p.flags.heirChangeN || 0) + 1), pub = S().npcs[p.flags.publicHeirId];
       nat().pow = clamp(nat().pow - (10 + n * 5), 5, 98);
@@ -174,23 +194,64 @@
     } else N.addAff(k, 10);
     N.rel('child').forEach(function (x) { if (x !== k) N.addAff(x, -G.ri(3, 8)); });
   }
+  function pickStateHeir(changed, exclude) {
+    var kids = stateKids(exclude);
+    return G.UI.pick({ title: G.L('选谁做继承人，带在身边？|Who is your successor, at your side?'), text: G.L('只能选一个。ta会出席阅兵、视察、会见外宾，民众会认定ta是接班人；不同孩子性格不同，跟在身边的剧情也不同。以后再换，要耗国力、惹大舆论。结局页会是你们牵手的头像。|Choose only one. They will appear at parades, inspections and state meetings; the public will recognise them as successor, and each child\'s story at your side differs by temperament. Changing later costs national strength and causes an uproar. The ending shows you holding hands.'), items: kids.map(function (x) { return { t: x.name, sub: G.T('{a}岁|age {a}', { a: N.age(x) }) + ' · ' + G.T('智|Int') + Math.round(x.smarts) + ' ' + G.T('情|EQ') + Math.round(x.eq) + ' · ' + G.T(CMP_TYPE_N[cmpTypeOf(x)]), npc: x }; }) }).then(function (i) { return i < 0 ? null : kids[i]; });
+  }
+  /* 自动弹出条件：中国/朝鲜 + 最高领导人 + 满40 + 有6岁以上子女 + 还没定继承人 + 没推迟到明年 */
+  function cmpAutoEligible() {
+    var p = P(); if (!p || S().dead) return false;
+    return cnkp() && leaderNow() && p.age >= 40 && !cmp() && stateKids().length > 0 && (p.flags.cmpPostponeY || 0) <= S().year && p.flags.cmpAutoY !== S().year;
+  }
+  G.cmpAutoEligible = cmpAutoEligible; G.cmpTypeOf = cmpTypeOf;
+  G.evs([
+    { id: 'cmp_auto', sys: 1, title: '定继承人，带在身边|Name Your Successor', icon: '👑',
+      prep: function (c) { if (!cmpAutoEligible()) return false; P().flags.cmpAutoY = S().year; c.prm.t = leaderTitle(); },
+      t: '你已是{t}，也过了四十岁。朝野都在等一件事：把哪个孩子带在身边培养，让全国认准这位接班人？|You are the {t} and past forty. The whole country waits: which child will you keep at your side and groom as successor?',
+      o: [
+        { t: '现在就选一个子女带在身边|Choose a child now', run: async function (c) {
+            var x = await pickStateHeir(false);
+            if (!x) { P().flags.cmpPostponeY = S().year + 1; return '你把名单合上了。明年，朝野还会再问。|You closed the list. Next year, they will ask again.'; }
+            setStateHeir(x, false);
+            G.major('{n}被定为继承人，带在身边|{n} named successor and kept at your side', { n: x.name });
+            return G.L('{n}站在你身边，牵着你的手走过红毯。第二天全国头条都在说：接班人定了。|{n} stood beside you, holding your hand down the red carpet. Next day every headline said: the successor is chosen.', { n: x.name });
+          } },
+        { t: '明年再说|Next year', run: function () { P().flags.cmpPostponeY = S().year + 1; return '你摆摆手：“孩子还小，明年再议。”底下的人交换了个眼神，没人敢接话。|You waved it off: “The children are young; next year.” No one dared reply.'; } }
+      ] }
+  ]);
   G.ACT_CATS.forEach(function (c) { if (c.id !== 'nation') return;
-    c.items.push({ id: 'cmp_pick', n: '40岁定继承人：挑一个子女带在身边|At 40: Choose a Child as Successor', i: '👑', e: 0, a: [40, 110], if: function () { return leaderNow() && P().age >= 40 && !cmp() && stateKids().length; }, run: async function (a) {
-      var kids = stateKids();
-      var i = await G.UI.pick({ title: G.L('选谁做继承人，带在身边？|Who is your successor, at your side?'), text: G.L('只能选一个。ta会出席阅兵、视察、会见外宾，民众会认定ta是接班人；以后再换，要耗国力、惹大舆论。结局页会是你们牵手的头像。|Choose only one. They will appear at parades, inspections and state meetings; the public will recognise them as successor. Changing later costs national strength and causes an uproar. The ending shows you holding hands.'), items: kids.map(function (x) { return { t: x.name, sub: G.T('{a}岁|age {a}', { a: N.age(x) }) + ' · ' + G.T('智|Int') + Math.round(x.smarts) + ' ' + G.T('情|EQ') + Math.round(x.eq) + (x.chosen ? ' · ' + G.T('天选继承人|born chosen heir') : ''), npc: x }; }) });
-      if (i < 0) return 'cancel'; var x = kids[i]; setStateHeir(x, false);
+    c.items.push({ id: 'cmp_pick', n: '40岁定继承人：挑一个子女带在身边|At 40: Choose a Child as Successor', i: '👑', e: 0, a: [40, 110], if: function () { return cnkp() && leaderNow() && P().age >= 40 && !cmp() && stateKids().length; }, run: async function (a) {
+      var x = await pickStateHeir(false);
+      if (!x) return 'cancel';
+      setStateHeir(x, false);
       G.major('{n}被定为继承人，带在身边|{n} named successor and kept at your side', { n: x.name });
       return G.result(a.n, '{n}站在你身边，牵着你的手走过红毯。第二天全国头条都在说：接班人定了。|{n} stood beside you, holding your hand down the red carpet. Next day every headline said: the successor is chosen.', { n: x.name }, [], a.i);
     } });
-    c.items.push({ id: 'cmp_change', n: '更换继承人（耗国力·舆论大）|Change Successor (costly, uproar)', i: '⚠️', e: 0, a: [40, 110], if: function () { return leaderNow() && P().age >= 40 && !!cmp() && stateKids(cmp()).length; }, run: async function (a) {
+    c.items.push({ id: 'cmp_change', n: '更换继承人（耗国力·舆论大）|Change Successor (costly, uproar)', i: '⚠️', e: 0, a: [40, 110], if: function () { return cnkp() && leaderNow() && P().age >= 40 && !!cmp() && stateKids(cmp()).length; }, run: async function (a) {
       var old = cmp(), pub = S().npcs[P().flags.publicHeirId] || old;
       if (!(await G.UI.confirm(G.L(a.n), G.L('民众认定的接班人是{old}。现在换人会大耗国力、支持率暴跌、舆论哗然，{old}也会恨你。确定换吗？|The public recognises {old} as successor. Changing now drains national strength, crashes support, causes an uproar, and {old} will resent you. Sure?', { old: pub.name })))) return 'cancel';
-      var kids = stateKids(old);
-      var i = await G.UI.pick({ title: G.L('换成谁？|Change to whom?'), items: kids.map(function (x) { return { t: x.name, sub: G.T('{a}岁|age {a}', { a: N.age(x) }), npc: x }; }) });
-      if (i < 0) return 'cancel'; var x = kids[i]; setStateHeir(x, true);
+      var x = await pickStateHeir(true, old);
+      if (!x) return 'cancel';
+      setStateHeir(x, true);
       return G.result(a.n, '你宣布改立{n}。镜头扫过{old}的脸，全国都在议论：为什么换？国力与支持率应声大跌。|You announced {n} instead. Cameras caught {old}\'s face; the whole country asked why. Strength and support fell at once.', { n: x.name, old: old.name }, [], a.i);
     } });
   });
+  /* 子女页面：接班人培养状态常驻显示 */
+  var cmpInfo = G.npcInfo;
+  if (cmpInfo) G.npcInfo = function (n) {
+    var rows = cmpInfo.apply(this, arguments) || [];
+    try {
+      if (n && n.rel === 'child' && (n.stateHeir || n.companion || n.cmpY)) {
+        var title = n.cmpCountry === 'kp' ? '最高领导人|Supreme Leader' : '国家主席|State President';
+        var val;
+        if ((n.stateHeir || n.companion) && n.alive) val = G.L('👑 跟在{t}身边 · 接班人培养中（{y}年起，已跟随{n}年）|👑 At the {t}\'s side · successor in training (since {y}, {n} years)', { t: title, y: n.cmpY || S().year, n: Math.max(0, S().year - (n.cmpY || S().year)) });
+        else val = G.L('曾跟在{t}身边培养（{y}—{e}），已结束|Formerly trained at the {t}\'s side ({y}–{e}), ended', { t: title, y: n.cmpY || '?', e: n.cmpEndY || S().year });
+        rows.unshift(['接班人培养|Successor training', val]);
+        if (n.cmpType) rows.splice(1, 0, ['培养类型|Training type', G.T(CMP_TYPE_N[n.cmpType] || n.cmpType)]);
+      }
+    } catch (e) { }
+    return rows;
+  };
   function evK(id, zh, en, icon, t, o) { return { id: id, sys: 1, title: zh + '|' + en, icon: icon, t: t, o: o }; }
   function k(c) { return c.npc; }
   G.evs([
@@ -223,6 +284,51 @@
       { t: '带病出席，不能让外界起疑|Attend anyway; the world must not suspect', run: function (c) { var n = k(c); n.health = clamp((n.health || 80) - 8, 1, 100); N.addAff(n, -8); nat().pow = clamp(nat().pow + 1, 5, 98); return '孩子咬着牙撑过了全场，但回家后哭了。|The child gritted their teeth through it, then cried at home.'; } }])
   ]);
   function nat() { var p = P(); return p.nat || (p.nat = { pow: 50, eco: 0, mil: 0, edu: 0, wel: 0, dip: 0 }); }
+
+  /* 不同子女的专属剧情：每类两段，按阶段推进，不共用文本 */
+  function evT(type, stage, zh, en, icon, t, o) {
+    return { id: 'cmpT_' + type + stage, sys: 1, title: zh + '|' + en, icon: icon, t: t, o: o.map(function (x) {
+      return { t: x[0], run: function (c) { var n = k(c); if (n) { n.cmpStage = Math.max(n.cmpStage || 0, stage); kidLog(n, zh + '|' + en); } return x[1](c, n); } };
+    }) };
+  }
+  G.evs([
+    evT('chosen', 1, '天选之子的第一课', 'The Chosen One\'s First Lesson', '🌟', '{n}第一次坐在你身后听完整场会议，散会后把每个人的立场复述得一字不差。老臣们交换眼神：这孩子，天生是干这个的。|{n} sat through a full meeting behind you, then recited every position word for word. The elders exchanged looks: this child was born for it.', [
+      ['当众夸ta，让朝野看清|Praise them publicly', function (c, n) { N.addAff(n, 6); nat().pow = clamp(nat().pow + 2, 5, 98); G.addStat('fame', 4); return '你的夸奖传遍朝野，{n}的名字第一次和“接班人”绑在了一起。|Your praise spread; {n}\'s name was bound to “successor” for the first time.'.replace('{n}', n.name); }],
+      ['私下敲打：天赋不是护身符|Warn them privately: talent is no shield', function (c, n) { n.eq = clamp(n.eq + 3, 1, 100); N.addAff(n, 2); return '{n}收起了得意，认真点了点头。|{n} put away the pride and nodded seriously.'.replace('{n}', n.name); }]]),
+    evT('chosen', 2, '天选者的影子', 'In the Chosen One\'s Shadow', '🌑', '有人开始绕过你，直接去讨好{n}。送礼的、递话的、表忠心的，排到了官邸门口。|People began bypassing you to court {n} directly — gifts, messages, pledges of loyalty at the residence gate.', [
+      ['严惩讨好者，立规矩|Punish the courtiers, set the rule', function (c, n) { nat().pow = clamp(nat().pow + 2, 5, 98); G.addStat('karma', -2); return '官邸门口清净了。{n}看着你，学会了什么叫威严。|The gate went quiet. {n} learned what authority looks like.'.replace('{n}', n.name); }],
+      ['默许，让ta学着收人心|Allow it; let them learn to win hearts', function (c, n) { n.eq = clamp(n.eq + 4, 1, 100); nat().pow = clamp(nat().pow - 1, 5, 98); return '{n}把名单记得清清楚楚，谁真心谁假意，ta分得比你还清。|{n} kept the list and told true loyalty from false better than you.'.replace('{n}', n.name); }]]),
+    evT('smart', 1, '小参谋', 'The Little Adviser', '🧠', '一份报告里的数据对不上，秘书们查了半天，{n}瞄了一眼就指出了错处。|Figures in a report did not add up; after half a day of checking, {n} glanced once and found the error.', [
+      ['让ta列席旁听重大会议|Let them sit in on major meetings', function (c, n) { n.smarts = clamp(n.smarts + 3, 1, 100); nat().pow = clamp(nat().pow + 1, 5, 98); return '{n}的笔记本越记越厚，问题越问越准。|{n}\'s notebook grew thicker, the questions sharper.'.replace('{n}', n.name); }],
+      ['先去基层历练，别只会算数|Send them to the grassroots first', function (c, n) { n.eq = clamp(n.eq + 3, 1, 100); N.addAff(n, 3); return '{n}在县里待了几个月，回来时晒黑了，也懂事了。|Months in a county town: {n} came back tanned and wiser.'.replace('{n}', n.name); }]]),
+    evT('smart', 2, '和父亲/母亲辩论', 'Debating the Leader', '⚖️', '{n}当着一屋子人的面，反驳了你刚拍板的方案，理由一条比一条硬。屋里静得能听见空调声。|In front of a full room, {n} refuted the plan you had just approved, point by hard point. The room went silent.', [
+      ['采纳ta的意见|Adopt their view', function (c, n) { nat().pow = clamp(nat().pow + 3, 5, 98); N.addAff(n, 8); return '方案改了，效果出奇地好。老臣们说：虎父无犬子。|The revised plan worked beautifully. “Like parent, like child,” said the elders.'.replace('{n}', n.name); }],
+      ['压下去：这里我说了算|Shut it down: I decide here', function (c, n) { N.addAff(n, -8); nat().pow = clamp(nat().pow - 1, 5, 98); return '{n}低头退下，那天之后再没在会上开过口。|{n} bowed out and never spoke in meetings again.'.replace('{n}', n.name); }]]),
+    evT('shy', 1, '躲在身后的孩子', 'The Child Behind You', '🐣', '国宴上灯光太亮、人太多，{n}一直攥着你的衣角，敬酒的人走近一步，ta就往你身后缩一步。|At the state banquet the lights were bright and the crowd thick; {n} clutched your sleeve and shrank behind you at every toast.', [
+      ['牵着ta，一桌一桌慢慢认人|Hold their hand, meet people slowly', function (c, n) { n.eq = clamp(n.eq + 4, 1, 100); N.addAff(n, 8); return '走到最后一桌时，{n}已经能小声说“您好”了。|By the last table, {n} could whisper a hello.'.replace('{n}', n.name); }],
+      ['让ta提前离席休息|Let them leave early to rest', function (c, n) { N.addAff(n, 5); G.addStat('fame', -2); return '{n}松了口气。外媒的标题是：接班人缺席国宴。|{n} breathed again. Foreign headlines: “Successor absent from banquet.”'.replace('{n}', n.name); }]]),
+    evT('shy', 2, '第一次独自发言', 'First Speech Alone', '🎤', '纪念活动要{n}独自上台讲三分钟。ta把稿子背了二十遍，临上台前手心全是汗，回头看你。|{n} must speak alone for three minutes at a ceremony. Twenty rehearsals in, palms sweating, they look back at you.', [
+      ['点头：去吧，我在台下|Nod: go, I am right here', function (c, n) { n.eq = clamp(n.eq + 5, 1, 100); nat().pow = clamp(nat().pow + 2, 5, 98); N.addAff(n, 6); return '声音起初发抖，后来稳了。掌声里，{n}第一次没有躲。|The voice shook, then steadied. In the applause, {n} did not hide for once.'.replace('{n}', n.name); }],
+      ['替ta讲完这场|Speak in their place', function (c, n) { N.addAff(n, 2); n.eq = clamp(n.eq - 2, 1, 100); return '场面圆满了。只是{n}低着头，觉得自己又搞砸了。|The ceremony was saved. {n} hung their head, feeling they had failed again.'.replace('{n}', n.name); }]]),
+    evT('rebel', 1, '“我不想接班”', '“I Don\'t Want the Throne”', '🔥', '{n}把礼服往椅子上一摔：“我不想接班。我想去搞乐队/画画/环游世界，凭什么我的人生要被你们安排？”|{n} threw the formal outfit on a chair: “I don\'t want to succeed you. I want my own life — why is mine already arranged?”', [
+      ['关起门谈：给你三年自由|Talk behind closed doors: three free years', function (c, n) { N.addAff(n, 10); n.eq = clamp(n.eq + 2, 1, 100); return '{n}愣住了，没想到你会松口。三年后ta回来时，眼神不一样了。|{n} froze, not expecting you to yield. Three years later they returned with different eyes.'.replace('{n}', n.name); }],
+      ['没得商量，这是你的命|No negotiation. This is your fate', function (c, n) { N.addAff(n, -14); G.addStat('stress', 6); return '{n}摔门而去。第二天出席活动时，ta全程冷着脸，照片传遍了外网。|{n} slammed the door. At the next event their frozen face went viral abroad.'.replace('{n}', n.name); }]]),
+    evT('rebel', 2, '离家出走的接班人', 'The Successor Runs Away', '🏃', '深夜警卫来报：{n}翻墙出去了，只留了张字条——“别找我，我去看看真实的世界。”|Guards report at midnight: {n} climbed the wall, leaving a note — “Don\'t look for me. I\'m going to see the real world.”', [
+      ['派人暗中保护，不抓回来|Protect them secretly, do not drag them back', function (c, n) { N.addAff(n, 8); n.eq = clamp(n.eq + 4, 1, 100); nat().pow = clamp(nat().pow - 1, 5, 98); return '一个月后{n}自己回来了，瘦了一圈，话却多了：“原来外面是这样的。”|A month later {n} returned thinner and talkative: “So that\'s the outside world.”'.replace('{n}', n.name); }],
+      ['全城搜捕，抓回来关禁闭|Citywide search; bring them back and ground them', function (c, n) { N.addAff(n, -16); nat().pow = clamp(nat().pow + 1, 5, 98); G.addStat('fame', -4); return '人抓回来了，心跑得更远了。父子/母女之间，隔了一堵墙。|The child was back; the heart was farther than ever. A wall stood between you.'.replace('{n}', n.name); }]]),
+    evT('sweet', 1, '人见人爱的接班人', 'Everyone\'s Favourite', '🍬', '{n}跟谁都能聊：警卫的孩子上几年级、厨师老家的方言、外国大使的狗叫什么，ta全记得。官邸上下没人不喜欢ta。|{n} charms everyone: the guard\'s kid\'s grade, the cook\'s hometown dialect, the ambassador\'s dog\'s name — all remembered. The whole residence adores them.', [
+      ['带ta多见外宾，发挥天赋|Bring them to meet foreign guests', function (c, n) { n.eq = clamp(n.eq + 3, 1, 100); nat().pow = clamp(nat().pow + 2, 5, 98); G.addStat('fame', 3); return '大使们回去都说：这个国家的下一代，了不得。|Ambassadors went home saying: this country\'s next generation is remarkable.'.replace('{n}', n.name); }],
+      ['提醒ta：讨喜不等于治国|Remind them: charm is not governing', function (c, n) { n.smarts = clamp(n.smarts + 2, 1, 100); N.addAff(n, 2); return '{n}笑嘻嘻地应了，转头把你的话记在了小本子上。|{n} grinned, agreed, and wrote your words in a little notebook.'.replace('{n}', n.name); }]]),
+    evT('sweet', 2, '替你挡酒的人', 'Shielding You at the Table', '🥂', '宴会上有人借敬酒试探你的底线，{n}笑眯眯地接过话头，三言两语把话题带到了对方家乡的美食上，全桌都笑了。|At a banquet someone probed your red lines over a toast; {n} smilingly steered the talk to the guest\'s hometown food and the whole table laughed.', [
+      ['事后夸ta：有外交官的料|Praise them: born diplomat', function (c, n) { N.addAff(n, 7); n.eq = clamp(n.eq + 3, 1, 100); return '{n}得意地眨眨眼：“跟您学的。”|{n} winked: “Learned it from you.”'.replace('{n}', n.name); }],
+      ['警告ta别自作主张|Warn them not to improvise', function (c, n) { N.addAff(n, -5); return '{n}的笑僵了一下，低头应了声“是”。|{n}\'s smile froze; they bowed their head: “Yes.”'.replace('{n}', n.name); }]]),
+    evT('steady', 1, '一步一个脚印', 'One Steady Step at a Time', '🧱', '{n}不抢风头，每天准时出现在你身边，记笔记、跑腿、听汇报。有人说ta太普通，你却注意到：交代的事，ta从没办砸过。|{n} never steals the spotlight — notes, errands, briefings, always on time. People call them ordinary; you notice they have never botched a single task.', [
+      ['把一件实事交给他办|Entrust them with a real task', function (c, n) { n.smarts = clamp(n.smarts + 2, 1, 100); n.eq = clamp(n.eq + 2, 1, 100); nat().pow = clamp(nat().pow + 1, 5, 98); return '事情办得滴水不漏。老臣们开始重新打量这个“普通”的孩子。|Flawless work. The elders began reappraising this “ordinary” child.'.replace('{n}', n.name); }],
+      ['继续磨性子，不急着露脸|Keep tempering them, no rush', function (c, n) { N.addAff(n, 4); return '{n}不急不躁，还是每天准时站在你身后。|Unruffled, {n} still stands behind you, on time, every day.'.replace('{n}', n.name); }]]),
+    evT('steady', 2, '危机中的定海神针', 'Steady in a Crisis', '⚓', '突发事件的深夜，官邸乱成一团，{n}却已经把名单、电话、预案排好了顺序，递到你手边：“您先看这个。”|On a crisis night, amid chaos in the residence, {n} had already sorted the lists, numbers and contingency plans: “Start with this.”', [
+      ['当众宣布：ta就是接班人|Announce publicly: this is the successor', function (c, n) { nat().pow = clamp(nat().pow + 3, 5, 98); N.addAff(n, 8); G.addStat('fame', 4); return '没有欢呼，只有整齐的点头。稳，本身就是一种威严。|No cheers, only nods in unison. Steadiness is its own authority.'.replace('{n}', n.name); }],
+      ['私下把核心名单交给他|Hand them the core list in private', function (c, n) { n.eq = clamp(n.eq + 3, 1, 100); N.addAff(n, 6); return '{n}双手接过，什么也没问。有些信任，不用说出口。|{n} took it with both hands and asked nothing. Some trust needs no words.'.replace('{n}', n.name); }]])
+  ]);
   var CMP = ['cmp_parade', 'cmp_launch', 'cmp_foreign', 'cmp_media', 'cmp_sibling', 'cmp_elders', 'cmp_school', 'cmp_title', 'cmp_health'];
   var mtB = G.money.tick;
   G.money.tick = function (Q) {
@@ -230,7 +336,8 @@
     if (leaderNow()) {
       if (SOC[p.country]) { nat().pow = clamp(nat().pow + 1.6, 5, 98); if (Q) for (var i = Q.length - 1; i >= 0; i--) if (Q[i] && (Q[i].id === 'nat_riot' || Q[i].id === 'nat_debt')) Q.splice(i, 1); }
       var c = cmp();
-      if (c && Q) { var a = N.age(c); if (a >= 18 && !c.heir) { c.heir = 1; c.titled = 1; G.major('{n}被正式确立为接班人|{n} was formally named successor', { n: c.name }); G.log('{n}已成年，被正式确立为接班人。|{n} came of age and was formally named successor.', { n: c.name }); } else if (G.ch(a < 18 ? .4 : .22)) Q.push({ id: G.pick(CMP), nid: c.id }); }
+      if (cnkp() && Q && !c && cmpAutoEligible() && !Q.some(function (q) { return q.id === 'cmp_auto'; })) Q.unshift({ id: 'cmp_auto' });
+      if (c && Q && cnkp()) { var a = N.age(c); if (a >= 18 && !c.titled) { c.heir = 1; c.titled = 1; G.major('{n}被正式确立为接班人|{n} was formally named successor', { n: c.name }); G.log('{n}已成年，被正式确立为接班人。|{n} came of age and was formally named successor.', { n: c.name }); kidLog(c, '成年，被正式确立为接班人|Came of age and was formally named successor'); } else if (G.ch(a < 18 ? .5 : .3)) { var tp = cmpTypeOf(c), stage = (c.cmpStage || 0) < 2 ? (c.cmpStage || 0) + 1 : 0; if (stage && G.ch(.65)) Q.push({ id: 'cmpT_' + tp + stage, nid: c.id }); else Q.push({ id: G.pick(CMP), nid: c.id }); } }
     }
     return r;
   };
