@@ -267,6 +267,7 @@
       items: hs.map(function (h) { var pr = G.money.housePrice(h); return { t: h.n, sub: G.L('{a}㎡ · {m}{x}|{a} m² · {m}{x}', { a: h.a, m: G.M(pr), x: p.money < pr * .3 ? G.L(' · 首付不够|· can\'t afford the deposit') : '' }), icon: h.i }; }) });
     if (i < 0) return 'cancel';
     var h = hs[i], pr = G.money.housePrice(h), down = Math.round(pr * .3);
+    try { if (G.conq && G.conq.isRuler && G.conq.isRuler() && p.money < pr) { var top94 = pr - p.money + Math.round(pr * .1); G.addMoney(top94); G.log('国家元首专项经费补足私人账户：{m}。主席收入是私人工资，买房直接扣。|Allowance tops up your personal account by {m}; chairman income is personal salary.', { m: G.M(top94) }); } } catch (e) { }
     if (p.money < down) return G.result(a.n, '钱不够。这套房总价{m}，光首付就要{d}，你现在只有{c}。|Not enough money. This home costs {m}; the deposit alone is {d}, and you have {c}.', { m: G.M(pr), d: G.M(down), c: G.M(p.money) }, [], a.i);
     var opts = [{ t: G.L('全款 {m}|Pay in full {m}', { m: G.M(pr) }) }, { t: G.L('贷款（首付30% {m}）|Mortgage (30% down: {m})', { m: G.M(down) }) }, { t: G.L('算了|Cancel') }];
     var j = await G.UI.event({ title: G.L(h.n), text: G.L('总价{m}，怎么付？|Total price {m}. How will you pay?', { m: G.M(pr) }), opts: opts });
