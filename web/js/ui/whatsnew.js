@@ -3,8 +3,13 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.87';
+  G.VERSION = '3.0.88';
   G.CHANGELOG = [
+    { v: '3.0.88', d: '2026-12-31', items: [
+      ['🏆', '取消特长职业赛场|Talent-pro arena removed', '特长职业赛场/职业赛场赛道入口和触发都取消了，其他内容没动。|The talent-pro arena entry and its triggers are gone; nothing else was cut.'],
+      ['💍', '富二代结婚不再自相矛盾|Rich-partner marriage is consistent now', '对方家里嫌人品/条件不够时，求婚直接不成功并说清差什么，不再一边说不行一边默认成功。求婚真成功就立刻变丈夫/妻子显示，富配偶每年补贴家用入账；旧存档结了婚却还显示男朋友/女朋友的会自动补登记。|If their family rejects your character/conditions, the proposal simply fails and says what is missing — no more “no” that still counts as yes. A real success immediately shows husband/wife, a rich spouse pays a yearly household subsidy, and old saves married-but-still-boyfriend repair themselves.'],
+      ['🏢', '五星上将的公司不再年年亏|Five-star generals’ companies stop bleeding', '地位高（五星上将等）、智商上限高的人，公司每年有保底盈利和分红，不再年年负利润；普通老板坏年份亏损也封顶。|High status (five-star general and the like) and high IQ ceilings now floor the company at a modest yearly profit and dividend; ordinary owners’ bad years are capped too.']
+    ] },
     { v: '3.0.87', d: '2026-12-31', items: [
       ['💗', '首富榜富二代好感不再冻住|Richest-list heirs can warm up again', '修复全国首富榜富二代好感一直不增加：之前高攀压制叠了两层，好感只剩原来的4.5%、爱意2.5%，再被取整吞掉，聊多少次都是0。现在高攀只是涨得慢（好感约四成速度），小数还会累积，几次互动就能看见涨；求婚和结婚的门槛不变，高攀照样难。|Fixed richest-list heirs\' affection never rising: two stacked marrying-up cuts left affection at 4.5% and love at 2.5%, then rounding ate the rest — always 0. Now marrying up is merely slow (about 40% speed) and fractions accumulate, so a few interactions visibly move it; proposal and marriage bars are unchanged.']
     ] },

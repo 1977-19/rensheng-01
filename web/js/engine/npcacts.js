@@ -51,9 +51,9 @@
     } });
     if (n.rel === 'lover' && !n.engaged && p.age >= 18 && a >= 18) out.push({ id: 'propose', n: '求婚|Propose', i: '💍', e: 15, run: async function (n, a) {
       var ok = G.love.propose(n);
-      if (!ok) return res(a.n, '{n}犹豫了很久，说还没准备好。|{n} hesitated for a long time and said they weren\'t ready.', { n: n.name }, [], '💍');
+      if (!ok) return res(a.n, n._marryBlock88 || '{n}犹豫了很久，说还没准备好。|{n} hesitated for a long time and said they weren\'t ready.', { n: n.name }, [], '💍');
       var w = await G.love.marry(n);
-      return res(a.n, w ? '{n}答应了！你们结婚了！|{n} said yes! You got married!' : '{n}答应了你的求婚。|{n} accepted your proposal.', { n: n.name }, [], '💍');
+      return res(a.n, w ? '{n}答应了！你们结婚了！|{n} said yes! You got married!' : (n._marryBlock88 || '{n}答应了你的求婚，婚礼另行举办。|{n} accepted your proposal; the wedding comes later.'), { n: n.name }, [], '💍');
     } });
     if (n.rel === 'lover' && n.engaged) out.push({ id: 'wed', n: '举办婚礼|Hold the Wedding', i: '💒', e: 15, run: async function (n, a) { var w = await G.love.marry(n); return res(a.n, w ? '你们结婚了！|You got married!' : '婚礼没办成。|The wedding didn\'t happen.', null, [], '💒'); } });
     if (n.rel === 'spouse' && !n.prenup && N.netWorthScore() > .3) out.push({ id: 'prenup', n: '签婚后财产协议|Sign a Postnup', i: '📑', e: 10, run: wrap(function (n) { if (G.ch(.4 + n.love / 250)) { n.prenup = 1; return { t: '{n}同意签了协议。|{n} agreed to sign.' }; } N.addLove(n, -12); return { t: '{n}很受伤：“你不信任我？”|{n} is hurt: "You don\'t trust me?"' }; }) });
