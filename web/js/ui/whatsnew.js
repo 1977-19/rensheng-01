@@ -3,8 +3,13 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.93';
+  G.VERSION = '3.0.94';
   G.CHANGELOG = [
+    { v: '3.0.94', d: '2026-12-31', items: [
+      ['🏛️', '家族纪念馆/遗嘱/家族企业|Memorial hall, will, clan enterprise', '行动里新增三个：纪念馆看前代的你和深代后代，立遗嘱定继承人防争产，家族企业带后代历练拿分红。|Three new actions: memorial hall, writing a will, and clan-enterprise succession with dividends.'],
+      ['🎉', '二十个新剧情|Twenty new story beats', '富豪送房、秘密遗嘱、失散亲人、企业上市、后代成富豪/高官、太太成朋友、豪门顾问、百年庆典、国际大奖、商业谈判、遗产争夺、一门三将、情商宗师、豪门和平使者、祖辈日记等。|Gifted house, secret will, lost kin, IPO, rich/official descendants, wives as friends, advisor, centenary, prize, negotiation, inheritance war, three generals, EQ grandmaster, peacemaker, ancestor diary.'],
+      ['🏠', '买房钱不够，根源再挖一层|House bug, one layer deeper', '现金保护层以前会把文本现金当0，现在全链路自动换算，买房/买车/付款都不会再误判。|The cash guard no longer treats text cash as zero; every payment path converts automatically.']
+    ] },
     { v: '3.0.93', d: '2026-12-31', items: [
       ['🏠', '买房钱不够真修了|House money bug truly fixed', '根源找到了：现金存成文本时，系统会把现金清零。现在全游戏金额自动换算，109亿买5418万的房不会再说钱不够。|Root cause found: text-saved cash was being zeroed. All money now converts automatically.'],
       ['📜', '家族声望+修族谱|Family prestige and clan book', '职位、名声、身家、深代后代、前代的你都会涨家族声望，行动里能修族谱看声望和情商等级。|Rank, fame, wealth, deep descendants and former yous raise prestige; check it in Actions.'],

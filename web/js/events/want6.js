@@ -11,12 +11,12 @@
     var p = G.S && G.S.p; if (!p) return;
     var d = Object.getOwnPropertyDescriptor(p, 'money');
     if (d && d.get) return;
-    var v = typeof p.money === 'number' && !isNaN(p.money) ? p.money : 0;
+    var v = typeof p.money === 'number' && !isNaN(p.money) ? p.money : (Number(String(p.money).replace(/[^0-9.\-]/g,'')) || 0);
     function clamp(x) { return Math.max(-TOP, Math.min(TOP, x)); }
     v = clamp(v);
     Object.defineProperty(p, 'money', { enumerable: true, configurable: true,
       get: function () { return v; },
-      set: function (x) { if (typeof x === 'number' && !isNaN(x)) v = clamp(x); } });
+      set: function (x) { var n = typeof x === 'number' ? x : Number(String(x).replace(/[^0-9.\-]/g,'')); if (!isNaN(n)) v = clamp(n); } });
   }
   G.on('change', guard); G.on('yearend', guard);
   var add0 = G.addMoney; G.addMoney = function (n) { guard(); return add0.apply(this, arguments); };
