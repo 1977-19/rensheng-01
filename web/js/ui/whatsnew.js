@@ -3,8 +3,11 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.89';
+  G.VERSION = '3.0.90';
   G.CHANGELOG = [
+    { v: '3.0.90', d: '2026-12-31', items: [
+      ['🛂', '有钱人移民基本不受阻|The wealthy emigrate almost without obstacles', '身家超过约300万美元，工作签证和投资移民几乎必过；身家超过约2000万美元，多一条免审批、不花钱的“高净值人才通道”，几乎百分之百成功；身家十亿以上的红二代不再被家里卡出境审批。|Above about 3M USD net worth, work and investor visas nearly always pass; above about 20M there is also a no-fee fast track that almost never fails; red heirs worth a billion or more are no longer held up by the family exit review.']
+    ] },
     { v: '3.0.89', d: '2026-12-31', items: [
       ['🧠', '修复：智商达标却开不了百亿项目|Fix: mega projects locked despite enough IQ', '之前智商上限把“智力”压得太低，百亿项目和许多门槛永远够不着。现在智商与智力重新对应（智商100≈智力70，智商160=智力100），老存档自动换算；百亿项目直接显示所需智商和你的上限。|The IQ ceiling squeezed the smarts stat so far that mega projects and other gates were unreachable. IQ and smarts now map properly (IQ 100 ≈ smarts 70, IQ 160 = smarts 100); old saves convert automatically and mega projects show the IQ needed and your ceiling.'],
       ['💰', '修复：卖公司的钱第二年消失|Fix: company sale money vanishing next year', '财富上限以前年底才生效，所以会先看到“40京”再被压回。现在现金一到手、公司估值每年都会按上限折算。|The wealth ceiling used to apply only at year end. Cash and company value are now squeezed the moment they arrive.'],

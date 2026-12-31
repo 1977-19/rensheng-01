@@ -267,10 +267,12 @@
         var p = G.S.p, cs = G.CLIST.filter(function (x) { return x !== p.country && !(G.sensitive && G.sensitive() && G.isRival(p.country, x)); });
         var i = await G.UI.pick({ title: G.L('目的地|Destination'), items: cs.map(function (c) { return { t: G.C[c].n, icon: G.C[c].flag, sub: p.langs.indexOf(G.C[c].lang) >= 0 ? G.L('会说当地语言|Speaks the language') : '' }; }) });
         if (i < 0) return 'cancel'; var to = cs[i];
+        var nwE = G.netWorth(), richE = nwE >= G.$(3e6), tycoonE = nwE >= G.$(2e7);
         var sp = N.spouse(), mlist = [
-          { t: G.L('工作签证（需本科、有一技之长）|Skilled-worker visa (degree required)'), ch: p.edu.deg >= 4 ? .25 + p.st.smarts / 300 + (G.has('polyglot') ? .15 : 0) + (p.langs.indexOf(G.C[to].lang) >= 0 ? .15 : 0) : 0 },
-          { t: G.L('投资移民（{m}）|Investor visa ({m})', { m: G.M(G.$(1000000)) }), ch: G.netWorth() >= G.$(1000000) ? .85 : 0, cost: G.$(1000000) },
-          { t: G.L('配偶移民|Spousal visa'), ch: sp && sp.c === to ? .9 : 0 }
+          { t: G.L('工作签证（需本科、有一技之长）|Skilled-worker visa (degree required)'), ch: Math.max(p.edu.deg >= 4 ? .25 + p.st.smarts / 300 + (G.has('polyglot') ? .15 : 0) + (p.langs.indexOf(G.C[to].lang) >= 0 ? .15 : 0) : 0, richE ? .92 : 0) },
+          { t: G.L('投资移民（{m}）|Investor visa ({m})', { m: G.M(G.$(1000000)) }), ch: nwE >= G.$(1000000) ? (richE ? .99 : .85) : 0, cost: G.$(1000000) },
+          { t: G.L('配偶移民|Spousal visa'), ch: sp && sp.c === to ? .9 : 0 },
+          { t: G.L('高净值人才通道（免审批，不用花钱）|High-net-worth fast track (no fee, barely any review)'), ch: tycoonE ? .995 : 0 }
         ];
         var j = await G.UI.pick({ title: G.L('移民方式|Method'), items: mlist.map(function (m) { return { t: m.t, sub: m.ch ? G.L('成功率约{x}%|~{x}% chance', { x: Math.round(m.ch * 100) }) : G.L('不符合条件|Not eligible'), dis: !m.ch || (m.cost && p.money < m.cost), icon: '🛂' }; }) });
         if (j < 0) return 'cancel'; var m = mlist[j];

@@ -79,7 +79,7 @@
     G.ACT_CATS.forEach(function (cat) { (cat.items || []).forEach(function (it) {
       if (it.id !== 'emigrate' || it.w19) return; it.w19 = 1; var r = it.run;
       it.run = async function (a) {
-        var p = P(), gate = redKid(p) && SOC5[p.country] && big(p) && !p.flags.monarch;
+        var p = P(), gate = redKid(p) && SOC5[p.country] && big(p) && !p.flags.monarch && nwNow() < 1e9 * fx(p);
         if (gate) { p.flags.redEmiOK = 0; await G.runEvent('red_emi_gate', {}, null); if (!p.flags.redEmiOK) return 'cancel'; }
         var oc = p.country;
         try { var res = await r.apply(this, arguments); } finally { if (gate) { if (p.country !== oc) p.flags.redEmiDone = S().year; p.flags.redEmiOK = 0; } }
