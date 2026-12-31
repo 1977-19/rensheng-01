@@ -16,11 +16,11 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
     x = Number(x) || 0; var a = Math.abs(x), sg = x < 0 ? '-' : '', t = (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '');
     return { zh: a >= 1000 ? sg + t + '万亿美元' : sg + Math.round(a * 10) + '亿美元', en: a >= 1000 ? sg + '$' + t + ' trillion' : sg + '$' + Math.round(a) + ' billion' };
   }
-  /* war, aid, warheads and crisis spending come out of the ruler's own pocket, not the treasury (1 cost unit = $500k) */
+  /* state spending comes out of the treasury; the ruler's income is personal salary and is never drained by the state */
   var PRIV = 0.0005;
   function privUsd(cost) { return Math.round(cost * 1e9 * PRIV); }
-  function canPay(cost) { var p = G.S && G.S.p; return !!p && p.money >= G.$(privUsd(cost)); }
-  function payPriv(cost) { var p = G.S.p; G.addMoney(-Math.min(G.$(privUsd(cost)), Math.max(0, p.money))); }
+  function canPay(cost) { var c = st(); return !!c; }
+  function payPriv(cost) { var c = st(); if (c) c.treasury -= Math.round(privUsd(cost) / 1e8); }
   function privTxt(cost) { return { zh: G.M(G.$(privUsd(cost))), en: G.M(G.$(privUsd(cost))) }; }
   function L(t, prm) {
     var two = false; for (var k0 in (prm || {})) if (prm[k0] && typeof prm[k0] === 'object' && prm[k0].zh) two = true;
@@ -1072,8 +1072,8 @@ var G = (typeof window !== 'undefined' ? (window.G = window.G || {}) : (global.G
      有钱能使鬼推磨 — everything below is paid from the ruler's own pocket
      (amounts here are real US dollars, converted with G.$)
      ====================================================================== */
-  function usdOk(usd) { var p = G.S && G.S.p; return !!p && p.money >= G.$(usd); }
-  function usdPay(usd) { var p = G.S.p; G.addMoney(-Math.min(G.$(usd), Math.max(0, p.money))); }
+  function usdOk(usd) { return !!st(); }
+  function usdPay(usd) { var c = st(); if (c) c.treasury -= Math.round(usd / 1e8); }
   function usdTxt(usd) { var t = G.M(G.$(usd)); return { zh: t, en: t }; }
   function gdpUsd(c) { return BYID[c.home].gdp * 1e9; }
 
