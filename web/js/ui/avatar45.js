@@ -77,7 +77,7 @@
   function guofeng(o) {
     o = o || {};
     var seed = o.seed || 7, age = o.age || 0, g = o.g || 'm';
-    var si = o.skin != null ? Math.max(0, Math.min(5, Math.round(o.skin))) : 1;
+    var si = o.skin != null ? Math.max(0, Math.min(3, Math.round(o.skin))) : 1;
     var looks = o.looks == null ? 50 : o.looks, mood = o.happy == null ? 60 : o.happy;
     /* 身份随机流：只由种子决定，保证同一个人长相稳定 */
     var r = rng(seed * 13 + (g === 'f' ? 5 : 2));

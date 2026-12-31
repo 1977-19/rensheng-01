@@ -81,7 +81,7 @@
     o = o || {};
     var st = o.style || G.avatarStyle();
     if (st === 'classic') return classic.apply(this, arguments);
-    var age = o.age || 0, g = o.g || 'm', si = o.skin != null ? Math.max(0, Math.min(5, Math.round(o.skin))) : 1;
+    var age = o.age || 0, g = o.g || 'm', si = o.skin != null ? Math.max(0, Math.min(3, Math.round(o.skin))) : 1;
     var r = rng((o.seed || 7) * 7 + (g === 'f' ? 3 : 1)), mood = o.happy == null ? 60 : o.happy;
     var out;
     try { out = (st === 'anime' || age < 4) ? anime(o, r, age, g, si, mood) : realistic(o, r, age, g, si, mood); }

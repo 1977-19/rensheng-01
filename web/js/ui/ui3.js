@@ -59,7 +59,7 @@
     UI.sheet('换形象|Change Look', function (b, rec) {
       if (p.avSeed == null) p.avSeed = G.hash(p.name + p.birthYear);
       b.appendChild(h('div', { class: 'grp' }, T('肤色|Skin tone')));
-      b.appendChild(h('div', { class: 'skinrow' }, [0, 1, 2, 3, 4, 5].map(function (i) { return h('button', { class: 'skt s' + i + (p.skin === i ? ' on' : ''), 'aria-label': 'skin ' + i, onclick: tap(function () { p.skin = i; rec.refresh(); G.emit('change'); }) }); })));
+      b.appendChild(h('div', { class: 'skinrow' }, [0, 1, 2, 3].map(function (i) { return h('button', { class: 'skt s' + i + (p.skin === i ? ' on' : ''), 'aria-label': 'skin ' + i, onclick: tap(function () { p.skin = i; rec.refresh(); G.emit('change'); }) }); })));
       b.appendChild(h('div', { class: 'grp' }, T('长相（点一下就换）|Face (tap to choose)')));
       if (G.PHOTOS && p.age >= 18 && G.PHOTOS.some(function (x) { return x.g === p.g; })) b.appendChild(h('button', { class: 'big solid', style: { width: '100%', marginBottom: '10px' }, onclick: tap(async function () { await G.chooseFace(p); rec.refresh(); if (done) done(); }) }, T('选立绘头像|Choose a Portrait')));
       // the grid stays put when you tap: it is built from a fixed base, not from the face you just chose

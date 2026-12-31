@@ -3,8 +3,18 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.84';
+  G.VERSION = '3.0.85';
   G.CHANGELOG = [
+    { v: '3.0.85', d: '2026-12-31', items: [
+      ['✨', '颜值也有上限，和智商一样|Looks has a ceiling, like IQ', '每个人出生带固定颜值上限，涨得慢、超不过；顶栏显示「颜值 现在/上限」，孩子由父母上限融合，带在身边的接班人每年上限再涨。|Everyone is born with a fixed looks ceiling; it grows slowly and never passes it. The top bar shows current/ceiling, children blend both parents, and a successor at your side gains ceiling yearly.'],
+      ['🏢', '公司看智商上限|Companies run on your IQ ceiling', '智商上限越高，公司决策越好、估值和分红涨得越多；上限低，公司就有天花板。|The higher your IQ ceiling, the better your company decisions, valuation and dividends; a low ceiling caps the firm.'],
+      ['👑', '接班人显示与专属剧情加量|Successor display and more stories', '带在身边的继承人在孩子页显示，继承这个孩子后主页头衔和人生记录也显示「接班人培养出身」；六类子女各新增三段专属剧情，继承后还有接班人记忆。|The successor shows on the child page and, after you inherit that child, in your title and life record. Each of the six child types gains three new story stages, plus successor memories after inheriting.'],
+      ['🏛️', '主席剧情不再重复刷屏|Leader stories stop repeating', '当国家主席/最高领导人时，同一剧情一生最多一次，一年最多一个领导人剧情。|As State President/Supreme Leader, each leader story fires at most once per life and at most one per year.'],
+      ['💌', '家里介绍门当户对的|Family matchmaking among equals', '红二代、富二代单身时，家里会介绍身价相配的对象（约自家身家的0.5到1.5倍），见不见你自己定。|Single red/rich kids get family introductions to matches worth about 0.5-1.5x the family fortune; meeting is your call.'],
+      ['💰', '首富榜更有钱，结婚更难|Richest families richer, marriage harder', '全国首富榜每个家庭的钱提升80%；高攀求婚大概率被婉拒，结婚还要颜值、情商、名声都够。|Every richest-list family gains 80% wealth; marrying up is usually declined, and marriage also demands looks, EQ and fame.'],
+      ['🎨', '取消黑色肤色|Darkest skin tones removed', '最深两档肤色不再生成，换形象里也不再可选，旧存档自动收敛。|The two darkest skin tones no longer generate or appear in Change Look; old saves converge automatically.'],
+      ['📜', '家族史不变：爷爷还是爷爷|Family history fixed: grandfather stays grandfather', '继承儿子再继承孙女，孙女的爷爷还是原来那个人，不会变成陌生人；祖辈身份永久固定。|Inherit your son, then your granddaughter: her grandfather is still the same person, never a stranger. Ancestors are fixed forever.']
+    ] },
     { v: '3.0.84', d: '2026-12-31', items: [
       ['🧬', '智商有了固定上限|Every mind has a fixed IQ ceiling', '每个人出生就带一个智商上限（情商也有），智商涨得很慢，永远到不了上限以上；顶栏显示「智商 现在/上限」。孩子的上限由你和伴侣的上限融合而来（例如 130 和 150 生出约 140 的孩子），天选继承人上限更高。带在身边的接班人，智商、情商上限每年都会再涨一点。|Everyone is born with an IQ ceiling (and an EQ ceiling); IQ grows slowly and never passes it. The top bar shows current/ceiling. A child\'s ceiling blends both parents\' (130 and 150 gives about 140); chosen heirs get a higher one. A successor kept at your side gains ceiling every year.'],
       ['💼', '职业严格卡智商|Careers gate on IQ', '几乎所有职业都有智商要求：上限不够就进不去，电竞、程序员、医生、量化……各有门槛，职位详情会显示所需智商。花艺、民宿、电竞、摆摊等少数行当入门月入只有一两千，还经常亏本。|Almost every career needs an IQ; a low ceiling shuts the door (esports, coder, doctor, quant...). Job details show the requirement. A few trades — florist, B&B, esports, stalls — pay only one or two thousand a month at first and often lose money.'],

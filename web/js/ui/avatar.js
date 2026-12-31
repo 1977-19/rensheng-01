@@ -49,7 +49,7 @@
   };
   G.avatar = function (o) {
     o = o || {};
-    var r = rng(o.seed || 7), age = o.age || 0, g = o.g || 'm', si = o.skin != null ? Math.max(0, Math.min(5, o.skin)) : 1;
+    var r = rng(o.seed || 7), age = o.age || 0, g = o.g || 'm', si = o.skin != null ? Math.max(0, Math.min(3, o.skin)) : 1;
     var skin = SKIN[si], shade = SKIN_SH[si], looks = o.looks == null ? 50 : o.looks, mood = o.happy == null ? 60 : o.happy;
     var hc = hairColor(r, si, age, o.cul), bg = pick(r, BG), cloth = pick(r, CLOTH), mixEye = null;
     if (o.mix) { // children of two nationalities: their own look — honey/auburn hair, light eyes, freckles, softer palette
