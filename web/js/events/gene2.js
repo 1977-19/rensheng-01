@@ -259,8 +259,10 @@
     if (n.rank === 'beauty') { var fx = (G.C[n.c || p.country] || {}).fx || 1; return nw >= 5e7 * fx || (p.st.looks >= 92 && nw >= 1e7 * fx) || (p.st.fame >= 92 && nw >= 1.5e7 * fx); }
     return o.apply(this, a);
   });
-  wrap(N, 'addAff', function (o, a) { var n = a[0], d = a[1]; if (n && n.rank && d > 0 && G.rankQualifies && !G.rankQualifies(n)) d *= .3; return o.call(this, n, d); });
-  wrap(N, 'addLove', function (o, a) { var n = a[0], d = a[1]; if (n && n.rank && d > 0 && G.rankQualifies && !G.rankQualifies(n)) d *= .25; return o.call(this, n, d); });
+  /* v3.0.87: no second affection cut here. want11 already slows rank-list
+     gains; stacking this .3/.25 on top (0.045x/0.025x total) plus rounding
+     froze richest-list kids' affection at 0 forever. Marriage stays hard via
+     the stricter rankQualifies above and the propose/marry gates below. */
   function marriageHard(n) {
     if (!n) return false;
     var p = P(), nw = G.netWorth ? G.netWorth() : p.money, fw = n.fw || n.wealth || 0;

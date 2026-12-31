@@ -173,14 +173,25 @@
   };
 
   N.touch = function (n) { n.lt = G.S.year; };
+  /* Fractional gains carry over instead of being rounded away: a +0.4 that used
+     to vanish every time (rank-list targets, v3.0.87 fix) now accumulates, so
+     repeated small kindnesses visibly move affection/love. */
   N.addAff = function (n, d) {
     if (d > 0 && G.has('social')) d *= 1.2;
     if (d > 0 && G.has('charm')) d *= 1.1;
-    var o = n.aff; n.aff = G.clamp(Math.round(n.aff + d), -100, 100); return n.aff - o;
+    var o = n.aff, tot = (n.affFrac || 0) + d, delta = Math.round(tot);
+    n.affFrac = tot - delta;
+    n.aff = G.clamp(n.aff + delta, -100, 100);
+    if ((n.aff >= 100 && d > 0) || (n.aff <= -100 && d < 0)) n.affFrac = 0;
+    return n.aff - o;
   };
   N.addLove = function (n, d) {
     if (d > 0 && G.has('charm')) d *= 1.25;
-    var o = n.love; n.love = G.clamp(Math.round(n.love + d), 0, 100); return n.love - o;
+    var o = n.love, tot = (n.loveFrac || 0) + d, delta = Math.round(tot);
+    n.loveFrac = tot - delta;
+    n.love = G.clamp(n.love + delta, 0, 100);
+    if ((n.love >= 100 && d > 0) || (n.love <= 0 && d < 0)) n.loveFrac = 0;
+    return n.love - o;
   };
 
   /* yearly simulation of all NPCs */

@@ -45,8 +45,10 @@
   }
   G.rankQualifies = qualifies;
   var add0 = N.addAff, love0 = N.addLove;
-  N.addAff = function (n, d) { if (n && n.rank && d > 0 && !qualifies(n)) d *= .15; return add0.call(this, n, d); };
-  N.addLove = function (n, d) { if (n && n.rank && d > 0 && !qualifies(n)) d *= .1; return love0.call(this, n, d); };
+  /* Marrying up is slow, not frozen (v3.0.87): the old .15/.1 factors, stacked
+     with gene2's second cut and integer rounding, made every normal gain 0. */
+  N.addAff = function (n, d) { if (n && n.rank && d > 0 && n.rel !== 'spouse' && n.rel !== 'lover' && !qualifies(n)) d *= .4; return add0.call(this, n, d); };
+  N.addLove = function (n, d) { if (n && n.rank && d > 0 && n.rel !== 'spouse' && n.rel !== 'lover' && !qualifies(n)) d *= .35; return love0.call(this, n, d); };
   var send0 = CH.send;
   CH.send = async function (n, text, hint) {
     if (n && n.alive && n.rank && n.rel !== 'spouse' && n.rel !== 'lover' && !qualifies(n) && G.ch(.65)) {

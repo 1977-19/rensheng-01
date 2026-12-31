@@ -3,8 +3,11 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.86';
+  G.VERSION = '3.0.87';
   G.CHANGELOG = [
+    { v: '3.0.87', d: '2026-12-31', items: [
+      ['💗', '首富榜富二代好感不再冻住|Richest-list heirs can warm up again', '修复全国首富榜富二代好感一直不增加：之前高攀压制叠了两层，好感只剩原来的4.5%、爱意2.5%，再被取整吞掉，聊多少次都是0。现在高攀只是涨得慢（好感约四成速度），小数还会累积，几次互动就能看见涨；求婚和结婚的门槛不变，高攀照样难。|Fixed richest-list heirs\' affection never rising: two stacked marrying-up cuts left affection at 4.5% and love at 2.5%, then rounding ate the rest — always 0. Now marrying up is merely slow (about 40% speed) and fractions accumulate, so a few interactions visibly move it; proposal and marriage bars are unchanged.']
+    ] },
     { v: '3.0.86', d: '2026-12-31', items: [
       ['✈️', '移民成功，国籍跟着变|Emigrate and your citizenship follows', '点了移民并成功后，国籍和身份显示立刻改成移民国家，不再顶着原来的朝鲜国籍；旧存档已移民的也会自动修复。|After a successful emigration your citizenship and identity switch to the new country at once — no longer stuck as North Korean. Old saves that already emigrated repair themselves.'],
       ['👑', '母亲的皇位能传给子女|A leader mother passes the throne to her child', '母亲是朝鲜最高领导人（或国家主席/君主）时，带在身边的接班人继承后真正接班当最高领导人；没指定别人时，继承的子女直接传位，未成年先确立接班人、成年正式接班。|When your mother is North Korea\'s Supreme Leader (or State President/monarch), the successor kept at her side truly takes power after inheriting; with no one else designated, the inheriting child succeeds directly. Minors are named successor first and take power at 18.'],
