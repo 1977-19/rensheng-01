@@ -178,3 +178,62 @@
     };
   }
 })();
+/* DeepSeek round 2: twelve more beats + audit guards */
+(function () {
+  'use strict';
+  var N = G.N, P = function () { return G.S && G.S.p; };
+  function ev(id, title, icon, ages, cd, prep, t, opts) { return { id: id, sys: 1, title: title, icon: icon, a: ages, cd: cd, prep: prep || undefined, t: t, o: opts }; }
+  function O(t, run) { return { t: t, run: run }; }
+  function eq() { var p = P(); return p && p.st ? (p.st.eq || 0) : 0; }
+  function prestige() { return G.familyPrestige93 ? G.familyPrestige93() : 0; }
+  G.evs([
+    ev('g95_hidden_will', '隐藏遗嘱现世|The Hidden Will', '📜', [35, 110], 8, function () { return N.all(function (n) { return n.formerPlayer92; }).length > 0; },
+      '整理前代旧物时，夹层里掉出一份没人知道的遗嘱。受益人不是家里任何人。|Sorting the former you belongings, a hidden will falls from a false bottom. The beneficiary is nobody in the family.',
+      [O('按遗嘱执行|Honour the will', function () { G.addStat('karma', 6); G.addStat('fame', 3); return '你照办了。家里人议论纷纷，但没人敢说你不对。|You honour it. The family murmurs, but nobody says you were wrong.'; }),
+       O('销毁，当没看见|Burn it, see nothing', function () { G.addStat('stress', 6); return '火苗吞掉纸页。你夜里总想起那双眼睛。|Flames take the pages. At night you keep seeing those eyes.'; })]),
+    ev('g95_kin_return', '深代认祖归宗|A Descendant Returns', '🧬', [50, 115], 7, function () { return prestige() >= 50; },
+      '一个深代后代带着族谱复印件找上门，要认祖归宗。|A deep descendant arrives with a copied genealogy, asking to be written back in.',
+      [O('接纳，写入族谱|Welcome them into the genealogy', function () { G.addStat('happy', 8); G.addStat('fame', 4); return '祠堂里添了新名字。老人哭了，年轻人笑了。|A new name joins the hall. Elders cry, the young laugh.'; }),
+       O('先查清再说|Verify first', function () { G.addStat('eq', 2); return '查了三个月，证据齐全。你亲自把ta接回来。|Three months of checking, proof complete. You fetch them yourself.'; })]),
+    ev('g95_equity_war', '股权争夺|Equity War', '♟️', [35, 95], 7, function () { var s = G.S; return !!(s.assets && s.assets.company && (s.assets.company.val || 0) > G.$(5e6)); },
+      '董事会突然发难，几方联手要稀释你的股权。|The board moves suddenly; factions unite to dilute your stake.',
+      [O('回购股份，稳住控制权|Buy back shares', function () { var co = G.S.assets.company, cost = Math.round(co.val * .15); if (P().money >= cost) { G.addMoney(-cost); G.addStat('fame', 4); return '你出手回购，控制权稳住了。|You buy back; control holds.'; } G.addStat('stress', 6); return '现金不够，眼睁睁看着股权被稀释。|Not enough cash; you watch dilution happen.'; }),
+       O('结盟分化他们|Split them with alliances', function () { if (eq() >= 75) { G.addStat('eq', 3); G.addStat('fame', 3); return '一顿饭局，联盟散了。情商就是武器。|One dinner and the alliance dissolves. EQ is a weapon.'; } G.addStat('stress', 6); return '没谈拢，局面更僵了。|No deal; the standoff hardens.'; })]),
+    ev('g95_tea_trap', '太太下午茶鸿门宴|The Wives Tea Trap', '🍵', [22, 85], 6, function () { var sp = N.partner(); return !!(sp && sp.wives92 && sp.wives92.length >= 2); },
+      '几房太太请你喝下午茶，话里全是试探。|The wives invite you to tea; every sentence is a probe.',
+      [O('情商化解，顺便听情报|Defuse and listen', function () { if (eq() >= 70) { G.addStat('eq', 3); G.addStat('happy', 5); return '茶喝完，她们把你当自己人，还漏了家里的大秘密。|By tea end you are one of them, and a family secret slips out.'; } G.addStat('stress', 6); return '你接错一句话，气氛冷到冰点。|One wrong reply; the air freezes.'; }),
+       O('礼数周全，少说多听|Perfect manners, say little', function () { G.addStat('eq', 2); return '你全程微笑添茶。挑不出错，就是本事。|You smile and pour all afternoon. Faultless is a skill.'; })]),
+    ev('g95_rich_fall', '富豪破产|The Tycoon Falls', '📉', [25, 90], 9, function () { var sp = N.partner(); return !!(sp && (sp.wealth || 0) > G.$(1e7)); },
+      '你对象资金链断了，债主堵门，太太们连夜收拾行李。|Your partner cash chain snaps; creditors at the door, wives packing overnight.',
+      [O('陪ta东山再起|Stay and rebuild together', function () { G.addStat('karma', 8); G.addStat('happy', 4); return '你没走。三年后ta重新站起来，第一句话是谢谢你。|You stay. Three years later they rise again; first words: thank you.'; }),
+       O('及时止损离开|Cut losses and leave', function () { G.addStat('stress', 4); return '你走了。说不上对错，只是夜里偶尔想起。|You leave. Not right or wrong; some nights you remember.'; })]),
+    ev('g95_audit', '国库审计|Treasury Audit', '🧾', [35, 95], 8, function () { try { return !!(G.conq && G.conq.isRuler && G.conq.isRuler()); } catch (e) { return false; } },
+      '审计组进驻，国库账目一页页翻。你私人账户和国库分得清清楚楚。|Auditors move in, page by page through the treasury. Your personal account is cleanly separate.',
+      [O('坦荡配合审计|Cooperate openly', function () { G.addStat('fame', 5); return '审计结论：账目清楚。你的私人收入是工资，经得起查。|Verdict: books clean. Your income is salary; it withstands scrutiny.'; }),
+       O('让秘书整理材料|Have staff prepare files', function () { G.addStat('stress', 3); return '材料齐全，审计顺利过关。|Files complete; the audit passes.'; })]),
+    ev('g95_house_price', '房价波动|House Prices Swing', '🏘️', [25, 95], 5, function () { var s = G.S; return !!(s.assets && s.assets.houses && s.assets.houses.length); },
+      '你住的城市房价大起大落，邻居们天天议论。|Prices in your city swing hard; neighbours talk daily.',
+      [O('不慌，自住不卖|Stay calm, not selling', function () { G.addStat('eq', 2); G.addStat('happy', 3); return '涨跌都是纸面数字，日子照常过。|Paper numbers rise and fall; life goes on.'; }),
+       O('趁低再买一套|Buy another at the dip', function () { var m = G.$(G.ri(50, 200) * 10000); if (P().money >= m) { G.addMoney(-m); G.S.assets.houses.push({ id: G.uid(), k: 'dip95', n: '抄底的房子|Dip-bought House', val: Math.round(m * 1.2), cost: m, mort: 0, y: G.S.year, city: P().city, c: P().country, live: false, rent: true }); G.addStat('happy', 5); return '抄底成功，租出去每月有进账。|Dip bought; rent comes in monthly.'; } return '现金不够，只能看着。|Not enough cash; you only watch.'; })]),
+    ev('g95_toast_fail', '饭局敬酒翻车|The Toast That Failed', '🍶', [22, 80], 4, null,
+      '饭局上你敬酒敬错了人，全桌安静了三秒。|At dinner you toast the wrong person; three seconds of silence.',
+      [O('自嘲圆场|Self-deprecate and recover', function () { if (eq() >= 60) { G.addStat('eq', 3); G.addStat('happy', 4); return '你一句话逗笑全桌，尴尬变佳话。|One line, the table laughs; embarrassment becomes legend.'; } G.addStat('stress', 5); return '越描越黑，你想找地缝。|Explaining makes it worse; you wish for a crack in the floor.'; }),
+       O('罚酒三杯|Drink three penalty cups', function () { G.addStat('stress', 2); G.addStat('happy', 3); return '三杯下肚，气氛回来了。江湖规矩。|Three cups down, warmth returns. The old rules.'; })]),
+    ev('g95_seat_war', '五世同堂座次之争|Seating War', '🪑', [55, 115], 6, function () { return prestige() >= 55; },
+      '家宴排座次，辈分婆媳妯娌全吵起来了。|Banquet seating: generations, in-laws, everyone argues.',
+      [O('你来定座次，一碗水端平|You set the seats, fairly', function () { if (eq() >= 75) { G.addStat('fame', 5); G.addStat('eq', 2); return '座次定了，没人不服。家有一老，如有一宝。|Seats set, all accept. An elder at home is treasure.'; } G.addStat('stress', 6); return '怎么排都有人不满，饭吃得没滋味。|Every arrangement offends someone; dinner tastes flat.'; }),
+       O('改自助餐，不排座|Switch to buffet, no seats', function () { G.addStat('happy', 6); return '自助餐一开，吵架的理由没了。聪明。|Buffet opens; the reason to fight vanishes. Clever.'; })]),
+    ev('g95_name_abuse', '冒用前代名号|Borrowed Glory', '🎭', [45, 110], 7, function () { return prestige() >= 50; },
+      '深代后代打着前代的名号在外招摇，被人告到你面前。|A deep descendant trades on the former you name; complaints reach you.',
+      [O('清理门户|Clean house', function () { G.addStat('fame', 5); G.addStat('stress', 4); return '你公开切割，家族名声保住了。|You cut ties publicly; the name is saved.'; }),
+       O('私下警告，给ta机会|Warn privately, one chance', function () { G.addStat('eq', 2); return 'ta跪下认错，发誓改过。你留了余地。|They kneel, swear to change. You leave room.'; })]),
+    ev('g95_chronicle', '编年史被篡改|Chronicle Tampered', '📖', [45, 115], 8, function () { return N.all(function (n) { return n.formerPlayer92; }).length > 0; },
+      '你发现家族编年史里，前代那段被人改得面目全非。|In the clan chronicle, the former-you chapter has been rewritten beyond recognition.',
+      [O('恢复真相|Restore the truth', function () { G.addStat('karma', 5); G.addStat('fame', 4); return '你一字字改回来。历史不该任人打扮。|You restore it word by word. History is not a doll.'; }),
+       O('另起一册，写你这一代|Start a new volume: your era', function () { G.addStat('happy', 5); return '旧账翻篇，新册从你写起。|Old pages turn; the new volume starts with you.'; })]),
+    ev('g95_rich_watch', '树大招风|Tall Tree, Strong Wind', '🌳', [25, 95], 6, function () { var sp = N.partner(); return !!(sp && (sp.wealth || 0) > G.$(5e7)); },
+      '你对象上了富豪榜前十，税务媒体全盯上来了。|Your partner hits the rich-list top ten; tax office and media circle.',
+      [O('低调处理，合规纳税|Stay low, pay every tax', function () { G.addStat('eq', 3); G.addStat('fame', 2); return '账目干净，风波平息。低调是护身符。|Clean books, storm passes. Low profile is armour.'; }),
+       O('高调慈善，扭转舆论|Big charity, turn opinion', function () { var m = G.$(G.ri(100, 500) * 10000); if (P().money >= m) G.addMoney(-m); G.addStat('fame', 6); G.addStat('karma', 4); return '捐款上了头条，舆论反转。|Donation headlines; opinion flips.'; })])
+  ]);
+})();
