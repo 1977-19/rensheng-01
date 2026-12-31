@@ -3,8 +3,12 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.90';
+  G.VERSION = '3.0.91';
   G.CHANGELOG = [
+    { v: '3.0.91', d: '2026-12-31', items: [
+      ['🏛️', '当国家主席要一步一步来|Reaching the top takes every step', '取消了“治国测试答几道题就登基”的捷径。政治学专业毕业的人，在中国等非民主国家可以通过“干部选拔考试”进入政治阶梯，从基层做起，靠政绩和民意一级一级晋升，最终才可能成为国家元首。|The "test of rule" shortcut that crowned you after a few questions is gone. Political-science graduates in one-party and other non-democratic countries can sit the cadre selection exam, start at the grassroots, and climb rung by rung on results and approval.'],
+      ['💰', '国家元首每年有巨额经费|Heads of state draw a huge yearly allowance', '掌权后每年有一大笔专项经费与各方馈赠进账（按国家经济体量计算），元首不再欠债；若有私人债务，国家会替你还清。|Once in power a large yearly allowance (scaled to the nation\'s economy) reaches your accounts, and any private debts are quietly settled.']
+    ] },
     { v: '3.0.90', d: '2026-12-31', items: [
       ['🛂', '有钱人移民基本不受阻|The wealthy emigrate almost without obstacles', '身家超过约300万美元，工作签证和投资移民几乎必过；身家超过约2000万美元，多一条免审批、不花钱的“高净值人才通道”，几乎百分之百成功；身家十亿以上的红二代不再被家里卡出境审批。|Above about 3M USD net worth, work and investor visas nearly always pass; above about 20M there is also a no-fee fast track that almost never fails; red heirs worth a billion or more are no longer held up by the family exit review.']
     ] },
