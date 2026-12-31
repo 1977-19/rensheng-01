@@ -3,8 +3,13 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.85';
+  G.VERSION = '3.0.86';
   G.CHANGELOG = [
+    { v: '3.0.86', d: '2026-12-31', items: [
+      ['✈️', '移民成功，国籍跟着变|Emigrate and your citizenship follows', '点了移民并成功后，国籍和身份显示立刻改成移民国家，不再顶着原来的朝鲜国籍；旧存档已移民的也会自动修复。|After a successful emigration your citizenship and identity switch to the new country at once — no longer stuck as North Korean. Old saves that already emigrated repair themselves.'],
+      ['👑', '母亲的皇位能传给子女|A leader mother passes the throne to her child', '母亲是朝鲜最高领导人（或国家主席/君主）时，带在身边的接班人继承后真正接班当最高领导人；没指定别人时，继承的子女直接传位，未成年先确立接班人、成年正式接班。|When your mother is North Korea\'s Supreme Leader (or State President/monarch), the successor kept at her side truly takes power after inheriting; with no one else designated, the inheriting child succeeds directly. Minors are named successor first and take power at 18.'],
+      ['🧬', '配偶国籍不覆盖本人|A spouse\'s nationality never overwrites yours', '母亲是朝鲜人、父亲是日本人，就各自固定：结婚、配偶移民、继承切换都不会把母亲改成日本人，家族史也不串。人物页分开显示国籍和居住地。|A North Korean mother and a Japanese father stay exactly that: marriage, a spouse emigrating, or inheriting a child never turns mother Japanese, and family history stays fixed. Person pages show citizenship and residence separately.']
+    ] },
     { v: '3.0.85', d: '2026-12-31', items: [
       ['✨', '颜值也有上限，和智商一样|Looks has a ceiling, like IQ', '每个人出生带固定颜值上限，涨得慢、超不过；顶栏显示「颜值 现在/上限」，孩子由父母上限融合，带在身边的接班人每年上限再涨。|Everyone is born with a fixed looks ceiling; it grows slowly and never passes it. The top bar shows current/ceiling, children blend both parents, and a successor at your side gains ceiling yearly.'],
       ['🏢', '公司看智商上限|Companies run on your IQ ceiling', '智商上限越高，公司决策越好、估值和分红涨得越多；上限低，公司就有天花板。|The higher your IQ ceiling, the better your company decisions, valuation and dividends; a low ceiling caps the firm.'],
