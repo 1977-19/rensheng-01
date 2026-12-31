@@ -9,24 +9,34 @@
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pround(x) { var f = Math.floor(x); return f + (Math.random() < x - f ? 1 : 0); }
 
+  /* the smarts stat (0-100) maps to IQ: 30+s up to IQ 100, then two IQ points per stat point (stat 100 = IQ 160) */
+  function iqOf(s) { s = Math.max(0, s); return s <= 70 ? 30 + s : 100 + (s - 70) * 2; }
+  function smOf(iq) { return iq <= 100 ? iq - 30 : 70 + (iq - 100) / 2; }
+  function smMax(cap) { return clamp(Math.round(smOf(cap)), 10, 100); }
+  G.iqOf = function (s) { return Math.round(iqOf(s)); };
+  G.smMax = smMax;
+
   /* ---------- gene of the player ---------- */
   function gene(p) {
     p = p || P(); if (!p) return { iq: 100, eq: 75 };
     if (!p.gene) {
       var boost = (G.has && G.has('genius') ? 12 : 0) - (G.has && G.has('slow') ? 10 : 0);
       var iq = clamp(Math.round(G.nrm(100, 15) + boost), 62, 165);
-      iq = Math.max(iq, 50 + Math.round(p.st.smarts || 0) + (p.age > 8 ? 4 : 0));          // old saves: never below what you already are
+      iq = Math.max(iq, Math.round(iqOf(p.st.smarts || 0)) + (p.age > 8 ? 4 : 0));          // old saves: never below what you already are
       if (p.flags && p.flags.chosenHeir) iq = Math.max(iq, 140 + G.ri(0, 14));
       var eq = clamp(Math.round(G.nrm(78, 12)), 45, 100); eq = Math.max(eq, Math.round(p.st.eq || 0) + (p.age > 8 ? 3 : 0));
-      p.gene = { iq: clamp(iq, 62, 190), eq: clamp(eq, 40, 100) };
+      p.gene = { iq: clamp(iq, 62, 190), eq: clamp(eq, 40, 100), v: 2 };
+    }
+    if (p.gene.v !== 2) { /* 3.0.84 saves clamped smarts by the old formula (IQ = 50 + stat): lift them to the new scale */
+      p.gene.v = 2; p.st.smarts = clamp(Math.round(smOf(50 + (p.st.smarts || 0))), 0, 100);
     }
     return p.gene;
   }
   G.gene = gene;
-  G.iqNow = function (p) { p = p || P(); return Math.round(50 + (p.st.smarts || 0)); };
+  G.iqNow = function (p) { p = p || P(); return Math.round(iqOf(p.st.smarts || 0)); };
   G.iqCap = function (p) { return gene(p).iq; };
   function enforce(p) {
-    var g = gene(p), ms = Math.max(5, g.iq - 50);
+    var g = gene(p), ms = smMax(g.iq);
     if (p.st.smarts > ms) p.st.smarts = ms;
     if (p.st.eq > g.eq) p.st.eq = g.eq;
   }
@@ -44,19 +54,20 @@
   /* new life: roll the gene and lower the starting smarts under it */
   wrap(G.life, 'create', function (o, a) {
     var r = o.apply(this, a), p = P();
-    try { if (p) { p.gene = null; var g = gene(p); p.st.smarts = Math.min(p.st.smarts, Math.max(8, Math.round((g.iq - 50) * rnd(.7, .92)))); p.st.eq = Math.min(p.st.eq, g.eq); } } catch (e) { }
+    try { if (p) { p.gene = null; var g = gene(p); p.st.smarts = Math.min(p.st.smarts, Math.max(8, Math.round(smMax(g.iq) * rnd(.7, .92)))); p.st.eq = Math.min(p.st.eq, g.eq); } } catch (e) { }
     return r;
   });
   /* playing on as an heir: you are who your parents made you */
   wrap(G.life, 'continueAs', function (o, a) {
     var kid = a[0], kg = kid ? kidGene(kid) : null, r = o.apply(this, a), p = P();
-    try { if (p && kg) { p.gene = { iq: kg.iq, eq: kg.eq }; enforce(p); } } catch (e) { }
+    try { if (p && kg) { var gg = { iq: kg.iq, eq: kg.eq, v: 2 }; if (kg.looks != null) gg.looks = kg.looks; else if (p.gene && p.gene.looks != null) gg.looks = p.gene.looks; p.gene = gg; enforce(p); } } catch (e) { }
     return r;
   });
 
   /* ---------- genes of everyone else ---------- */
   function npcGene(n) {
-    if (n.iqCap == null) n.iqCap = clamp(Math.round(50 + (n.smarts || 50) + G.ri(2, 16)), 62, 175);
+    if (n.iqCap == null) { n.iqCap = clamp(Math.round(iqOf(n.smarts || 50) + G.ri(2, 16)), 62, 175); n.gv = 2; }
+    else if (n.gv !== 2) { n.gv = 2; n.smarts = clamp(Math.round(smOf(50 + (n.smarts || 0))), 0, 100); }
     if (n.eqMax == null) n.eqMax = clamp(Math.round((n.eq || 50) + G.ri(4, 22)), 40, 100);
     return { iq: n.iqCap, eq: n.eqMax };
   }
@@ -73,7 +84,7 @@
         var mine = gene(), oc = other ? npcGene(other) : null;
         if (adopted || !oc) { k.iqCap = clamp(Math.round(G.nrm(100, 15)), 62, 160); k.eqMax = clamp(Math.round(G.nrm(78, 12)), 45, 100); }
         else { k.iqCap = clamp(Math.round((mine.iq + oc.iq) / 2 + G.ri(-7, 7)), 62, 185); k.eqMax = clamp(Math.round((mine.eq + oc.eq) / 2 + G.ri(-6, 6)), 40, 100); }
-        k.smarts = Math.min(k.smarts, Math.max(5, Math.round((k.iqCap - 50) * rnd(.5, .75)))); k.eq = Math.min(k.eq || 50, k.eqMax);
+        k.gv = 2; k.smarts = Math.min(k.smarts, Math.max(5, Math.round(smMax(k.iqCap) * rnd(.5, .75)))); k.eq = Math.min(k.eq || 50, k.eqMax);
       }
     } catch (e) { }
     return k;
@@ -90,7 +101,7 @@
         k.smarts = clamp((k.smarts || 0) + G.ri(0, 1), 1, 100); k.eq = clamp((k.eq || 0) + G.ri(0, 2), 1, 100);
         g = { iq: k.iqCap, eq: k.eqMax };
       }
-      if (k.smarts > g.iq - 50) k.smarts = Math.max(5, g.iq - 50);
+      if (k.smarts > smMax(g.iq)) k.smarts = smMax(g.iq);
       if ((k.eq || 0) > g.eq) k.eq = g.eq;
     } catch (e) { }
     return r;

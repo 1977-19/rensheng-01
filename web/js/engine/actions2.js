@@ -43,7 +43,8 @@
         var L = G.SURG; var i = await G.UI.pick({ title: G.L(a.n), items: L.map(function (s) { return { t: s.n, sub: G.L('{m} · 颜值+{l}|{m} · Looks +{l}', { m: G.M(G.$(s.p)), l: s.lk }), icon: '💉', dis: G.S.p.money < G.$(s.p) }; }) });
         if (i < 0) return 'cancel'; var s = L[i]; if (!G.pay(G.$(s.p))) return 'cancel';
         G.S.p.surg++; G.dStart();
-        if (G.ch(s.f * (G.has('unlucky') ? 2 : 1))) { G.addStat('looks', -Math.ceil(s.lk / 2)); G.addStat('health', -6); G.addStat('happy', -12); var d1 = G.dEnd(); return G.result(a.n, '手术失败了……镜子里的你让人不忍直视。|The surgery went wrong... you can barely look in the mirror.', null, d1, a.i); }
+        if (G.ch(s.f * .3 * (G.has('unlucky') ? 1.5 : 1))) { G.addStat('looks', -Math.ceil(s.lk / 2)); G.addStat('health', -6); G.addStat('happy', -12); var d1 = G.dEnd(); return G.result(a.n, '手术失败了……镜子里的你让人不忍直视。|The surgery went wrong... you can barely look in the mirror.', null, d1, a.i); }
+        if (G.S.p.gene && G.S.p.gene.looks != null) G.S.p.gene.looks = Math.min(100, G.S.p.gene.looks + Math.ceil(s.lk * .8));
         G.addStat('looks', s.lk); G.addStat('happy', 6); var d2 = G.dEnd();
         return G.result(a.n, '手术很成功，你变得更好看了！|The surgery was a success — you look better than ever!', null, d2, a.i);
       } },

@@ -3,8 +3,13 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.88';
+  G.VERSION = '3.0.89';
   G.CHANGELOG = [
+    { v: '3.0.89', d: '2026-12-31', items: [
+      ['🧠', '修复：智商达标却开不了百亿项目|Fix: mega projects locked despite enough IQ', '之前智商上限把“智力”压得太低，百亿项目和许多门槛永远够不着。现在智商与智力重新对应（智商100≈智力70，智商160=智力100），老存档自动换算；百亿项目直接显示所需智商和你的上限。|The IQ ceiling squeezed the smarts stat so far that mega projects and other gates were unreachable. IQ and smarts now map properly (IQ 100 ≈ smarts 70, IQ 160 = smarts 100); old saves convert automatically and mega projects show the IQ needed and your ceiling.'],
+      ['💰', '修复：卖公司的钱第二年消失|Fix: company sale money vanishing next year', '财富上限以前年底才生效，所以会先看到“40京”再被压回。现在现金一到手、公司估值每年都会按上限折算。|The wealth ceiling used to apply only at year end. Cash and company value are now squeezed the moment they arrive.'],
+      ['💉', '医美成功率大幅提高|Cosmetic surgery is much safer', '失败率降到原来的三成；手术成功后颜值上限也会抬高。|Failure chance drops to 30% of before, and success also raises your looks ceiling.']
+    ] },
     { v: '3.0.88', d: '2026-12-31', items: [
       ['🏆', '取消特长职业赛场|Talent-pro arena removed', '特长职业赛场/职业赛场赛道入口和触发都取消了，其他内容没动。|The talent-pro arena entry and its triggers are gone; nothing else was cut.'],
       ['💍', '富二代结婚不再自相矛盾|Rich-partner marriage is consistent now', '对方家里嫌人品/条件不够时，求婚直接不成功并说清差什么，不再一边说不行一边默认成功。求婚真成功就立刻变丈夫/妻子显示，富配偶每年补贴家用入账；旧存档结了婚却还显示男朋友/女朋友的会自动补登记。|If their family rejects your character/conditions, the proposal simply fails and says what is missing — no more “no” that still counts as yes. A real success immediately shows husband/wife, a rich spouse pays a yearly household subsidy, and old saves married-but-still-boyfriend repair themselves.'],

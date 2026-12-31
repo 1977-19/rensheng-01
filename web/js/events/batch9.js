@@ -183,7 +183,7 @@
     var miss = [];
     if (p.st.fame < G.megaReq(m, 'fame')) miss.push(G.T('名声 ≥ {v}|Fame ≥ {v}', { v: G.megaReq(m, 'fame') }));
     if (p.money < G.megaCost(m)) miss.push(G.T('现金 ≥ {v}|Cash ≥ {v}', { v: G.M(G.megaCost(m)) }));
-    if (p.st.smarts < G.megaReq(m, 'smarts')) miss.push(G.T('智力 ≥ {v}|Smarts ≥ {v}', { v: G.megaReq(m, 'smarts') }));
+    if (p.st.smarts < G.megaReq(m, 'smarts')) miss.push(G.iqOf ? G.T('智商 ≥ {v}（你的上限{c}）|IQ ≥ {v} (your ceiling {c})', { v: G.iqOf(G.megaReq(m, 'smarts')), c: G.iqCap(p) }) : G.T('智力 ≥ {v}|Smarts ≥ {v}', { v: G.megaReq(m, 'smarts') }));
     return miss.length ? G.T('需要：|Needs: ') + miss.join(' · ') : null;
   }
   function megaYear(pr, Q) {
