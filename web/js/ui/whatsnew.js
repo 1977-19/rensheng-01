@@ -3,8 +3,15 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.91';
+  G.VERSION = '3.0.92';
   G.CHANGELOG = [
+    { v: '3.0.92', d: '2026-12-31', items: [
+      ['💎', '职位够高，富二代排队倒贴|High rank, rich kids queue up', '少将、总警司、省长级以上，富二代主动倒贴，家里不敢提条件：人品、房子、身家一样不查，挑一个就能处。|Major general, chief superintendent, governor-level and above: rich kids pursue you with no terms at all — no character, house or wealth checks.'],
+      ['👨‍👩‍👧‍👦', '能看见曾孙辈往下的后代|See great-grandchildren and beyond', '孙辈生了孩子就是曾孙子/曾孙女，再往下玄孙辈也看得见，关系页里都有；继承孙女后，她的爷爷显示前代的你，不再是普通人。|Grandchildren\'s children appear as great-grandchildren, and further generations too. Inherit a granddaughter and her grandfather is the former you, not an ordinary stranger.'],
+      ['🏠', '修复：现金109亿买房说钱不够|Fix: billions in cash but \'not enough\' for a house', '现金存成文本时买房/买车/奢侈品会误判钱不够，现在自动换算。|Cash saved as text no longer breaks house, car and luxury purchases.'],
+      ['💰', '富豪榜更有钱，条件说清楚|Richest list richer, terms spelled out', '全国富豪榜富豪金钱再加80%。跟富豪在一起不要求你有房子，能看见他的二房、三房太太；他要的是颜值≥80、情商≥75，资料页直接显示差什么。|Richest-list wealth up another 80%. Rich partners never demand a house, their other wives are visible, and they demand looks 80+ and EQ 75+ — shown on their profile.'],
+      ['💬', '情商能练了|EQ is trainable', '新增「练情商·人情世故」行动，做事、饭局、下午茶都能涨情商，顶栏一直显示。|A new Train EQ action, plus dinners and teas, raise EQ; it shows in the top bar.']
+    ] },
     { v: '3.0.91', d: '2026-12-31', items: [
       ['🏛️', '当国家主席要一步一步来|Reaching the top takes every step', '取消了“治国测试答几道题就登基”的捷径。政治学专业毕业的人，在中国等非民主国家可以通过“干部选拔考试”进入政治阶梯，从基层做起，靠政绩和民意一级一级晋升，最终才可能成为国家元首。|The "test of rule" shortcut that crowned you after a few questions is gone. Political-science graduates in one-party and other non-democratic countries can sit the cadre selection exam, start at the grassroots, and climb rung by rung on results and approval.'],
       ['💰', '国家元首每年有巨额经费|Heads of state draw a huge yearly allowance', '掌权后每年有一大笔专项经费与各方馈赠进账（按国家经济体量计算），元首不再欠债；若有私人债务，国家会替你还清。|Once in power a large yearly allowance (scaled to the nation\'s economy) reaches your accounts, and any private debts are quietly settled.']
