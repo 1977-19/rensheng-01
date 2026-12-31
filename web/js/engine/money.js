@@ -210,7 +210,7 @@
   /* ---------- houses ---------- */
   MO.housePrice = function (h, tier) { var p = G.S.p; return Math.round(G.sqm(p.country, G.S.year, tier || p.tier) * h.a * h.m); };
   MO.buyHouse = function (h, mortgage) {
-    var S = G.S, p = S.p, price = MO.housePrice(h);
+    var S = G.S, p = S.p, price = MO.housePrice(h); if (G.fixMoney) G.fixMoney(); p.money = Number(p.money) || 0;
     var down = mortgage ? Math.round(price * .3) : price;
     if (p.money < down) return false;
     G.addMoney(-down);

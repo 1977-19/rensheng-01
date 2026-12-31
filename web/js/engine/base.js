@@ -65,7 +65,7 @@
   G.fixMoney = function () {
     var S = G.S; if (!S || !S.p) return;
     var p = S.p;
-    if (typeof p.money !== 'number' || isNaN(p.money)) p.money = 0;
+    if (typeof p.money !== 'number') p.money = Number(String(p.money).replace(/[^0-9.\-]/g,'')) || 0; if (isNaN(p.money)) p.money = 0;
     if (p.money > MONEY_CAP) p.money = MONEY_CAP;
     if (p.money < -MONEY_CAP) p.money = -MONEY_CAP;
     var A = S.assets;
@@ -81,8 +81,8 @@
     return n;
   };
   /* pay: uses cash; if kid, parents may pay (handled by caller). returns true if paid */
-  G.canPay = function (n) { return G.S.p.money >= n; };
-  G.pay = function (n) { if (G.S.p.money < n) return false; G.addMoney(-n); return true; };
+  G.canPay = function (n) { G.fixMoney(); return G.S.p.money >= Number(n); };
+  G.pay = function (n) { G.fixMoney(); n = Number(n) || 0; if (G.S.p.money < n) return false; G.addMoney(-n); return true; };
 
   /* ---------- log ---------- */
   G.yearEntry = function () {

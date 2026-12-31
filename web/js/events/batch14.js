@@ -261,7 +261,7 @@
   // buying a home: every option answers, nothing freezes
   var house = item('house');
   if (house) house.run = async function (a) {
-    var p = P(), hs = G.HOUSES.filter(function (h) { return !h.tiers || h.tiers.indexOf(p.tier) >= 0; });
+    var p = P(); if (G.fixMoney) G.fixMoney(); p.money = Number(p.money) || 0; var hs = G.HOUSES.filter(function (h) { return !h.tiers || h.tiers.indexOf(p.tier) >= 0; });
     var inc = 0; try { inc = G.money.income().work || 0; } catch (e) { }
     var i = await G.UI.pick({ title: G.L('买房 · {c}|Buy a Home · {c}', { c: p.city }), text: G.L('现金：{m}|Cash: {m}', { m: G.M(p.money) }),
       items: hs.map(function (h) { var pr = G.money.housePrice(h); return { t: h.n, sub: G.L('{a}㎡ · {m}{x}|{a} m² · {m}{x}', { a: h.a, m: G.M(pr), x: p.money < pr * .3 ? G.L(' · 首付不够|· can\'t afford the deposit') : '' }), icon: h.i }; }) });

@@ -3,8 +3,13 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.92';
+  G.VERSION = '3.0.93';
   G.CHANGELOG = [
+    { v: '3.0.93', d: '2026-12-31', items: [
+      ['🏠', '买房钱不够真修了|House money bug truly fixed', '根源找到了：现金存成文本时，系统会把现金清零。现在全游戏金额自动换算，109亿买5418万的房不会再说钱不够。|Root cause found: text-saved cash was being zeroed. All money now converts automatically.'],
+      ['📜', '家族声望+修族谱|Family prestige and clan book', '职位、名声、身家、深代后代、前代的你都会涨家族声望，行动里能修族谱看声望和情商等级。|Rank, fame, wealth, deep descendants and former yous raise prestige; check it in Actions.'],
+      ['🥂', '一大批新剧情|Many new story beats', '豪门宴会、追求者修罗场、太太联盟、富豪破产、前代遗物、深代认祖归宗、一句话定乾坤、百年家族。|Banquets, suitor collisions, wives alliance, a rich fall, relics, a returning descendant, one-sentence mediation, century clan.']
+    ] },
     { v: '3.0.92', d: '2026-12-31', items: [
       ['💎', '职位够高，富二代排队倒贴|High rank, rich kids queue up', '少将、总警司、省长级以上，富二代主动倒贴，家里不敢提条件：人品、房子、身家一样不查，挑一个就能处。|Major general, chief superintendent, governor-level and above: rich kids pursue you with no terms at all — no character, house or wealth checks.'],
       ['👨‍👩‍👧‍👦', '能看见曾孙辈往下的后代|See great-grandchildren and beyond', '孙辈生了孩子就是曾孙子/曾孙女，再往下玄孙辈也看得见，关系页里都有；继承孙女后，她的爷爷显示前代的你，不再是普通人。|Grandchildren\'s children appear as great-grandchildren, and further generations too. Inherit a granddaughter and her grandfather is the former you, not an ordinary stranger.'],
