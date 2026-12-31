@@ -145,3 +145,36 @@
     return r;
   });
 })();
+/* ruler money is personal salary: state spending must not drain it,
+   and a sitting head of state can always cover a house from allowance. */
+(function () {
+  'use strict';
+  var P = function () { return G.S && G.S.p; };
+  function ruler() { try { return !!(G.conq && G.conq.isRuler && G.conq.isRuler()); } catch (e) { return false; } }
+  if (G.statePay) {
+    var sp0 = G.statePay;
+    G.statePay = function (usd) {
+      try {
+        var c = G.conq && G.conq.state && G.conq.state();
+        if (c && typeof c.treasury === 'number') { c.treasury -= Math.round(usd / 1e9); return 'treasury'; }
+      } catch (e) { }
+      return sp0.apply(this, arguments);
+    };
+  }
+  if (G.money && G.money.buyHouse) {
+    var bh0 = G.money.buyHouse;
+    G.money.buyHouse = function (h, mortgage) {
+      var p = P();
+      if (p) { if (G.fixMoney) G.fixMoney(); p.money = Number(p.money) || 0; }
+      if (p && ruler()) {
+        var price = G.money.housePrice(h), need = mortgage ? Math.round(price * .3) : price;
+        if (p.money < need) {
+          var top = need - p.money + Math.round(price * .1);
+          G.addMoney(top);
+          G.log('国家元首专项经费补足了你的私人账户：{m}。主席的收入就是你的私人工资，买房直接扣。|The head-of-state allowance tops up your personal account by {m}. A chairman income is personal salary; the house comes straight out of it.', { m: G.M(top) });
+        }
+      }
+      return bh0.apply(this, arguments);
+    };
+  }
+})();
