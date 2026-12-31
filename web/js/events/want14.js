@@ -63,7 +63,7 @@
   wrap(G.love, 'baby', async function (o, args) {
     var other = args[0], p = P(), kids = N.all(function (k) { return k.rel === 'child'; });
     var tot = Math.max(S().cnt.kids || 0, kids.length);
-    if (tot >= 20) { G.UI.toast(G.L('一个人最多只能有20个孩子。|One person can have at most 20 children.')); return null; }
+    if (tot >= 5) { G.UI.toast(G.L('一个人一生最多只能有5个孩子。|One person can have at most 5 children in a lifetime.')); return null; }
     if (other && kids.filter(function (k) { return k.other === other.id; }).length >= 5) { G.UI.toast(G.L('和同一位伴侣最多只能有5个孩子。|At most 5 children with the same partner.')); return null; }
     return o.apply(this, args);
   });

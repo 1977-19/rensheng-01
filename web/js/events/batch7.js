@@ -141,7 +141,7 @@
   };
   G.evs([
     { id: 'k_want_abroad', sys: 1, title: function (c) { return G.L('{n}有话想说|{n} Has Something to Say', { n: c.npc.name }); }, icon: '🌍',
-      prep: function (c) { var k = c.npc; if (!k || !k.alive) return false; var cs = kidPick(k); if (!cs.length) return false; c.to = G.pick(cs.slice(0, 4)); c.prm.c = G.C[c.to].n; c.cost = G.$(G.ri(4, 9) * 10000); c.prm.m = G.M(c.cost); c.prm.n = k.name; c.study = N.age(k) < 23; },
+      prep: function (c) { var k = c.npc; if (!k || !k.alive) return false; var cs = kidPick(k); if (!cs.length) return false; c.to = G.pick(cs.slice(0, 4)); c.prm.c = G.C[c.to].n; c.cost = G.$(G.ri(13, 24) * 100000); c.prm.m = G.M(c.cost); c.prm.n = k.name; c.study = N.age(k) < 23; },
       t: function (c) { return c.study ? '{n}鼓起勇气说：“我想去{c}读书。”大概要{m}。|{n} gathers the courage to say: "I want to study in {c}." It\'ll cost about {m}.' : '{n}说：“我想去{c}发展，那边机会更多。”办手续大概要{m}。|{n} says: "I want to build a life in {c} — there are more chances there." The paperwork will cost about {m}.'; },
       o: [
         { t: '支持！钱我来出|Go for it — I\'ll pay', run: async function (c) { if (!(await G.kidPayAsk(c.npc, c.cost))) return '这笔钱一时凑不出来。|The money couldn\'t be found right now.'; var k = c.npc; k.visa = k.visa || {}; k.visa[c.to] = c.study ? 'study' : 'work'; if (c.study) k.studyIn = c.to; else { k.c = c.to; k.emig = 1; } G.dPush('aff', N.addAff(k, G.ri(8, 14))); story(k, c.study ? '{n}去{c}留学了。|{n} went to study in {c}.' : '{n}去{c}发展了。|{n} moved to {c} to build a life.', { n: k.name, c: G.C[c.to].n }); return '{n}抱住了你。|{n} threw their arms around you.'; } },

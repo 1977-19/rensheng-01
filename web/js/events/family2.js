@@ -37,7 +37,7 @@
     if (a >= 3 && a <= 17 && inSchool(n) && n.rel === 'child') add.push({ id: 'kschool', n: '选择学校|Choose a School', i: '🏫', e: 10, run: async function (k, act) {
       var ids = Object.keys(SCH).filter(function (id) { return !SCH[id].minA || a >= SCH[id].minA; });
       var cur = k.sch || 'pub';
-      var items = ids.map(function (id) { var f = id === 'abroad' ? G.$(12000) : feeOf(k, id); return { t: SCH[id].n, icon: SCH[id].i, sub: (id === cur ? G.T('（当前）|(current) ') : '') + G.T(id === 'abroad' ? G.L('每年{a}～{b}，看国家|{a}–{b} a year, by country', { a: G.M(G.$(12000)), b: G.M(G.$(90000)) }) : f ? G.L('每年{m}|{m} / year', { m: G.M(f) }) : '免费|Free') + ' · ' + G.T(SCH[id].d), dis: id === cur || p.money < f }; });
+      var items = ids.map(function (id) { var f = id === 'abroad' ? G.$(1.1e6) : feeOf(k, id); return { t: SCH[id].n, icon: SCH[id].i, sub: (id === cur ? G.T('（当前）|(current) ') : '') + G.T(id === 'abroad' ? G.L('每年{a}～{b}，看国家|{a}–{b} a year, by country', { a: G.M(G.$(12000)), b: G.M(G.$(90000)) }) : f ? G.L('每年{m}|{m} / year', { m: G.M(f) }) : '免费|Free') + ' · ' + G.T(SCH[id].d), dis: id === cur || p.money < f }; });
       var i = await G.UI.pick({ title: G.L('{n}去哪里上学？|Where should {n} go to school?', pr(k)), items: items });
       if (i < 0) return 'cancel';
       var id = ids[i], s = SCH[id], f = feeOf(k, id);

@@ -3,8 +3,15 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.83';
+  G.VERSION = '3.0.84';
   G.CHANGELOG = [
+    { v: '3.0.84', d: '2026-12-31', items: [
+      ['🧬', '智商有了固定上限|Every mind has a fixed IQ ceiling', '每个人出生就带一个智商上限（情商也有），智商涨得很慢，永远到不了上限以上；顶栏显示「智商 现在/上限」。孩子的上限由你和伴侣的上限融合而来（例如 130 和 150 生出约 140 的孩子），天选继承人上限更高。带在身边的接班人，智商、情商上限每年都会再涨一点。|Everyone is born with an IQ ceiling (and an EQ ceiling); IQ grows slowly and never passes it. The top bar shows current/ceiling. A child\'s ceiling blends both parents\' (130 and 150 gives about 140); chosen heirs get a higher one. A successor kept at your side gains ceiling every year.'],
+      ['💼', '职业严格卡智商|Careers gate on IQ', '几乎所有职业都有智商要求：上限不够就进不去，电竞、程序员、医生、量化……各有门槛，职位详情会显示所需智商。花艺、民宿、电竞、摆摊等少数行当入门月入只有一两千，还经常亏本。|Almost every career needs an IQ; a low ceiling shuts the door (esports, coder, doctor, quant...). Job details show the requirement. A few trades — florist, B&B, esports, stalls — pay only one or two thousand a month at first and often lose money.'],
+      ['📉', '富人不再无限滚雪球|Fortunes no longer snowball forever', '大额财富每年有开销拖累，还可能遇到投资失败、被骗、合伙人跑路、官司，亏掉一成到四成，有钱人也会败光。富裕父母的资产同样会缩水。|Large fortunes carry yearly upkeep and can be hit by bad bets, cons, runaway partners or lawsuits for 12-42% of cash. Rich parents\' wealth shrinks too.'],
+      ['🎓', '教育与生活开销按真实水平|Realistic living and schooling costs', '收入高的成年人正常开销约每年30万；国际学校约每年100万；出国留学每年一千多万（含孩子出国读书）。|A well-paid adult spends about 300k a year; an international school costs about 1M a year; studying abroad costs over 10M a year.'],
+      ['👶', '一生最多5个孩子，取消金手指|Max 5 children; golden finger removed', '一个人一生最多5个孩子；兑换码里的“金手指”（自定义资产）已移除。|A lifetime limit of 5 children; the redeem-code golden finger (custom assets) is gone.']
+    ] },
     { v: '3.0.83', d: '2026-12-30', items: [
       ['👑', '继承人带身边：自动弹出|Successor at your side: now automatic', '中国国家主席/朝鲜最高领导人满40岁自动弹出选子女带在身边定继承人，不再藏在治国理政菜单里；40岁后才当上、孩子满6岁那年也会弹，推迟明年再提醒。继承人接班后当主席/最高领导人满40，同样自动弹带下一代。|China\'s State President / North Korea\'s Supreme Leader now gets an automatic prompt at 40 to choose a child (6+) to groom as successor — no longer buried in a menu. It also fires if you take power after 40 or when a child turns 6; postponing reminds you next year. A successor who later rules gets the same prompt for the next generation.'],
       ['🎭', '不同子女，不同剧情|Different children, different stories', '天选继承人、聪慧、胆小怕生、叛逆不想接班、嘴甜讨喜、沉稳踏实——六类孩子跟在身边各有专属剧情链，再加上阅兵、会见外宾、外媒猜测、元老疑虑等原有事件。选谁，故事就不一样。|Born chosen, brilliant, shy, rebellious, sweet-talking or steady — six kinds of children each get their own story chain at your side, alongside parades, foreign guests, media speculation and doubting elders. Who you pick changes the story.'],

@@ -97,6 +97,7 @@
     if (j.deg) out.push({ t: '🎓 ' + T(G.DEG[j.deg]), ok: e.deg >= j.deg });
     if (j.maj) out.push({ t: '📚 ' + j.maj.map(function (m) { return T(G.MAJORS[m] ? G.MAJORS[m].n : m); }).slice(0, 2).join('/'), ok: j.maj.indexOf(e.major) >= 0 });
     if (j.req) for (var k in j.req) out.push({ t: T(G.STATS[k].n) + ' ' + j.req[k], ok: p.st[k] >= j.req[k] });
+    if (G.jobIq) out.push({ t: '🧠 ' + T('智商{n}+|IQ {n}+', { n: G.jobIq(j) }), ok: G.iqCap(p) >= G.jobIq(j) });
     if (j.age) out.push({ t: T('{a}岁+|Age {a}+', { a: j.age }), ok: p.age >= j.age });
     if (!out.length) out.push({ t: T('无门槛|No requirements'), ok: true });
     return out;

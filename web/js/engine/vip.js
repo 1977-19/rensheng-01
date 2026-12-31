@@ -33,10 +33,9 @@
   V.norm = function (code) { return String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   // the "golden finger" code: unlocks custom assets and the secret-relationships view
   var BOSS = '9c0e71f1068ac5e41f7a6e69db84162f7acbed3cc5a55eb824d5c5f86d4e7f56';
-  V.boss = function () { return !!V.state().boss; };
+  V.boss = function () { return false; }; // the golden finger has been removed
   V.redeem = function (code) {
     var n = V.norm(code);
-    if (sha256(SALT + n) === BOSS) { var bs = V.state(); bs.boss = 1; G.store.set('vip', bs); return { ok: true, boss: true, t: V.tier(), got: V.tier() }; }
     if (n.length < 8) return { ok: false, msg: '兑换码格式不对|Invalid code format' };
     var h = sha256(SALT + n), st = V.state(), H = G.VIP_HASH || {};
     if (st.used.indexOf(h) >= 0) return { ok: false, msg: '这个兑换码已经用过了|This code has already been used' };
