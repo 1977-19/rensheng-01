@@ -280,7 +280,7 @@
   var emi12 = G.money.emigrate;
   G.money.emigrate = function (to) {
     var p = P(), west = ['us', 'gb', 'ca', 'au', 'nz', 'fr', 'de', 'it', 'es', 'ch', 'at', 'ie', 'pt'];
-    if (p.country === 'cn' && (p.flags.wasMil || p.mil) && west.indexOf(to) >= 0) { G.UI.toast && G.UI.toast(G.L('你服过役，按规定不能移民到{c}。|As a former service member, you may not emigrate to {c}.', { c: G.C[to].n })); return false; }
+    if (p.country === 'cn' && !p.flags.redfam && (p.flags.wasMil || p.mil) && west.indexOf(to) >= 0) { G.UI.toast && G.UI.toast(G.L('你服过役，按规定不能移民到{c}。|As a former service member, you may not emigrate to {c}.', { c: G.C[to].n })); return false; }
     return emi12.apply(this, arguments);
   };
 
