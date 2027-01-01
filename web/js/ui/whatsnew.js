@@ -3,8 +3,11 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.94';
+  G.VERSION = '3.0.95';
   G.CHANGELOG = [
+    { v: '3.0.95', d: '2027-01-01', items: [
+      ['💰', '大数值不再缩水|Big fortunes stay intact', '以前现金超过约30万亿美元会被压缩，挣了50京第二年只剩40万亿，这就是原因。现在上限放到10^30美元，50京、几百京都能原样保住，只有真正失控的天文数字才会被压住。|Cash above roughly 30 trillion dollars used to be squeezed, so 50 jing shrank to 40 trillion the next year. The ceiling now sits at 10^30 dollars: fortunes of 50 jing and beyond stay as they are, and only truly runaway numbers are tamed.']
+    ] },
     { v: '3.0.94', d: '2026-12-31', items: [
       ['🏛️', '家族纪念馆/遗嘱/家族企业|Memorial hall, will, clan enterprise', '行动里新增三个：纪念馆看前代的你和深代后代，立遗嘱定继承人防争产，家族企业带后代历练拿分红。|Three new actions: memorial hall, writing a will, and clan-enterprise succession with dividends.'],
       ['🎉', '二十个新剧情|Twenty new story beats', '富豪送房、秘密遗嘱、失散亲人、企业上市、后代成富豪/高官、太太成朋友、豪门顾问、百年庆典、国际大奖、商业谈判、遗产争夺、一门三将、情商宗师、豪门和平使者、祖辈日记等。|Gifted house, secret will, lost kin, IPO, rich/official descendants, wives as friends, advisor, centenary, prize, negotiation, inheritance war, three generals, EQ grandmaster, peacemaker, ancestor diary.'],
