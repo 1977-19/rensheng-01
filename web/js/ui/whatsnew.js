@@ -3,8 +3,12 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.95';
+  G.VERSION = '3.0.96';
   G.CHANGELOG = [
+    { v: '3.0.96', d: '2027-01-01', items: [
+      ['🛡️', '国家主席和红二代不会被安置到朝鲜|Rulers and dynasty kids never placed in North Korea', '国家主席、君主、红二代不能再落到朝鲜国籍：主动移民去朝鲜会被拒绝，万一被改成朝鲜人，年末会自动纠回原国籍。红二代移民的限制此前已放开。|Heads of state and political-dynasty kids can no longer end up North Korean: emigrating there is refused, and if they are ever switched to it the game restores their citizenship at year end. Dynasty kids can already emigrate freely.'],
+      ['🌴', '古巴等国家专属剧情（31条）|31 country-exclusive stories', '古巴14条（配给本、雪茄朗读员、医疗队、棒球、老爷车、飓风等），越南、阿根廷、埃及、土耳其、印尼、墨西哥各有几条，只会在当地生活时出现。|14 for Cuba (ration book, cigar-factory reader, medical mission, baseball, old cars, hurricanes and more), plus several each for Vietnam, Argentina, Egypt, Turkey, Indonesia and Mexico. They only appear when you live there.']
+    ] },
     { v: '3.0.95', d: '2027-01-01', items: [
       ['💰', '大数值不再缩水|Big fortunes stay intact', '以前现金超过约30万亿美元会被压缩，挣了50京第二年只剩40万亿，这就是原因。现在上限放到10^30美元，50京、几百京都能原样保住，只有真正失控的天文数字才会被压住。|Cash above roughly 30 trillion dollars used to be squeezed, so 50 jing shrank to 40 trillion the next year. The ceiling now sits at 10^30 dollars: fortunes of 50 jing and beyond stay as they are, and only truly runaway numbers are tamed.']
     ] },
