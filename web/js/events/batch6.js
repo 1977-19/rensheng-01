@@ -290,7 +290,7 @@
   G.NODUAL = { cn: 1, in: 1, jp: 1, sg: 1, kr: 1, at: 1 };
   var RIVAL = [['cn', 'us'], ['cn', 'jp'], ['cn', 'gb'], ['cn', 'au'], ['cn', 'ca'], ['ru', 'us'], ['ru', 'gb'], ['ru', 'de'], ['ru', 'fr'], ['ru', 'ca'], ['ru', 'au'], ['ru', 'jp'], ['in', 'cn']];
   G.isRival = function (a, b) { return RIVAL.some(function (x) { return (x[0] === a && x[1] === b) || (x[0] === b && x[1] === a); }); };
-  G.sensitive = function () { var p = S().p; if (p.flags && p.flags.redfam) return false; return !!(p.gov || p.mil || p.pol || p.flags.monarch); };
+  G.sensitive = function () { var p = S().p; if (p.flags && (p.flags.redfam || p.flags.govfam || p.origin === 'red')) return false; return !!(p.gov || p.mil || p.pol || p.flags.monarch); };
   G.rivalBlock = function (c) { var p = S().p; if (!G.sensitive() || !G.isRival(p.country, c)) return null; return G.L('你在{x}任职，按规定家属不能取得{c}的身份。|You hold a sensitive post at home; by law your family can\'t take status in {c}.', { x: G.C[p.country].n, c: G.C[c].n }); };
   var emi0 = G.money.emigrate;
   G.money.emigrate = function (to) {

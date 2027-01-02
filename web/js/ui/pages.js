@@ -32,7 +32,7 @@
   /* ===================== LIFE ===================== */
   UI.statusCards = function () {
     var S = G.S, p = S.p, out = [], e = p.edu;
-    if (p.jail) out.push(h('div', { class: 'card' }, h('h5', null, '⛓️ ' + T('服刑中|Serving Time')), kv([['罪名|Charge', p.jail.why], ['剩余刑期|Time left', T('{n}年|{n} yr', { n: p.jail.left })], ['表现|Behavior', String(p.jail.beh)]]), pbar(p.jail.beh)));
+    if (p.jail) out.push(h('div', { class: 'card' }, h('h5', null, '⛓️ ' + T('服刑中|Serving Time')), kv([['罪名|Charge', p.jail.why], ['关押处|Facility', p.jail.pn ? T(p.jail.pn) : '—'], ['剩余刑期|Time left', p.jail.life ? T('无期徒刑|Life sentence') : T('{n}年|{n} yr', { n: p.jail.left })], ['表现|Behavior', String(p.jail.beh)]]), pbar(p.jail.beh)));
     if (G.school.isStudent() || e.stage === 'kinder') out.push(h('div', { class: 'card' }, h('h5', null, '🎒 ' + T(e.school || G.STAGES[e.stage].n)), kv([
       ['阶段|Stage', G.STAGES[e.stage].n], e.q ? ['学校水平|School quality', '★★★★★'.slice(0, e.q) + '☆☆☆☆☆'.slice(0, 5 - e.q) + ' ' + T(G.school.Q_NAME[e.q])] : null, ['年级|Year', T('{g}年级|Year {g}', { g: e.grade + 1 })], e.major ? ['专业|Major', G.MAJORS[e.major].n] : null, e.stage === 'kinder' ? null : ['成绩|Grades', String(Math.round(e.perf))]].filter(Boolean)), e.stage === 'kinder' ? null : pbar(e.perf)));
     if (p.job) { var J = G.JOB[p.job.id]; out.push(h('div', { class: 'card' }, h('h5', null, '💼 ' + T(J.r[Math.min(p.job.rank, J.r.length - 1)])), kv([['单位|Employer', p.job.co], ['年薪|Salary', G.fm(p.job.sal)], ['工龄|Years', String(p.job.yrs)], ['绩效|Performance', String(p.job.perf)]]), pbar(p.job.perf))); }

@@ -151,7 +151,7 @@
     return L;
   };
   var info9 = G.npcInfo;
-  G.npcInfo = function (n) { var r = info9.apply(this, arguments) || []; if (n.jail) r.push(['状态|Status', G.L('因“{x}”服刑中，{y}年出狱|Serving time for "{x}", out in {y}', { x: G.T(n.jail.crime || '—'), y: n.jail.y + n.jail.yrs })]); if (!n.alive && n.cause) r.push(['死因|Cause of death', n.cause]); return r; };
+  G.npcInfo = function (n) { var r = info9.apply(this, arguments) || []; if (n.jail) r.push(['状态|Status', n.jail.life || n.jail.yrs >= 50 ? G.L('因“{x}”服无期徒刑|Serving a life sentence for "{x}"', { x: G.T(n.jail.crime || '家族失势牵连|Family fell from power') }) : G.L('因“{x}”服刑中，还有{y}年出狱|Serving time for "{x}", {y} years left', { x: G.T(n.jail.crime || '未知罪名|unknown charge'), y: Math.max(0, n.jail.y + n.jail.yrs - S().year) })]); if (!n.alive && n.cause) r.push(['死因|Cause of death', n.cause]); return r; };
 
   /* ================= the family's great works ================= */
   var MEGA = G.MEGA = [

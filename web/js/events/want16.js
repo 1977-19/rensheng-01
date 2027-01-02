@@ -46,7 +46,7 @@
 
   /* ---------- 免疫：随家族兴衰 ---------- */
   var kidsFall = function (p) {
-    N.rel('child').forEach(function (k) { if (k.alive && N.age(k) >= 18 && G.ch(.35)) { k.jail = G.ri(2, 12); k.jobT = null; k.job = '服刑中|In prison'; k.inc = 0; G.log('{k}受家族牵连，被依法追究，入狱了。|{k} was caught up in the family\'s fall and sent to prison.', { k: k.name }); } });
+    N.rel('child').forEach(function (k) { if (k.alive && N.age(k) >= 18 && G.ch(.35)) { k.jail = { y: S().year, yrs: 99, crime: '家族失势牵连|Family fell from power', life: 1 }; k.jobT = null; k.job = '服刑中|In prison'; k.inc = 0; G.log('{k}受家族牵连，被依法追究，入狱了。|{k} was caught up in the family\'s fall and sent to prison.', { k: k.name }); } });
   };
   G.jailImmune = function (p) {
     p = p || P(); if (!p) return false; var f = p.flags || {};

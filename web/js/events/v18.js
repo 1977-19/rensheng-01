@@ -369,8 +369,8 @@
     var run0 = em.run;
     em.run = async function (a) {
       var p = P();
-      if (p.country === 'cn' && p.mil && !p.mil.cons) { G.UI.toast(G.L('现役军人不能移民。先申请退役。|Serving officers cannot emigrate. Leave the military first.')); return 'cancel'; }
-      if (p.country === 'cn' && p.flags.wasMil && !p.flags.persuaded) {
+      if (p.country === 'cn' && p.mil && !p.mil.cons && !(p.origin === 'red' || p.flags.redfam || p.flags.govfam)) { G.UI.toast(G.L('现役军人不能移民。先申请退役。|Serving officers cannot emigrate. Leave the military first.')); return 'cancel'; }
+      if (p.country === 'cn' && p.flags.wasMil && !p.flags.persuaded && !(p.origin === 'red' || p.flags.redfam || p.flags.govfam)) {
         var i = await G.UI.event({ title: G.L('组织上的挽留|They Ask You to Stay'), icon: '🎖️', text: G.L('听说你要移民，原部队的老首长专程来家里找你。他泡了一壶茶，说：“你脑子里装着的东西，比你想的更重要。国家培养了你，留下来吧。走了，就回不来了。”|Hearing you plan to emigrate, your old commander comes to your home. Over tea he says: "What\'s in your head matters more than you think. The country raised you — stay. If you leave, you can never come back."'),
           opts: [{ t: G.L('听首长的，留下来|Listen to him and stay') }, { t: G.L('我已经想好了|My mind is made up') }] });
         if (i === 0) { G.dStart(); G.addStat('karma', 4); G.addStat('happy', -2); var dl = G.dEnd(); return G.result(a.n, '你把移民材料锁进了抽屉。首长走的时候，握了很久你的手。|You locked the emigration papers in a drawer. Leaving, the commander held your hand a long time.', null, dl, '🎖️'); }

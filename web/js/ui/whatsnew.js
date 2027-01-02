@@ -3,8 +3,17 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.96';
+  G.VERSION = '3.0.97';
   G.CHANGELOG = [
+    { v: '3.0.97', d: '2027-01-02', items: [
+      ['👶', '孩子上限改成一生25个、每年5个|25 children per life, 5 per year', '以前是一生最多5个。现在一生最多25个，同一年最多出生5个。|The old cap was 5 per lifetime. Now it is 25 per lifetime and at most 5 born in one year.'],
+      ['🔴', '红二代：只因家族失势入狱|Dynasty kids: jailed only when the family falls', '红二代不会因杀人、盗窃、贪污入狱（家里会出面摆平）。只有家族失势才会被追究，并且是无期徒刑，不能保释、不能上诉。|Political-dynasty kids are never jailed for murder, theft or corruption; the family steps in. Only a family fall sends them away, and then it is a life sentence with no bail or appeal.'],
+      ['🏛️', '监狱大整改|Prison overhaul', '新增五类关押处：普通监狱、高墙重刑监区、特殊关押监狱（类似秦城）、美国联邦监狱营（俱乐部式）、开放式监狱。有身份或有钱的人关进舒适的监狱；可以申请转监、保外就医，还能运动、种菜、写回忆录，并有13条新的狱中剧情。|Five kinds of facility: general, maximum security, a Qincheng-style special prison, a US federal prison camp and an open prison. The well-connected or rich are held somewhere comfortable. You can request a transfer or medical parole, exercise, garden, write a memoir, with 13 new stories inside.'],
+      ['🐞', '修好“因一入狱”|Fixed "serving time for —"', '家族失势时子女的刑期存错了格式，所以显示成“因‘—’服刑、0年出狱”而且永远放不出来。现在会显示罪名、无期徒刑或剩余年数。|Children jailed in a family fall were stored with a broken sentence, showing "for —, out in 0" and never released. They now show the charge, a life sentence or the years left.'],
+      ['🛂', '红二代移民彻底放开|Dynasty kids can emigrate freely', '去掉了“手续被压下来”“家族不允许”的拦截、现役军人和原部队挽留的限制，移民选项对红二代一直可见。|Removed the shelved-paperwork blocks, the serving-officer ban and the old-unit plea for dynasty kids; the emigrate option is always available to them.'],
+      ['🤝', '收购报价要二次确认|Buy-out offers need a confirm click', '有人要收购你的公司、茶山、老字号时，选“卖”或“不卖”都会先弹出确认，取消就当没答复。|When someone offers to buy your company, tea hills or heritage shop, choosing sell or refuse now asks for confirmation first; cancelling leaves the offer unanswered.'],
+      ['💞', '27条感人有趣的新剧情|27 new touching and funny stories', '雨天的伞、地铁口的老艺人、孩子画的全家福、奶奶的电话、打错的电话、走错的婚礼、被迫唱歌……|A stranger\'s umbrella, the old busker, a child\'s family portrait, Grandma on the phone, the wrong number, the wrong wedding, forced karaoke and more.']
+    ] },
     { v: '3.0.96', d: '2027-01-01', items: [
       ['🛡️', '国家主席和红二代不会被安置到朝鲜|Rulers and dynasty kids never placed in North Korea', '国家主席、君主、红二代不能再落到朝鲜国籍：主动移民去朝鲜会被拒绝，万一被改成朝鲜人，年末会自动纠回原国籍。红二代移民的限制此前已放开。|Heads of state and political-dynasty kids can no longer end up North Korean: emigrating there is refused, and if they are ever switched to it the game restores their citizenship at year end. Dynasty kids can already emigrate freely.'],
       ['🌴', '古巴等国家专属剧情（31条）|31 country-exclusive stories', '古巴14条（配给本、雪茄朗读员、医疗队、棒球、老爷车、飓风等），越南、阿根廷、埃及、土耳其、印尼、墨西哥各有几条，只会在当地生活时出现。|14 for Cuba (ration book, cigar-factory reader, medical mission, baseball, old cars, hurricanes and more), plus several each for Vietnam, Argentina, Egypt, Turkey, Indonesia and Mexico. They only appear when you live there.']
