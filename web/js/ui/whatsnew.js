@@ -3,8 +3,18 @@
 (function () {
   'use strict';
   var h = G.h, UI = G.UI, T = UI.T, tap = UI.tap;
-  G.VERSION = '3.0.97';
+  G.VERSION = '3.0.98';
   G.CHANGELOG = [
+    { v: '3.0.98', d: '2027-01-02', items: [
+      ['♾️', '资产不再有上限|No more wealth ceiling', '钱多少都不会被砍。（仍保留每年的小幅“财富损耗”，想完全去掉可以再告诉我。）|Your money is never capped. (A small yearly wealth drag still exists; tell me if you want it gone.)'],
+      ['🛂', '移民选项不再消失|Emigration option no longer vanishes', '之前办理失败后，“移民”会被悄悄藏起来三年。现在一直显示；红二代、富人、国家领导人之子不受冷却限制。|After a failed attempt the option used to hide for 3 years. It now always shows; dynasty kids and the wealthy skip the cooldown.'],
+      ['🎓', '红一代、红二代：凭成绩上大学|Dynasty kids: get in on merit', '填志愿时多了“凭成绩考（不靠家里）”一条路，不走关系、不出国，靠分数上，品德和声望加分。|A new application option, "Earn It on Merit", uses your own score instead of family pull or studying abroad, and earns karma and fame.'],
+      ['📉', '家族失势改成“生意破产”|Family fall now comes from bankruptcy', '不再是随机失势。几个兄弟姐妹的经营会累积家族风险：倒卖数据、破产、丑闻、赌博……风险到100，家族倒台。新增“整顿家族生意”行动可以降低风险。|No more random falls. Your siblings\' business conduct builds a family risk meter (data selling, bankruptcy, scandal, gambling...). At 100 the family collapses. A new "Audit the Family Business" action lowers it.'],
+      ['😠', '新增“仇人”|New relation: Enemies', '害你家族破产、踩着你家往上爬的人会出现在关系栏的“仇人”里，特别有钱。你可以忍下来、花钱整垮他、或者收集证据举报。|Whoever profits from your family\'s fall appears under Enemies, very rich. Ignore him, pay to wreck him, or report him with evidence.'],
+      ['🕯️', '死后看后代|Watch what follows after death', '结局页新增“看看身后的世界”：一年一年地看子女、孙辈怎么生活，谁结婚、谁有了孩子、谁来你的墓前看你，你会“正好看见”。|The ending page now lets you watch your descendants year by year, including who visits your grave, as if you happened to see it.'],
+      ['👻', '被你害死的人永远在|Those you killed stay forever', '他们永远留在关系栏的“冤魂”里。去祭扫或清扫墓碑时会触发全屏恐怖画面。|They stay forever under "Those You Killed". Paying respects or cleaning the headstone triggers a full-screen horror scene.'],
+      ['🌫️', '新增恐怖与趣事剧情|New eerie and funny stories', '20个新剧情：深夜电梯、慢半拍的镜子、已故亲人的来电……也有学舌的鹦鹉、偷烤串的狗。|20 new stories: the extra elevator floor, the slow reflection, a call from the dead... and a tattling parrot, a barbecue-stealing dog.']
+    ] },
     { v: '3.0.97', d: '2027-01-02', items: [
       ['👶', '孩子上限改成一生25个、每年5个|25 children per life, 5 per year', '以前是一生最多5个。现在一生最多25个，同一年最多出生5个。|The old cap was 5 per lifetime. Now it is 25 per lifetime and at most 5 born in one year.'],
       ['🔴', '红二代：只因家族失势入狱|Dynasty kids: jailed only when the family falls', '红二代不会因杀人、盗窃、贪污入狱（家里会出面摆平）。只有家族失势才会被追究，并且是无期徒刑，不能保释、不能上诉。|Political-dynasty kids are never jailed for murder, theft or corruption; the family steps in. Only a family fall sends them away, and then it is a life sentence with no bail or appeal.'],

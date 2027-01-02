@@ -158,7 +158,9 @@
     ['朋友|Friends', ['friend', 'mentor']],
     ['老师|Teachers', ['teacher', 'tutor', 'kidteacher', 'kidtutor']],
     ['同学同事|Classmates & Coworkers', ['classmate', 'colleague', 'boss']],
-    ['其他|Others', ['contact', 'ex', 'enemy', 'rival', 'inmate', 'gang']]
+    ['仇人|Enemies', ['enemy']],
+    ['冤魂|Those You Killed', ['victim']],
+    ['其他|Others', ['contact', 'ex', 'rival', 'inmate', 'gang']]
   ];
   function npcRow(n, onTap) {
     var rom = n.alive && (n.rel === 'spouse' || n.rel === 'lover' || n.rel === 'affair' || n.rel === 'admirer' || n.rel === 'crush');
@@ -172,7 +174,7 @@
   UI.tabRelations = function () {
     UI.sheet('关系|Relationships', function (b, rec) {
       // close family stay in their place after they die (greyed), so you can always visit the grave
-      var KEEPDEAD = { father: 1, mother: 1, stepparent: 1, birthpar: 1, child: 1, grandchild: 1, grand: 1, sibling: 1, spouse: 1 };
+      var KEEPDEAD = { victim: 1, enemy: 1, father: 1, mother: 1, stepparent: 1, birthpar: 1, child: 1, grandchild: 1, grand: 1, sibling: 1, spouse: 1 };
       var all = N.all(function (n) { return (n.alive || KEEPDEAD[n.rel]) && !n.cut && !(G.isStranger && G.isStranger(n)); }), any = false;
       GROUPS.forEach(function (g) {
         if (g[0] === '__pets__') { if (UI.petSection && UI.petSection(b, rec)) any = true; return; }

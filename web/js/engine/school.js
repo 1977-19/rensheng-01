@@ -237,6 +237,7 @@
     items.push({ t: sys.mus, sub: G.L('音乐学院 · 需专业面试|Conservatory · audition', {}), icon: '🎼', v: { n: sys.mus, t: 4, spec: 'mus', ch: 0 } });
     if (p.st.health >= 65) items.push({ t: sys.spo, sub: G.L('体育院校 · 需体能测试|Sports university · fitness test', {}), icon: '🏅', v: { n: sys.spo, t: 3, spec: 'spo', ch: 0 } });
     if ((G.famClass && G.famClass() >= 2) || fw >= G.$(200000)) items.push({ t: G.L('捐资入学|Donate Your Way In'), sub: G.L('任选一所大学，家里出一大笔“捐赠”|Pick any university — your family makes a large "donation"'), icon: '💰', v: { donate: 1 } });
+    if (p.origin === 'red' || p.flags.redfam || p.flags.govfam || (G.famClass && G.famClass() >= 2)) items.push({ t: G.L('凭成绩考（不靠家里）|Earn It on Merit'), sub: G.L('只看你的分数：不捐资、不托关系、不出国|Your score alone: no donation, no connections, no going abroad'), icon: '📖', v: { merit: 1 } });
     if (fw > SC.tuition(cid) * 25 || p.flags.rich) items.push({ t: G.L('出国留学|Study Abroad'), sub: G.L('选择其他国家的大学|Pick a university in another country'), icon: '✈️', v: { abroad: 1 } });
     if (e.retake < 3) items.push({ t: G.eduSys(cid).retake, sub: G.L('明年再考一次|Try again next year'), icon: '🔁', v: { retake: 1 } });
     items.push({ t: G.L('不上大学了|Skip university'), icon: '🚶', v: { none: 1 } });
@@ -258,6 +259,12 @@
       SC.admit(pk.u, dm); if (pk.c !== cid) { e.abroad = pk.c; SC.payTuition(SC.tuition(pk.c, true)); } else SC.payTuition(SC.tuition(cid));
       c.add('happy', 6); c.add('karma', -2); G.inc('donateAdmit');
       return G.L('学校新建了一栋以你家命名的图书馆，你被{n}录取了。同学们背后都叫你“关系户”。|The university opened a new library bearing your family name — and admitted you to {n}. Behind your back, classmates call it what it is.', { n: pk.u.n });
+    }
+    if (v.merit) {
+      var mi = await G.UI.pick({ title: G.L('只凭分数报考|Apply on Your Score Alone'), text: G.L('没有人替你打招呼，录取只看你自己。|Nobody will put in a word for you. Admission depends on you alone.'), items: choices.map(function (u) { return { t: u.n, sub: G.L('{t}星 · {c}|{t}★ · {c}', { t: u.t, c: SC.chLabel(u.ch) }), icon: '🏛️' }; }), noCancel: 1 });
+      v = choices[mi < 0 ? choices.length - 1 : mi];
+      p.flags.meritAdmit = 1; c.add('karma', 3); c.add('fame', 1); c.add('eq', 1);
+      G.log('你没有动用家里的任何关系，只凭成绩报考。|You used none of your family\'s connections and applied on your score alone.');
     }
     if (v.abroad) {
       var cs = G.CLIST.filter(function (x) { return x !== cid; });

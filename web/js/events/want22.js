@@ -6,7 +6,7 @@
   G.statePay = function (usd) { G.addMoney(-G.$(usd)); return 'self'; };
   /* wealth ceiling: above ~30 trillion dollars growth is squeezed hard (log compression), so generations of compounding cannot reach 10^57 */
   /* the ceiling now sits far out of reach (10^30 USD): big numbers like 50 jing stay intact, only true runaway (10^57) is tamed */
-  var CAP_USD = 1e30;
+  var CAP_USD = 1e300; /* effectively no ceiling */
   function squeeze(v, cap) { return v > cap ? Math.round(cap * (1 + .1 * Math.log10(v / cap))) : v; }
   /* cash that would blow past the ceiling is squeezed the moment it arrives, so a sale never shows a number that vanishes next year */
   var am0 = G.addMoney;

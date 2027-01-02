@@ -63,11 +63,13 @@
   G.money.tick = function () {
     var r = mt2.apply(this, arguments), p = P(); if (!p || S().dead) return r;
     var f = p.flags;
-    if ((f.govfam || f.redfam || p.origin === 'red') && !f.famFallen && !f.monarch && p.age >= 20 && G.ch(.012 + (p.h.karma < -30 ? .02 : 0))) {
-      f.famFallen = 1; f.govfam = 0; G.major('家族失势，失去了庇护|The family fell from power'); G.log('家族的靠山倒了，调查组上了门，再也没有人替你们说话。|The family\'s patron fell; investigators came knocking and nobody speaks for you any more.');
-      G.addStat('happy', -10); G.addStat('fame', -10); kidsFall(p);
-    }
     return r;
+  };
+  /* the family now falls only through G.famFall(), driven by how the siblings run the family business (events/dyn2.js) */
+  G.famFall = function (why) {
+    var p = P(), f = p.flags; if (!p || f.famFallen || f.monarch) return false;
+    f.famFallen = 1; f.govfam = 0; G.major('家族失势，失去了庇护|The family fell from power'); G.log(why || '家族的靠山倒了，调查组上了门，再也没有人替你们说话。|The family\'s patron fell; investigators came knocking and nobody speaks for you any more.');
+    G.addStat('happy', -10); G.addStat('fame', -10); kidsFall(p); return true;
   };
 
   /* ---------- 家宴上选的路，要真的发生 ---------- */

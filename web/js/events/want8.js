@@ -36,15 +36,17 @@
     (cat.items || []).forEach(function (it) {
       if (it.id !== 'emigrate' || it.w8) return; it.w8 = 1;
       var run0 = it.run, if0 = it.if;
-      it.if = function () { var p = P(); return (!if0 || if0.apply(this, arguments)) && !(p.flags.emiFailY && S().year - p.flags.emiFailY < 3); };
+      it.if = function () { return !if0 || if0.apply(this, arguments); };
       it.run = async function (a) {
         var p = P(), fee = G.$(4000);
+        var easy = p.origin === 'red' || p.flags.redfam || p.flags.govfam || p.flags.monarch || G.netWorth() >= G.$(3e6);
+        if (!easy && p.flags.emiFailY && S().year - p.flags.emiFailY < 3) { G.UI.toast(G.L('上次办理失败，还要等{n}年才能再申请。|The last application failed; wait {n} more years before applying again.', { n: 3 - (S().year - p.flags.emiFailY) })); return 'cancel'; }
         if (p.money < fee) { G.UI.toast(G.L('办理移民要先交{m}的材料与律师费。|You need about {m} for papers and lawyers first.', { m: G.fmL(fee, p.country) })); return 'cancel'; }
         var ch0 = G.ch, from = p.country, y0 = S().year, started = false;
-        G.ch = function (x) { return ch0(x > .05 && x < .99 ? x * .5 : x); };
+        G.ch = function (x) { return easy ? ch0(x) : ch0(x > .05 && x < .99 ? x * .5 : x); };
         var r; try { r = await run0.apply(this, arguments); } finally { G.ch = ch0; }
         if (r === 'cancel') return r;
-        if (P().country === from) { G.pay(fee); P().flags.emiFailY = y0; G.addStat('stress', 6); G.log('移民没办成，材料和律师费打了水漂，三年内不能再申请。|The application failed and the fees are gone. You can\'t apply again for 3 years.'); }
+        if (P().country === from) { G.pay(fee); if (!easy) P().flags.emiFailY = y0; G.addStat('stress', 6); G.log('移民没办成，材料和律师费打了水漂，三年内不能再申请。|The application failed and the fees are gone. You can\'t apply again for 3 years.'); }
         else G.pay(Math.min(fee, P().money));
         return r;
       };
